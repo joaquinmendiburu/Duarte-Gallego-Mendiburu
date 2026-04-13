@@ -1,0 +1,35 @@
+services:
+  darkkitchen-sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: darkkitchen-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "TuPasswordFuerte123!"
+    ports:
+      - "1433:1433"
+    volumes:
+      - darkkitchen_sql_data:/var/opt/mssql
+    restart: unless-stopped
+    networks:
+      - darkkitchen-network
+
+  darkkitchen-webapi:
+    build:
+      context: .
+      dockerfile: src/DarkKitchen.WebAPI/Dockerfile
+    container_name: darkkitchen-webapi
+    ports:
+      - "5000:8080"
+    depends_on:
+      - darkkitchen-sqlserver
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+    networks:
+      - darkkitchen-network
+
+volumes:
+  darkkitchen_sql_data:
+
+networks:
+  darkkitchen-network:
+    driver: bridge
