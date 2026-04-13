@@ -22,4 +22,8 @@
     <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DarkKitchen.WebAPI\DarkKitchen.WebAPI.csproj" />
+  </ItemGroup>
+
 </Project>
