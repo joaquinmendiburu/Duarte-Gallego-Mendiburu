@@ -4,6 +4,10 @@
     <ProjectReference Include="..\DarkKitchen.ServerFactory\DarkKitchen.ServerFactory.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.7" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
