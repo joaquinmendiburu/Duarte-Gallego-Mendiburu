@@ -1,6 +1,6 @@
 # DarkKitchen – Cheat Sheet
 
-> .[!TIP].
+> **TIP**  
 > Comandos para ejecutar en Bash
 
 ## Setup inicial (una sola vez)
@@ -43,13 +43,13 @@ docker logs darkkitchen-sqlserver
 ```
 
 
-> .[!NOTE].
+> **NOTE**  
 > Enlaces de acceso
 > API -> http://localhost:5000/recurso
-> Swagger -> http://localhost:5000/swagger
+> Swagger -> http://localhost:5000/swagger  
 
 
-> .[!IMPORTANT]
+> **IMPORTANT**  
 > Conexion a base datos
 > Host: localhost
 > Port: 1433
@@ -57,5 +57,5 @@ docker logs darkkitchen-sqlserver
 > Password: TuPasswordFuerte123!
 > Database: DarkKitchenDb (opcional)
 
-> .[CAUTION.]
+> **CAUTION**  
 > Agregar connection string en appsettings.Development.json dentro de WebAPI
