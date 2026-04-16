@@ -1,6 +1,10 @@
+using DarkKitchen.Application.DTOs.Client.Request;
+using DarkKitchen.Application.DTOs.Client.Response;
+using FluentAssertions;
+using Microsoft.AspNetCore.Mvc;
 using Moq;
 
-namespace DarkKitchen.Tests.Controllers;
+namespace DarkKitchen.WebAPI.Tests;
 
 [TestClass]
 public class ClientsControllerTests
@@ -30,7 +34,6 @@ public class ClientsControllerTests
 
         var expectedResponse = new ClientResponse
         {
-            Id = Guid.NewGuid(),
             FirstName = "Ana",
             LastName = "Lopez",
             Email = "ana@demo.com",
