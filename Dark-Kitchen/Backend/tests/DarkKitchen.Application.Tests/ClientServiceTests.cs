@@ -1,17 +1,20 @@
 using System.Linq.Expressions;
+using DarkKitchen.Application.DTOs.Client.Request;
+using DarkKitchen.Application.Interfaces.Services;
+using Moq;
 
 namespace DarkKitchen.Tests.Services;
 
 [TestClass]
 public class ClientServiceTests
 {
-    private Mock<IRepository<User>> _userRepositoryMock = null!;
+    private Mock<IRepository<Client>> _userRepositoryMock = null!;
     private IClientService _service = null!;
 
     [TestInitialize]
     public void Setup()
     {
-        _userRepositoryMock = new Mock<IRepository<User>>();
+        _userRepositoryMock = new Mock<IRepository<Client>>();
         _service = new ClientService(_userRepositoryMock.Object);
     }
 
@@ -19,10 +22,10 @@ public class ClientServiceTests
     public async Task Create_WhenInfoIsCorrect_ShouldReturnNewClient()
     {
         _userRepositoryMock
-            .Setup(r => r.ExistsAsync(It.IsAny<Expression<Func<User, bool>>>()))
+            .Setup(r => r.ExistsAsync(It.IsAny<Expression<Func<Client, bool>>>()))
             .ReturnsAsync(false);
 
-        var request = new CreateClientRequestDto
+        var request = new CreateClientRequest
         {
             FirstName = "Ana",
             LastName = "Lopez",
