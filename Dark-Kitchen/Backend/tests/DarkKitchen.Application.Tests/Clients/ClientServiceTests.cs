@@ -3,7 +3,7 @@ using AutoMapper;
 using DarkKitchen.Application.DTOs.Client.Request;
 using DarkKitchen.Application.DTOs.Client.Response;
 using DarkKitchen.Application.Interfaces.Services;
-using DarkKitchen.Application.Interfaces.Validarors;
+using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Application.Services.Clients;
 using DarkKitchen.Domain.Entities;
 using DarkKitchen.Domain.Exceptions;

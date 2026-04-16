@@ -1,6 +1,6 @@
 using DarkKitchen.Application.DTOs.Client.Request;
 
-namespace DarkKitchen.Application.Interfaces.Validarors;
+namespace DarkKitchen.Application.Interfaces.Validators;
 
 public interface IClientValidator
 {

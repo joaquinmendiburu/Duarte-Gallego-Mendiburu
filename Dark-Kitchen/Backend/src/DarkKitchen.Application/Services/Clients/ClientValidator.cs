@@ -1,11 +1,17 @@
 using DarkKitchen.Application.DTOs.Client.Request;
+using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Domain.Exceptions;
 
 namespace DarkKitchen.Application.Services.Clients;
 
-public class ClientValidator
+public sealed class ClientValidator : IClientValidator
 {
-    public void ValidateNullorEmpty(CreateClientRequest request)
+    public void ValidateForCreation(CreateClientRequest request)
+    {
+        ValidateNullorEmpty(request);
+    }
+
+    private void ValidateNullorEmpty(CreateClientRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.FirstName))
         {
