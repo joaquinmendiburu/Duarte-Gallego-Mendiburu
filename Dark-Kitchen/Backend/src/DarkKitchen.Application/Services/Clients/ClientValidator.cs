@@ -5,7 +5,7 @@ namespace DarkKitchen.Application.Services.Clients;
 
 public class ClientValidator
 {
-    public void Validate(CreateClientRequest request)
+    public void ValidateNullorEmpty(CreateClientRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.FirstName))
         {

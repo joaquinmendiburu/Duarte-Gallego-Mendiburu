@@ -28,7 +28,7 @@ public class ClientValidatorTests
           Password = "Secure@Password1!"
       };
 
-      var ex = Assert.ThrowsException<ValidationException>(() => _validator.Validate(request));
+      var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateNullorEmpty(request));
 
       Assert.AreEqual("firstName", ex.Field);
   }
