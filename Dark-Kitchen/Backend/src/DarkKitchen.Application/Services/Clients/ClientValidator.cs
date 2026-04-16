@@ -42,5 +42,10 @@ public sealed class ClientValidator : IClientValidator
         {
             throw new ValidationException("email", "El campo email no tiene un formato válido");
         }
+
+        if(string.IsNullOrWhiteSpace(request.CountryCode))
+        {
+            throw new ValidationException("countryCode", "El campo countryCode es requerido");
+        }
     }
 }
