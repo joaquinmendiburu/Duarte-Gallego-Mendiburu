@@ -1,3 +1,5 @@
+using DarkKitchen.Domain.Enums;
+
 namespace DarkKitchen.Domain.Entities;
 
 public sealed class Client
@@ -9,5 +11,5 @@ public sealed class Client
     public string CountryCode { get; set; } = string.Empty;
     public string Phone { get; set; } = string.Empty;
     public string PasswordHash { get; set; } = string.Empty;
-    public string Role { get; set; } = string.Empty;
+    public Roles Role { get; set; } = Roles.Client;
 }

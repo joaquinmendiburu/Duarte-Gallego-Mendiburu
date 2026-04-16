@@ -62,7 +62,7 @@ public class ClientServiceTests
                 Email = client.Email,
                 CountryCode = client.CountryCode,
                 Phone = client.Phone,
-                Role = client.Role
+                Role = client.Role.ToString()
             });
 
         var response = await _service.CreateClient(request);
@@ -79,6 +79,18 @@ public class ClientServiceTests
     [TestMethod]
     public async Task Create_WhenInfoIsCorrect_ShouldAssignRoleClient()
     {
+        _mapperMock
+            .Setup(m => m.Map<ClientResponse>(It.IsAny<Client>()))
+            .Returns((Client client) => new ClientResponse
+            {
+                FirstName = client.FirstName,
+                LastName = client.LastName,
+                Email = client.Email,
+                CountryCode = client.CountryCode,
+                Phone = client.Phone,
+                Role = client.Role.ToString()
+            });
+
         var request = _validRequest;
 
         var response = await _service.CreateClient(request);

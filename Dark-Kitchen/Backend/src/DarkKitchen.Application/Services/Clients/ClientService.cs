@@ -3,6 +3,7 @@ using DarkKitchen.Application.DTOs.Client.Request;
 using DarkKitchen.Application.DTOs.Client.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.Enums;
 using DarkKitchen.Domain.Interfaces;
 
 namespace DarkKitchen.Application.Services.Clients;
@@ -23,7 +24,7 @@ public class ClientService(IRepository<Client> clientRepository, IMapper mapper)
             CountryCode = request.CountryCode,
             Phone = request.Phone,
             PasswordHash = request.Password,
-            Role = "Client"
+            Role = Roles.Client
         };
 
         _clientRepository.Add(client);
