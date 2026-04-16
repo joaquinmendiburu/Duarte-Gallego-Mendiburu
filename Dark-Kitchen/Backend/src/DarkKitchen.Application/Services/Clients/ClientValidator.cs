@@ -62,5 +62,10 @@ public sealed class ClientValidator : IClientValidator
         {
             throw new ValidationException("countryCode", "El campo countryCode no es un código ISO 3166-1 válido");
         }
+
+        if(string.IsNullOrWhiteSpace(request.Phone))
+        {
+            throw new ValidationException("phone", "El campo phone es requerido");
+        }
     }
 }
