@@ -52,5 +52,15 @@ public sealed class ClientValidator : IClientValidator
         {
             throw new ValidationException("countryCode", "El campo countryCode debe ser un código de dos letras mayúsculas");
         }
+
+        var validIsoCodes = System.Globalization.CultureInfo
+            .GetCultures(System.Globalization.CultureTypes.SpecificCultures)
+            .Select(c => new System.Globalization.RegionInfo(c.Name).TwoLetterISORegionName)
+            .ToHashSet();
+
+        if(!validIsoCodes.Contains(request.CountryCode))
+        {
+            throw new ValidationException("countryCode", "El campo countryCode no es un código ISO 3166-1 válido");
+        }
     }
 }
