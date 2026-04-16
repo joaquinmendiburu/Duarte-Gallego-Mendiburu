@@ -5,6 +5,7 @@ using DarkKitchen.Application.DTOs.Client.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Services.Clients;
 using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.Exceptions;
 using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
 using Moq;
@@ -114,5 +115,36 @@ public class ClientServiceTests
         Assert.AreEqual(
             $"Client with Email '{request.Email}' already exists",
             exception.Message);
+    }
+
+    [TestMethod]
+    public async Task Create_WhenFirstNameIsEmpty_ShouldThrowValidationException()
+    {
+        var validatorMock = new Mock<IClientValidator>();
+        _ = validatorMock
+            .Setup(v => v.Validate(It.IsAny<CreateClientRequest>()))
+            .Throws(new ValidationException("firstName", "El campo firstName es requerido"));
+
+        var service = new ClientService(
+            _clientRepositoryMock.Object,
+            _mapperMock.Object,
+            validatorMock.Object);
+
+        var request = new CreateClientRequest
+        {
+            FirstName = string.Empty,
+            LastName = "Lopez",
+            Email = "ana@demo.com",
+            CountryCode = "UY",
+            Phone = "91234567",
+            Password = "Secure@Password1!"
+        };
+
+        var exception = await Assert.ThrowsExceptionAsync<ValidationException>(
+            () => service.CreateClient(request));
+
+        Assert.AreEqual("firstName", exception.Field);
+
+        _clientRepositoryMock.Verify(r => r.Add(It.IsAny<Client>()), Times.Never);
     }
 }
