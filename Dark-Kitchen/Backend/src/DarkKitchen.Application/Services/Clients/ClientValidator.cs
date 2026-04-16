@@ -32,5 +32,10 @@ public sealed class ClientValidator : IClientValidator
         {
             throw new ValidationException("lastName", "El campo lastName no puede superar los 25 caracteres");
         }
+
+        if(string.IsNullOrWhiteSpace(request.Email))
+        {
+            throw new ValidationException("email", "El campo email es requerido");
+        }
     }
 }
