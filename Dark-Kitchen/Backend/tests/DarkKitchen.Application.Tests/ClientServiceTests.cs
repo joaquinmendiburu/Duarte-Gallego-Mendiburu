@@ -16,6 +16,7 @@ public class ClientServiceTests
     private Mock<IRepository<Client>> _clientRepositoryMock = null!;
     private Mock<IMapper> _mapperMock = null!;
     private IClientService _service = null!;
+    private CreateClientRequest _validRequest = null!;
 
     [TestInitialize]
     public void Setup()
@@ -23,6 +24,16 @@ public class ClientServiceTests
         _clientRepositoryMock = new Mock<IRepository<Client>>();
         _mapperMock = new Mock<IMapper>();
         _service = new ClientService(_clientRepositoryMock.Object, _mapperMock.Object);
+
+        _validRequest = new CreateClientRequest
+        {
+            FirstName = "Ana",
+            LastName = "Lopez",
+            Email = "ana@demo.com",
+            CountryCode = "UY",
+            Phone = "91234567",
+            Password = "Secure@Password1!"
+        };
     }
 
     [TestMethod]
@@ -63,5 +74,15 @@ public class ClientServiceTests
         Assert.AreEqual(request.Phone, response.Phone);
 
         _clientRepositoryMock.Verify(r => r.Add(It.IsAny<Client>()), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task Create_WhenInfoIsCorrect_ShouldAssignRoleClient()
+    {
+        var request = _validRequest;
+
+        var response = await _service.CreateClient(request);
+
+        Assert.AreEqual("Client", response.Role);
     }
 }
