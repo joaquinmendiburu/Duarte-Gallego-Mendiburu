@@ -104,4 +104,22 @@ public class ClientValidatorTests
 
         Assert.AreEqual("email", ex.Field);
     }
+
+    [TestMethod]
+    public void Validate_WhenEmailIsInvalidFormat_ShouldThrowValidationException()
+    {
+        var request = new CreateClientRequest
+        {
+            FirstName = "Ana",
+            LastName = "Lopez",
+            Email = "not-an-email",
+            CountryCode = "UY",
+            Phone = "91234567",
+            Password = "Secure@Password1!"
+        };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+
+        Assert.AreEqual("email", ex.Field);
+    }
 }
