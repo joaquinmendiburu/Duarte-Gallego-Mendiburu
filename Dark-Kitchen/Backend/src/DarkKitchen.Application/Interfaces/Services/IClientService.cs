@@ -5,5 +5,5 @@ namespace DarkKitchen.Application.Interfaces.Services;
 
 public interface IClientService
 {
-    Task<ClientResponse> CreateClientAsync(CreateClientRequest request);
+    Task<ClientResponse> CreateClient(CreateClientRequest request);
 }

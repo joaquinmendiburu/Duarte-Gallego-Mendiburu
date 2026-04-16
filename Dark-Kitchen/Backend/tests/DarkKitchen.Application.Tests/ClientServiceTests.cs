@@ -1,29 +1,32 @@
 using System.Linq.Expressions;
 using DarkKitchen.Application.DTOs.Client.Request;
 using DarkKitchen.Application.Interfaces.Services;
+using DarkKitchen.Application.Services.Clients;
+using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.Interfaces;
 using Moq;
 
-namespace DarkKitchen.Tests.Services;
+namespace DarkKitchen.Application.Tests;
 
 [TestClass]
 public class ClientServiceTests
 {
-    private Mock<IRepository<Client>> _userRepositoryMock = null!;
+    private Mock<IRepository<Client>> _clientRepositoryMock = null!;
     private IClientService _service = null!;
 
     [TestInitialize]
     public void Setup()
     {
-        _userRepositoryMock = new Mock<IRepository<Client>>();
-        _service = new ClientService(_userRepositoryMock.Object);
+        _clientRepositoryMock = new Mock<IRepository<Client>>();
+        _service = new ClientService(_clientRepositoryMock.Object);
     }
 
     [TestMethod]
     public async Task Create_WhenInfoIsCorrect_ShouldReturnNewClient()
     {
-        _userRepositoryMock
-            .Setup(r => r.ExistsAsync(It.IsAny<Expression<Func<Client, bool>>>()))
-            .ReturnsAsync(false);
+        _clientRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<Client, bool>>>()))
+            .Returns(false);
 
         var request = new CreateClientRequest
         {
@@ -35,12 +38,14 @@ public class ClientServiceTests
             Password = "Secure@Password1!"
         };
 
-        var response = await _service.CreateClientAsync(request);
+        var response = await _service.CreateClient(request);
 
         Assert.AreEqual(request.FirstName, response.FirstName);
         Assert.AreEqual(request.LastName, response.LastName);
         Assert.AreEqual(request.Email, response.Email);
         Assert.AreEqual(request.CountryCode, response.CountryCode);
         Assert.AreEqual(request.Phone, response.Phone);
+
+        _clientRepositoryMock.Verify(r => r.Add(It.IsAny<Client>()), Times.Once);
     }
 }

@@ -13,7 +13,7 @@ public class ClientsController(IClientService clientService) : ControllerBase
     [HttpPost]
     public async Task<IActionResult> CreateNewClient([FromBody] CreateClientRequest request)
     {
-        var response = await _clientService.CreateClientAsync(request);
+        var response = await _clientService.CreateClient(request);
         return CreatedAtAction(nameof(CreateNewClient), new { firstName = response.FirstName }, response);
     }
 }

@@ -45,7 +45,7 @@ public class ClientsControllerTests
         };
 
         _clientServiceMock
-            .Setup(s => s.CreateClientAsync(It.IsAny<CreateClientRequest>()))
+            .Setup(s => s.CreateClient(It.IsAny<CreateClientRequest>()))
             .ReturnsAsync(expectedResponse);
 
         var result = await _controller.CreateNewClient(request);
