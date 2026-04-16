@@ -3,6 +3,7 @@ using AutoMapper;
 using DarkKitchen.Application.DTOs.Client.Request;
 using DarkKitchen.Application.DTOs.Client.Response;
 using DarkKitchen.Application.Interfaces.Services;
+using DarkKitchen.Application.Interfaces.Validarors;
 using DarkKitchen.Application.Services.Clients;
 using DarkKitchen.Domain.Entities;
 using DarkKitchen.Domain.Exceptions;
@@ -17,6 +18,7 @@ public class ClientServiceTests
 {
     private Mock<IRepository<Client>> _clientRepositoryMock = null!;
     private Mock<IMapper> _mapperMock = null!;
+    private Mock<IClientValidator> _validatorMock = null!;
     private IClientService _service = null!;
     private CreateClientRequest _validRequest = null!;
 
@@ -25,7 +27,8 @@ public class ClientServiceTests
     {
         _clientRepositoryMock = new Mock<IRepository<Client>>();
         _mapperMock = new Mock<IMapper>();
-        _service = new ClientService(_clientRepositoryMock.Object, _mapperMock.Object);
+        _validatorMock = new Mock<IClientValidator>();
+        _service = new ClientService(_clientRepositoryMock.Object, _mapperMock.Object, _validatorMock.Object);
 
         _validRequest = new CreateClientRequest
         {
@@ -122,7 +125,7 @@ public class ClientServiceTests
     {
         var validatorMock = new Mock<IClientValidator>();
         _ = validatorMock
-            .Setup(v => v.Validate(It.IsAny<CreateClientRequest>()))
+            .Setup(v => v.ValidateForCreation(It.IsAny<CreateClientRequest>()))
             .Throws(new ValidationException("firstName", "El campo firstName es requerido"));
 
         var service = new ClientService(
