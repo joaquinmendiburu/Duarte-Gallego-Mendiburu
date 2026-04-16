@@ -1,7 +1,6 @@
-using DarkKitchen.Application.DTOs;
-using DarkKitchen.Application.Validators;
+using DarkKitchen.Application.DTOs.Client.Request;
+using DarkKitchen.Application.Services.Clients;
 using DarkKitchen.Domain.Exceptions;
-using FluentAssertions;
 
 namespace DarkKitchen.Application.Tests.Clients;
 
@@ -21,7 +20,7 @@ public class ClientValidatorTests
   {
       var request = new CreateClientRequest
       {
-          FirstName = "",
+          FirstName = string.Empty,
           LastName = "Lopez",
           Email = "ana@demo.com",
           CountryCode = "UY",
