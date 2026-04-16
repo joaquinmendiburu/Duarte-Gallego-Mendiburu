@@ -13,9 +13,14 @@ public sealed class ClientValidator : IClientValidator
 
     private void ValidateNullorEmpty(CreateClientRequest request)
     {
-        if (string.IsNullOrWhiteSpace(request.FirstName))
+        if(string.IsNullOrWhiteSpace(request.FirstName))
         {
             throw new ValidationException("firstName", "El campo firstName es requerido");
+        }
+
+        if(string.IsNullOrWhiteSpace(request.LastName))
+        {
+            throw new ValidationException("lastName", "El campo lastName es requerido");
         }
     }
 }

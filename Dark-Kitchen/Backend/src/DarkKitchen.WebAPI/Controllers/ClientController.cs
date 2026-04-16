@@ -19,7 +19,7 @@ public class ClientsController(IClientService clientService) : ControllerBase
             var response = await _clientService.CreateClient(request);
             return CreatedAtAction(nameof(CreateNewClient), new { firstName = response.FirstName }, response);
         }
-        catch (EntityAlreadyExistsException)
+        catch(EntityAlreadyExistsException)
         {
             return Conflict(new { type = "DUPLICATE_EMAIL", message = $"El email {request.Email} ya está registrado" });
         }

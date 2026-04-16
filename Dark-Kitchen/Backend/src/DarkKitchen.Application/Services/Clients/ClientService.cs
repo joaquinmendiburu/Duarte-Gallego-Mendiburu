@@ -23,7 +23,7 @@ public class ClientService(
     {
         _validator.ValidateForCreation(request);
 
-        if (_clientRepository.Exist(c => c.Email == request.Email))
+        if(_clientRepository.Exist(c => c.Email == request.Email))
         {
             throw new EntityAlreadyExistsException("Client", $"Email '{request.Email}'");
         }

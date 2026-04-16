@@ -62,8 +62,12 @@ public class ClientsControllerTests
     {
         var request = new CreateClientRequest
         {
-            FirstName = "Ana", LastName = "Lopez", Email = "ana@demo.com",
-            CountryCode = "UY", Phone = "91234567", Password = "Secure@Password1!"
+            FirstName = "Ana",
+            LastName = "Lopez",
+            Email = "ana@demo.com",
+            CountryCode = "UY",
+            Phone = "91234567",
+            Password = "Secure@Password1!"
         };
 
         _clientServiceMock
