@@ -9,7 +9,7 @@ using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
 using Moq;
 
-namespace DarkKitchen.Application.Tests;
+namespace DarkKitchen.Application.Tests.Clients;
 
 [TestClass]
 public class ClientServiceTests
