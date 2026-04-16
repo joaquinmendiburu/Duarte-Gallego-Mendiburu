@@ -1,5 +1,7 @@
 using DarkKitchen.Application.DTOs.Client.Request;
 using DarkKitchen.Application.DTOs.Client.Response;
+using DarkKitchen.Application.Interfaces.Services;
+using DarkKitchen.WebAPI.Controllers;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
@@ -46,7 +48,7 @@ public class ClientsControllerTests
             .Setup(s => s.CreateClientAsync(It.IsAny<CreateClientRequest>()))
             .ReturnsAsync(expectedResponse);
 
-        var result = await _controller.Post(request);
+        var result = await _controller.CreateNewClient(request);
 
         result.Should().BeOfType<CreatedAtActionResult>();
         var createdResult = (CreatedAtActionResult)result;
