@@ -1,5 +1,7 @@
 using System.Linq.Expressions;
+using AutoMapper;
 using DarkKitchen.Application.DTOs.Client.Request;
+using DarkKitchen.Application.DTOs.Client.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Services.Clients;
 using DarkKitchen.Domain.Entities;
@@ -12,13 +14,15 @@ namespace DarkKitchen.Application.Tests;
 public class ClientServiceTests
 {
     private Mock<IRepository<Client>> _clientRepositoryMock = null!;
+    private Mock<IMapper> _mapperMock = null!;
     private IClientService _service = null!;
 
     [TestInitialize]
     public void Setup()
     {
         _clientRepositoryMock = new Mock<IRepository<Client>>();
-        _service = new ClientService(_clientRepositoryMock.Object);
+        _mapperMock = new Mock<IMapper>();
+        _service = new ClientService(_clientRepositoryMock.Object, _mapperMock.Object);
     }
 
     [TestMethod]
@@ -37,6 +41,18 @@ public class ClientServiceTests
             Phone = "91234567",
             Password = "Secure@Password1!"
         };
+
+        _mapperMock
+            .Setup(m => m.Map<ClientResponse>(It.IsAny<Client>()))
+            .Returns((Client client) => new ClientResponse
+            {
+                FirstName = client.FirstName,
+                LastName = client.LastName,
+                Email = client.Email,
+                CountryCode = client.CountryCode,
+                Phone = client.Phone,
+                Role = client.Role
+            });
 
         var response = await _service.CreateClient(request);
 
