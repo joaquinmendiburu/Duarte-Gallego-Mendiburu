@@ -140,4 +140,22 @@ public class ClientValidatorTests
 
         Assert.AreEqual("countryCode", ex.Field);
     }
+
+    [TestMethod]
+    public void Validate_WhenCountryCodeIsNotTwoUppercaseLetters_ShouldThrowValidationException()
+    {
+        var request = new CreateClientRequest
+        {
+            FirstName = "Ana",
+            LastName = "Lopez",
+            Email = "ana@demo.com",
+            CountryCode = "uy",
+            Phone = "91234567",
+            Password = "Secure@Password1!"
+        };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+
+        Assert.AreEqual("countryCode", ex.Field);
+    }
 }
