@@ -37,5 +37,10 @@ public sealed class ClientValidator : IClientValidator
         {
             throw new ValidationException("email", "El campo email es requerido");
         }
+
+        if(!System.Net.Mail.MailAddress.TryCreate(request.Email, out _))
+        {
+            throw new ValidationException("email", "El campo email no tiene un formato válido");
+        }
     }
 }
