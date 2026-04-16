@@ -15,21 +15,39 @@ public class ClientValidatorTests
         _validator = new ClientValidator();
     }
 
-  [TestMethod]
-  public void Validate_WhenFirstNameIsEmpty_ShouldThrowValidationException()
-  {
-      var request = new CreateClientRequest
-      {
-          FirstName = string.Empty,
-          LastName = "Lopez",
-          Email = "ana@demo.com",
-          CountryCode = "UY",
-          Phone = "91234567",
-          Password = "Secure@Password1!"
-      };
+    [TestMethod]
+    public void Validate_WhenFirstNameIsEmpty_ShouldThrowValidationException()
+    {
+        var request = new CreateClientRequest
+        {
+            FirstName = string.Empty,
+            LastName = "Lopez",
+            Email = "ana@demo.com",
+            CountryCode = "UY",
+            Phone = "91234567",
+            Password = "Secure@Password1!"
+        };
 
-      var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
 
-      Assert.AreEqual("firstName", ex.Field);
-  }
+        Assert.AreEqual("firstName", ex.Field);
+    }
+
+    [TestMethod]
+    public void Validate_WhenLastNameIsEmpty_ShouldThrowValidationException()
+    {
+        var request = new CreateClientRequest
+        {
+            FirstName = "Ana",
+            LastName = string.Empty,
+            Email = "ana@demo.com",
+            CountryCode = "UY",
+            Phone = "91234567",
+            Password = "Secure@Password1!"
+        };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+
+        Assert.AreEqual("lastName", ex.Field);
+    }
 }
