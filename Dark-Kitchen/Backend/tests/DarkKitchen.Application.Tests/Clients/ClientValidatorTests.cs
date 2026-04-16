@@ -176,4 +176,22 @@ public class ClientValidatorTests
 
         Assert.AreEqual("countryCode", ex.Field);
     }
+
+    [TestMethod]
+    public void Validate_WhenPhoneIsEmpty_ShouldThrowValidationException()
+    {
+        var request = new CreateClientRequest
+        {
+            FirstName = "Ana",
+            LastName = "Lopez",
+            Email = "ana@demo.com",
+            CountryCode = "UY",
+            Phone = string.Empty,
+            Password = "Secure@Password1!"
+        };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+
+        Assert.AreEqual("phone", ex.Field);
+    }
 }
