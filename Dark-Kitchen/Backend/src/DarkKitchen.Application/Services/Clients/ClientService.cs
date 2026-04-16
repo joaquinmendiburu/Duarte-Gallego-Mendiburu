@@ -4,6 +4,7 @@ using DarkKitchen.Application.DTOs.Client.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Domain.Entities;
 using DarkKitchen.Domain.Enums;
+using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
 
 namespace DarkKitchen.Application.Services.Clients;
@@ -15,6 +16,11 @@ public class ClientService(IRepository<Client> clientRepository, IMapper mapper)
 
     public async Task<ClientResponse> CreateClient(CreateClientRequest request)
     {
+        if (_clientRepository.Exist(c => c.Email == request.Email))
+        {
+            throw new EntityAlreadyExistsException("Client", $"Email '{request.Email}'");
+        }
+
         var client = new Client
         {
             Id = Guid.NewGuid(),

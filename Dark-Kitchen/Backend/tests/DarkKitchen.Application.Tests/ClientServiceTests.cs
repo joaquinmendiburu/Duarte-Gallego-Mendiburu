@@ -5,6 +5,7 @@ using DarkKitchen.Application.DTOs.Client.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Services.Clients;
 using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
 using Moq;
 
