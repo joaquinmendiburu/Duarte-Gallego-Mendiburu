@@ -67,5 +67,10 @@ public sealed class ClientValidator : IClientValidator
         {
             throw new ValidationException("phone", "El campo phone es requerido");
         }
+
+        if(!request.Phone.All(char.IsDigit))
+        {
+            throw new ValidationException("phone", "El campo phone solo debe contener dígitos");
+        }
     }
 }
