@@ -97,4 +97,21 @@ public class ClientServiceTests
 
         Assert.AreEqual("Client", response.Role);
     }
+
+    [TestMethod]
+    public async Task Create_WhenEmailAlreadyExists_ShouldThrowException()
+    {
+        _clientRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<Client, bool>>>()))
+            .Returns(true);
+
+        var request = _validRequest;
+
+        var exception = await Assert.ThrowsExceptionAsync<EntityAlreadyExistsException>(
+            () => _service.CreateClient(request));
+
+        Assert.AreEqual(
+            $"Client with Email '{request.Email}' already exists",
+            exception.Message);
+    }
 }
