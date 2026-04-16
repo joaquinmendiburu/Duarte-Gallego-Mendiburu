@@ -194,4 +194,22 @@ public class ClientValidatorTests
 
         Assert.AreEqual("phone", ex.Field);
     }
+
+    [TestMethod]
+    public void Validate_WhenPhoneHasNonDigits_ShouldThrowValidationException()
+    {
+        var request = new CreateClientRequest
+        {
+            FirstName = "Ana",
+            LastName = "Lopez",
+            Email = "ana@demo.com",
+            CountryCode = "UY",
+            Phone = "9123-456",
+            Password = "Secure@Password1!"
+        };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+
+        Assert.AreEqual("phone", ex.Field);
+    }
 }
