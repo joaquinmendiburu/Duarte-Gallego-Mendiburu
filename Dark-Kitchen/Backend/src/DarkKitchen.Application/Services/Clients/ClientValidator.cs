@@ -47,5 +47,10 @@ public sealed class ClientValidator : IClientValidator
         {
             throw new ValidationException("countryCode", "El campo countryCode es requerido");
         }
+
+        if(!System.Text.RegularExpressions.Regex.IsMatch(request.CountryCode, @"^[A-Z]{2}$"))
+        {
+            throw new ValidationException("countryCode", "El campo countryCode debe ser un código de dos letras mayúsculas");
+        }
     }
 }
