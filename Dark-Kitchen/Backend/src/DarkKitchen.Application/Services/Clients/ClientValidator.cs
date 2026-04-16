@@ -27,5 +27,10 @@ public sealed class ClientValidator : IClientValidator
         {
             throw new ValidationException("lastName", "El campo lastName debe tener al menos 3 caracteres");
         }
+
+        if(request.LastName.Length > 25)
+        {
+            throw new ValidationException("lastName", "El campo lastName no puede superar los 25 caracteres");
+        }
     }
 }
