@@ -68,4 +68,22 @@ public class ClientValidatorTests
 
         Assert.AreEqual("lastName", ex.Field);
     }
+
+    [TestMethod]
+    public void Validate_WhenLastNameIsTooLong_ShouldThrowValidationException()
+    {
+        var request = new CreateClientRequest
+        {
+            FirstName = "Ana",
+            LastName = new string('A', 26),
+            Email = "ana@demo.com",
+            CountryCode = "UY",
+            Phone = "91234567",
+            Password = "Secure@Password1!"
+        };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+
+        Assert.AreEqual("lastName", ex.Field);
+    }
 }
