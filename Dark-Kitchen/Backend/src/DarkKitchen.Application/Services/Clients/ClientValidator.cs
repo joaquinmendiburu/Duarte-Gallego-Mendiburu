@@ -97,5 +97,13 @@ public sealed class ClientValidator : IClientValidator
         {
             throw new ValidationException("password", "El campo password no puede superar los 25 caracteres");
         }
+
+        if(!request.Password.Any(char.IsUpper) ||
+            !request.Password.Any(char.IsLower) ||
+            !request.Password.Any(char.IsDigit) ||
+            (!request.Password.Any(char.IsSymbol) && !request.Password.Any(char.IsPunctuation)))
+        {
+            throw new ValidationException("password", "El campo password debe tener al menos una mayúscula, una minúscula, un número y un símbolo");
+        }
     }
 }
