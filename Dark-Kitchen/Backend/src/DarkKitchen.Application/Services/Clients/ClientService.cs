@@ -4,7 +4,6 @@ using DarkKitchen.Application.DTOs.Client.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Domain.Entities;
-using DarkKitchen.Domain.Enums;
 using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
 
@@ -36,7 +35,6 @@ public class ClientService(
             CountryCode = request.CountryCode,
             Phone = request.Phone,
             PasswordHash = request.Password,
-            Role = Roles.Client
         };
 
         var addedClient = _clientRepository.Add(client);
