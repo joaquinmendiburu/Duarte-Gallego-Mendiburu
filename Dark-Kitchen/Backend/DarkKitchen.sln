@@ -21,6 +21,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DarkKitchen.WebAPI.Tests", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DarkKitchen.Application.Tests", "tests\DarkKitchen.Application.Tests\DarkKitchen.Application.Tests.csproj", "{B6AD7D5C-A147-4E34-BE44-936F853D703B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DarkKitchen.Infrastructure.Tests", "tests\DarkKitchen.Infrastructure.Tests\DarkKitchen.Infrastructure.Tests.csproj", "{86AA32D9-747E-4CD8-98DB-CE369BDFFE97}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -58,6 +60,10 @@ Global
 		{B6AD7D5C-A147-4E34-BE44-936F853D703B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B6AD7D5C-A147-4E34-BE44-936F853D703B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B6AD7D5C-A147-4E34-BE44-936F853D703B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{86AA32D9-747E-4CD8-98DB-CE369BDFFE97}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{86AA32D9-747E-4CD8-98DB-CE369BDFFE97}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{86AA32D9-747E-4CD8-98DB-CE369BDFFE97}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{86AA32D9-747E-4CD8-98DB-CE369BDFFE97}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{A1A21369-46A3-462B-B0DC-4DD7BCAFD289} = {50CDEA8D-C93B-444C-B879-75C127C18963}
@@ -67,5 +73,6 @@ Global
 		{8643D536-C041-45F0-89EB-07F6B811FF1C} = {50CDEA8D-C93B-444C-B879-75C127C18963}
 		{F8CE4435-D9B0-4976-B727-7856C69B4C04} = {A3E70012-9EAB-4E80-83E0-CB658BD82C22}
 		{B6AD7D5C-A147-4E34-BE44-936F853D703B} = {A3E70012-9EAB-4E80-83E0-CB658BD82C22}
+		{86AA32D9-747E-4CD8-98DB-CE369BDFFE97} = {A3E70012-9EAB-4E80-83E0-CB658BD82C22}
 	EndGlobalSection
 EndGlobal
