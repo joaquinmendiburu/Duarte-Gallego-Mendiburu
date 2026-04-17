@@ -120,7 +120,7 @@ public class UserServiceTests
             () => _service.CreateClient(request));
 
         Assert.AreEqual(
-            $"Client with Email '{request.Email}' already exists",
+            $"User with Email '{request.Email}' already exists",
             exception.Message);
     }
 
