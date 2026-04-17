@@ -1,0 +1,8 @@
+using DarkKitchen.Application.DTOs.User.Request;
+
+namespace DarkKitchen.Application.Interfaces.Validators;
+
+public interface IUserValidator
+{
+    void ValidateForClientCreation(CreateUserRequest request);
+}

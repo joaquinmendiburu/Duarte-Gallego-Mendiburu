@@ -1,9 +1,9 @@
-using DarkKitchen.Application.DTOs.Client.Request;
-using DarkKitchen.Application.DTOs.Client.Response;
+using DarkKitchen.Application.DTOs.User.Request;
+using DarkKitchen.Application.DTOs.User.Response;
 
 namespace DarkKitchen.Application.Interfaces.Services;
 
-public interface IClientService
+public interface IUserService
 {
-    Task<ClientResponse> CreateClient(CreateClientRequest request);
+    Task<UserResponse> CreateClient(CreateUserRequest request);
 }
