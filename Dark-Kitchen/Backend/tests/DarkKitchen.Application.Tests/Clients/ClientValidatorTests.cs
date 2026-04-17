@@ -284,4 +284,22 @@ public class ClientValidatorTests
 
         Assert.AreEqual("password", ex.Field);
     }
+
+    [TestMethod]
+    public void Validate_WhenPasswordIsTooLong_ShouldThrowValidationException()
+    {
+        var request = new CreateClientRequest
+        {
+            FirstName = "Ana",
+            LastName = "Lopez",
+            Email = "ana@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075",
+            Password = new string('A', 26) + "@1a"
+        };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+
+        Assert.AreEqual("password", ex.Field);
+    }
 }
