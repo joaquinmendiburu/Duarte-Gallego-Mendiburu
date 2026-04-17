@@ -2,7 +2,7 @@
 using DarkKitchen.Application.Automappers;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Interfaces.Validators;
-using DarkKitchen.Application.Services.Clients;
+using DarkKitchen.Application.Services.Users;
 using DarkKitchen.Domain.Entities;
 using DarkKitchen.Domain.Interfaces;
 using DarkKitchen.Infrastructure.Database.Context;

@@ -8,9 +8,9 @@ using DarkKitchen.Domain.Enums;
 using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
 
-namespace DarkKitchen.Application.Services.Clients;
+namespace DarkKitchen.Application.Services.Users;
 
-public class ClientService(
+public class UserService(
     IRepository<User> clientRepository,
     IMapper mapper,
     IUserValidator validator) : IUserService
@@ -21,11 +21,11 @@ public class ClientService(
 
     public async Task<UserResponse> CreateClient(CreateUserRequest request)
     {
-        _validator.ValidateForClientCreation(request);
+        _validator.ValidateForUserCreation(request);
 
         if(_clientRepository.Exist(c => c.Email == request.Email))
         {
-            throw new EntityAlreadyExistsException("Client", $"Email '{request.Email}'");
+            throw new EntityAlreadyExistsException("User", $"Email '{request.Email}'");
         }
 
         var client = new User

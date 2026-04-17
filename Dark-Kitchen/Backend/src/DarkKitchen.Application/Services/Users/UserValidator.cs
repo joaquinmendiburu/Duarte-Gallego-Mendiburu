@@ -4,11 +4,11 @@ using DarkKitchen.Domain.Exceptions;
 
 namespace DarkKitchen.Application.Services.Clients;
 
-public sealed class ClientValidator : ValidatorBase, IUserValidator
+public sealed class UserValidator : ValidatorBase, IUserValidator
 {
     private static readonly HashSet<string> IsoCountryCodes = GetIsoCountryCodes();
 
-    public void ValidateForClientCreation(CreateUserRequest request)
+    public void ValidateForUserCreation(CreateUserRequest request)
     {
         ValidateRequiredFields(request);
         ValidateLengths(request);
