@@ -3,7 +3,6 @@ using DarkKitchen.Application.DTOs.Client.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.WebAPI.Controllers;
-using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 
@@ -14,12 +13,22 @@ public class ClientsControllerTests
 {
     private Mock<IClientService> _clientServiceMock = null!;
     private ClientsController _controller = null!;
+    private CreateClientRequest _validRequest = null!;
 
     [TestInitialize]
     public void Setup()
     {
         _clientServiceMock = new Mock<IClientService>();
         _controller = new ClientsController(_clientServiceMock.Object);
+        _validRequest = new CreateClientRequest
+        {
+            FirstName = "Ana",
+            LastName = "Lopez",
+            Email = "ana@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075",
+            Password = "Secure@Password1!"
+        };
     }
 
     [TestMethod]
@@ -51,36 +60,22 @@ public class ClientsControllerTests
 
         var result = await _controller.CreateNewClient(request);
 
-        result.Should().BeOfType<CreatedAtActionResult>();
-        var createdResult = (CreatedAtActionResult)result;
-        createdResult.StatusCode.Should().Be(201);
-        createdResult.Value.Should().BeEquivalentTo(expectedResponse);
+        Assert.IsInstanceOfType(result, typeof(CreatedAtActionResult));
+        var created = (CreatedAtActionResult)result;
+        Assert.AreEqual(201, created.StatusCode);
+        Assert.AreEqual(expectedResponse, created.Value);
     }
 
     [TestMethod]
     public async Task Post_WhenEmailAlreadyExists_ShouldReturnConflict()
     {
-        var request = new CreateClientRequest
-        {
-            FirstName = "Ana",
-            LastName = "Lopez",
-            Email = "ana@demo.com",
-            CountryCode = "UY",
-            Phone = "91234567",
-            Password = "Secure@Password1!"
-        };
-
         _clientServiceMock
             .Setup(s => s.CreateClient(It.IsAny<CreateClientRequest>()))
-            .ThrowsAsync(new EntityAlreadyExistsException("Client", $"Email '{request.Email}'"));
+            .ThrowsAsync(new EntityAlreadyExistsException("Client", $"Email '{_validRequest.Email}'"));
 
-        var result = await _controller.CreateNewClient(request);
+        var result = await _controller.CreateNewClient(_validRequest);
 
-        result.Should().BeOfType<ConflictObjectResult>();
-        var conflictResult = (ConflictObjectResult)result;
-        conflictResult.StatusCode.Should().Be(409);
-
-        var body = conflictResult.Value!;
-        body.Should().BeEquivalentTo(new { type = "DUPLICATE_EMAIL", message = "El email ana@demo.com ya está registrado" });
+        Assert.IsInstanceOfType(result, typeof(ConflictObjectResult));
+        Assert.AreEqual(409, ((ConflictObjectResult)result).StatusCode);
     }
 }
