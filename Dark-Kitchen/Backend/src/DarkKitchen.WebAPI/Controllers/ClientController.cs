@@ -28,5 +28,9 @@ public class ClientsController(IClientService clientService) : ControllerBase
         {
             return Conflict(new { type = "DUPLICATE_EMAIL", message = $"El email {request.Email} ya está registrado" });
         }
+        catch(Exception)
+        {
+            return StatusCode(500, new { type = "INTERNAL_ERROR", message = "Ocurrió un error inesperado" });
+        }
     }
 }
