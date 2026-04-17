@@ -9,6 +9,7 @@ using DarkKitchen.Infrastructure.Database.Context;
 using DarkKitchen.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace DarkKitchen.ServerFactory;
 
@@ -18,7 +19,9 @@ public static class Factory
     public static IServiceCollection AddDarkKitchenServices(this IServiceCollection services, string connectionString)
     {
         services.AddDbContext<DbContext, DarkKitchenDbContext>(options =>
-            options.UseSqlServer(connectionString));
+            options
+                .UseSqlServer(connectionString)
+                .LogTo(Console.WriteLine, LogLevel.Information));
 
         services.AddAutoMapper(cfg => cfg.AddProfile<ClientProfile>());
 
