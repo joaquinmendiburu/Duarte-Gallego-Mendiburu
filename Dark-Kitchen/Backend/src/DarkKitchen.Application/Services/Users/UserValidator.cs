@@ -2,7 +2,7 @@ using DarkKitchen.Application.DTOs.User.Request;
 using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Domain.Exceptions;
 
-namespace DarkKitchen.Application.Services.Clients;
+namespace DarkKitchen.Application.Services.Users;
 
 public sealed class UserValidator : ValidatorBase, IUserValidator
 {

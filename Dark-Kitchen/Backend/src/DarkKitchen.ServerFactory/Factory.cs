@@ -23,12 +23,12 @@ public static class Factory
                 .UseSqlServer(connectionString)
                 .LogTo(Console.WriteLine, LogLevel.Information));
 
-        services.AddAutoMapper(cfg => cfg.AddProfile<ClientProfile>());
+        services.AddAutoMapper(cfg => cfg.AddProfile<UserProfile>());
 
-        services.AddScoped<IRepository<Client>, Repository<Client>>();
+        services.AddScoped<IRepository<User>, Repository<User>>();
 
-        services.AddScoped<IClientValidator, ClientValidator>();
-        services.AddScoped<IClientService, ClientService>();
+        services.AddScoped<IUserValidator, UserValidator>();
+        services.AddScoped<IUserService, UserService>();
 
         return services;
     }
