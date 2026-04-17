@@ -1,3 +1,4 @@
+using DarkKitchen.Infrastructure.Repositories;
 using DarkKitchen.Infrastructure.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
 
