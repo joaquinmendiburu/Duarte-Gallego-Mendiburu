@@ -1,40 +1,40 @@
 using System.Linq.Expressions;
 using AutoMapper;
-using DarkKitchen.Application.DTOs.Client.Request;
-using DarkKitchen.Application.DTOs.Client.Response;
+using DarkKitchen.Application.DTOs.User.Request;
+using DarkKitchen.Application.DTOs.User.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Interfaces.Validators;
-using DarkKitchen.Application.Services.Clients;
+using DarkKitchen.Application.Services.Users;
 using DarkKitchen.Domain.Entities;
 using DarkKitchen.Domain.Exceptions;
 using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
 using Moq;
 
-namespace DarkKitchen.Application.Tests.Clients;
+namespace DarkKitchen.Application.Tests.Users;
 
 [TestClass]
-public class ClientServiceTests
+public class UserServiceTests
 {
-    private Mock<IRepository<Client>> _clientRepositoryMock = null!;
+    private Mock<IRepository<User>> _userRepositoryMock = null!;
     private Mock<IMapper> _mapperMock = null!;
-    private Mock<IClientValidator> _validatorMock = null!;
-    private IClientService _service = null!;
-    private CreateClientRequest _validRequest = null!;
+    private Mock<IUserValidator> _validatorMock = null!;
+    private IUserService _service = null!;
+    private CreateUserRequest _validRequest = null!;
 
     [TestInitialize]
     public void Setup()
     {
-        _clientRepositoryMock = new Mock<IRepository<Client>>();
+        _userRepositoryMock = new Mock<IRepository<User>>();
         _mapperMock = new Mock<IMapper>();
-        _validatorMock = new Mock<IClientValidator>();
-        _service = new ClientService(_clientRepositoryMock.Object, _mapperMock.Object, _validatorMock.Object);
+        _validatorMock = new Mock<IUserValidator>();
+        _service = new UserService(_userRepositoryMock.Object, _mapperMock.Object, _validatorMock.Object);
 
-        _clientRepositoryMock
-            .Setup(r => r.Add(It.IsAny<Client>()))
-            .Returns((Client client) => client);
+        _userRepositoryMock
+            .Setup(r => r.Add(It.IsAny<User>()))
+            .Returns((User user) => user);
 
-        _validRequest = new CreateClientRequest
+        _validRequest = new CreateUserRequest
         {
             FirstName = "Ana",
             LastName = "Lopez",
@@ -48,11 +48,11 @@ public class ClientServiceTests
     [TestMethod]
     public async Task Create_WhenInfoIsCorrect_ShouldReturnNewClient()
     {
-        _clientRepositoryMock
-            .Setup(r => r.Exist(It.IsAny<Expression<Func<Client, bool>>>()))
+        _userRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<User, bool>>>()))
             .Returns(false);
 
-        var request = new CreateClientRequest
+        var request = new CreateUserRequest
         {
             FirstName = "Ana",
             LastName = "Lopez",
@@ -63,15 +63,15 @@ public class ClientServiceTests
         };
 
         _mapperMock
-            .Setup(m => m.Map<ClientResponse>(It.IsAny<Client>()))
-            .Returns((Client client) => new ClientResponse
+            .Setup(m => m.Map<UserResponse>(It.IsAny<User>()))
+            .Returns((User user) => new UserResponse
             {
-                FirstName = client.FirstName,
-                LastName = client.LastName,
-                Email = client.Email,
-                CountryCode = client.CountryCode,
-                Phone = client.Phone,
-                Role = client.Role.ToString()
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                Email = user.Email,
+                CountryCode = user.CountryCode,
+                Phone = user.Phone,
+                Role = user.Role.ToString()
             });
 
         var response = await _service.CreateClient(request);
@@ -82,22 +82,22 @@ public class ClientServiceTests
         Assert.AreEqual(request.CountryCode, response.CountryCode);
         Assert.AreEqual(request.Phone, response.Phone);
 
-        _clientRepositoryMock.Verify(r => r.Add(It.IsAny<Client>()), Times.Once);
+        _userRepositoryMock.Verify(r => r.Add(It.IsAny<User>()), Times.Once);
     }
 
     [TestMethod]
     public async Task Create_WhenInfoIsCorrect_ShouldAssignRoleClient()
     {
         _mapperMock
-            .Setup(m => m.Map<ClientResponse>(It.IsAny<Client>()))
-            .Returns((Client client) => new ClientResponse
+            .Setup(m => m.Map<UserResponse>(It.IsAny<User>()))
+            .Returns((User user) => new UserResponse
             {
-                FirstName = client.FirstName,
-                LastName = client.LastName,
-                Email = client.Email,
-                CountryCode = client.CountryCode,
-                Phone = client.Phone,
-                Role = client.Role.ToString()
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                Email = user.Email,
+                CountryCode = user.CountryCode,
+                Phone = user.Phone,
+                Role = user.Role.ToString()
             });
 
         var request = _validRequest;
@@ -110,8 +110,8 @@ public class ClientServiceTests
     [TestMethod]
     public async Task Create_WhenEmailAlreadyExists_ShouldThrowException()
     {
-        _clientRepositoryMock
-            .Setup(r => r.Exist(It.IsAny<Expression<Func<Client, bool>>>()))
+        _userRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<User, bool>>>()))
             .Returns(true);
 
         var request = _validRequest;
@@ -127,17 +127,17 @@ public class ClientServiceTests
     [TestMethod]
     public async Task Create_WhenFirstNameIsEmpty_ShouldThrowValidationException()
     {
-        var validatorMock = new Mock<IClientValidator>();
+        var validatorMock = new Mock<IUserValidator>();
         _ = validatorMock
-            .Setup(v => v.ValidateForCreation(It.IsAny<CreateClientRequest>()))
+            .Setup(v => v.ValidateForCreation(It.IsAny<CreateUserRequest>()))
             .Throws(new ValidationException("firstName", "El campo firstName es requerido"));
 
-        var service = new ClientService(
-            _clientRepositoryMock.Object,
+        var service = new UserService(
+            _userRepositoryMock.Object,
             _mapperMock.Object,
             validatorMock.Object);
 
-        var request = new CreateClientRequest
+        var request = new CreateUserRequest
         {
             FirstName = string.Empty,
             LastName = "Lopez",
@@ -152,21 +152,21 @@ public class ClientServiceTests
 
         Assert.AreEqual("firstName", exception.Field);
 
-        _clientRepositoryMock.Verify(r => r.Add(It.IsAny<Client>()), Times.Never);
+        _userRepositoryMock.Verify(r => r.Add(It.IsAny<User>()), Times.Never);
     }
 
     [TestMethod]
     public async Task Create_WhenAdded_ShouldReturnEntityFromRepository()
     {
-        var repositoryClient = new Client();
-        var expectedResponse = new ClientResponse { Id = repositoryClient.Id };
+        var repositoryClient = new User();
+        var expectedResponse = new UserResponse { Id = repositoryClient.Id };
 
-        _clientRepositoryMock
-            .Setup(r => r.Add(It.IsAny<Client>()))
+        _userRepositoryMock
+            .Setup(r => r.Add(It.IsAny<User>()))
             .Returns(repositoryClient);
 
         _mapperMock
-            .Setup(m => m.Map<ClientResponse>(repositoryClient))
+            .Setup(m => m.Map<UserResponse>(repositoryClient))
             .Returns(expectedResponse);
 
         var response = await _service.CreateClient(_validRequest);

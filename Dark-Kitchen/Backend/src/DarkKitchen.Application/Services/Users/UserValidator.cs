@@ -8,7 +8,7 @@ public sealed class UserValidator : ValidatorBase, IUserValidator
 {
     private static readonly HashSet<string> IsoCountryCodes = GetIsoCountryCodes();
 
-    public void ValidateForUserCreation(CreateUserRequest request)
+    public void ValidateForCreation(CreateUserRequest request)
     {
         ValidateRequiredFields(request);
         ValidateLengths(request);
