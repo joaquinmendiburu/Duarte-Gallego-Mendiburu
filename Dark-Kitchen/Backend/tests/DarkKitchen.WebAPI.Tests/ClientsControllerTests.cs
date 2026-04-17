@@ -78,4 +78,17 @@ public class ClientsControllerTests
         Assert.IsInstanceOfType(result, typeof(ConflictObjectResult));
         Assert.AreEqual(409, ((ConflictObjectResult)result).StatusCode);
     }
+
+    [TestMethod]
+    public async Task Post_WhenValidationFails_ShouldReturnBadRequest()
+    {
+        _clientServiceMock
+            .Setup(s => s.CreateClient(It.IsAny<CreateClientRequest>()))
+            .ThrowsAsync(new ValidationException("firstName", "El campo firstName es requerido"));
+
+        var result = await _controller.CreateNewClient(_validRequest);
+
+        Assert.IsInstanceOfType(result, typeof(BadRequestObjectResult));
+        Assert.AreEqual(400, ((BadRequestObjectResult)result).StatusCode);
+    }
 }
