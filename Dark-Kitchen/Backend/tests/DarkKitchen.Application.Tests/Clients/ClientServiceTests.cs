@@ -150,4 +150,23 @@ public class ClientServiceTests
 
         _clientRepositoryMock.Verify(r => r.Add(It.IsAny<Client>()), Times.Never);
     }
+
+    [TestMethod]
+    public async Task Create_WhenAdded_ShouldReturnEntityFromRepository()
+    {
+        var repositoryClient = new Client();
+        var expectedResponse = new ClientResponse { Id = repositoryClient.Id };
+
+        _clientRepositoryMock
+            .Setup(r => r.Add(It.IsAny<Client>()))
+            .Returns(repositoryClient);
+
+        _mapperMock
+            .Setup(m => m.Map<ClientResponse>(repositoryClient))
+            .Returns(expectedResponse);
+
+        var response = await _service.CreateClient(_validRequest);
+
+        Assert.AreEqual(repositoryClient.Id, response.Id);
+    }
 }
