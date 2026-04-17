@@ -4,106 +4,103 @@ using DarkKitchen.Domain.Exceptions;
 
 namespace DarkKitchen.Application.Services.Clients;
 
-public sealed class ClientValidator : IClientValidator
+public sealed class ClientValidator : ValidatorBase, IClientValidator
 {
     public void ValidateForCreation(CreateClientRequest request)
     {
-        ValidateNullorEmpty(request);
+        ValidateRequiredFields(request);
+        ValidateLengths(request);
+        ValidateFormats(request);
+        ValidatePasswordRules(request);
     }
 
-    private void ValidateNullorEmpty(CreateClientRequest request)
+    private void ValidateRequiredFields(CreateClientRequest request)
     {
-        if(string.IsNullOrWhiteSpace(request.FirstName))
-        {
-            throw new ValidationException("firstName", "El campo firstName es requerido");
-        }
+        ValidateNullOrEmpty(request.FirstName, "firstName");
+        ValidateNullOrEmpty(request.LastName, "lastName");
+        ValidateNullOrEmpty(request.Email, "email");
+        ValidateNullOrEmpty(request.CountryCode, "countryCode");
+        ValidateNullOrEmpty(request.Phone, "phone");
+        ValidateNullOrEmpty(request.Password, "password");
+    }
 
-        if(string.IsNullOrWhiteSpace(request.LastName))
-        {
-            throw new ValidationException("lastName", "El campo lastName es requerido");
-        }
+    private void ValidateLengths(CreateClientRequest request)
+    {
+        ValidateLength(request.LastName, "lastName", 3, 25);
+        ValidateLength(request.Password, "password", 15, 25);
+    }
 
-        if(request.LastName.Length < 3)
-        {
-            throw new ValidationException("lastName", "El campo lastName debe tener al menos 3 caracteres");
-        }
-
-        if(request.LastName.Length > 25)
-        {
-            throw new ValidationException("lastName", "El campo lastName no puede superar los 25 caracteres");
-        }
-
-        if(string.IsNullOrWhiteSpace(request.Email))
-        {
-            throw new ValidationException("email", "El campo email es requerido");
-        }
-
+    private void ValidateFormats(CreateClientRequest request)
+    {
         if(!System.Net.Mail.MailAddress.TryCreate(request.Email, out _))
         {
             throw new ValidationException("email", "El campo email no tiene un formato válido");
         }
 
-        if(string.IsNullOrWhiteSpace(request.CountryCode))
-        {
-            throw new ValidationException("countryCode", "El campo countryCode es requerido");
-        }
-
-        if(!System.Text.RegularExpressions.Regex.IsMatch(request.CountryCode, @"^[A-Z]{2}$"))
-        {
-            throw new ValidationException("countryCode", "El campo countryCode debe ser un código de dos letras mayúsculas");
-        }
+        ValidateRegex(request.CountryCode, "countryCode", "^[A-Z]{2}$",
+            "El campo countryCode debe ser un código de dos letras mayúsculas");
 
         var validIsoCodes = System.Globalization.CultureInfo
             .GetCultures(System.Globalization.CultureTypes.SpecificCultures)
             .Select(c => new System.Globalization.RegionInfo(c.Name).TwoLetterISORegionName)
             .ToHashSet();
-
         if(!validIsoCodes.Contains(request.CountryCode))
         {
             throw new ValidationException("countryCode", "El campo countryCode no es un código ISO 3166-1 válido");
         }
 
-        if(string.IsNullOrWhiteSpace(request.Phone))
+        ValidateRegex(request.Phone, "phone", @"^\d{4,12}$",
+            "El campo phone no tiene un formato válido");
+
+        if(request.CountryCode == "UY")
         {
-            throw new ValidationException("phone", "El campo phone es requerido");
+            if(request.Phone.Length != 9)
+            {
+                throw new ValidationException("phone", "El campo phone debe tener 9 dígitos para Uruguay");
+            }
+
+            if(!request.Phone.StartsWith("09"))
+            {
+                throw new ValidationException("phone", "El campo phone debe comenzar con 09 para Uruguay");
+            }
+        }
+    }
+
+    private void ValidatePasswordRules(CreateClientRequest request)
+    {
+        var hasUpper = request.Password.Any(char.IsUpper);
+        var hasLower = request.Password.Any(char.IsLower);
+        var hasDigit = request.Password.Any(char.IsDigit);
+        var hasSymbol = request.Password.Any(char.IsSymbol) || request.Password.Any(char.IsPunctuation);
+
+        if(!hasUpper || !hasLower || !hasDigit || !hasSymbol)
+        {
+            throw new ValidationException("password",
+                "El campo password debe tener al menos una mayúscula, una minúscula, un número y un símbolo");
         }
 
-        if(!request.Phone.All(char.IsDigit))
+        if(HasSequentialNumbers(request.Password))
         {
-            throw new ValidationException("phone", "El campo phone solo debe contener dígitos");
+            throw new ValidationException("password", "El campo password no puede contener secuencias numéricas");
+        }
+    }
+
+    private static bool HasSequentialNumbers(string password)
+    {
+        for(var i = 0; i < password.Length - 2; i++)
+        {
+            if(char.IsDigit(password[i]) && char.IsDigit(password[i + 1]) && char.IsDigit(password[i + 2]))
+            {
+                var a = password[i] - '0';
+                var b = password[i + 1] - '0';
+                var c = password[i + 2] - '0';
+                if((b == a + 1 && c == b + 1) || (b == a - 1 && c == b - 1))
+                {
+                    return true;
+                }
+            }
         }
 
-        if(request.CountryCode == "UY" && request.Phone.Length != 9)
-        {
-            throw new ValidationException("phone", "El campo phone debe tener 9 dígitos para Uruguay");
-        }
-
-        if(request.CountryCode == "UY" && !request.Phone.StartsWith("09"))
-        {
-            throw new ValidationException("phone", "El campo phone debe comenzar con 09 para Uruguay");
-        }
-
-        if(string.IsNullOrWhiteSpace(request.Password))
-        {
-            throw new ValidationException("password", "El campo password es requerido");
-        }
-
-        if(request.Password.Length < 15)
-        {
-            throw new ValidationException("password", "El campo password debe tener al menos 15 caracteres");
-        }
-
-        if(request.Password.Length > 25)
-        {
-            throw new ValidationException("password", "El campo password no puede superar los 25 caracteres");
-        }
-
-        if(!request.Password.Any(char.IsUpper) ||
-            !request.Password.Any(char.IsLower) ||
-            !request.Password.Any(char.IsDigit) ||
-            (!request.Password.Any(char.IsSymbol) && !request.Password.Any(char.IsPunctuation)))
-        {
-            throw new ValidationException("password", "El campo password debe tener al menos una mayúscula, una minúscula, un número y un símbolo");
-        }
+        return false;
     }
 }
