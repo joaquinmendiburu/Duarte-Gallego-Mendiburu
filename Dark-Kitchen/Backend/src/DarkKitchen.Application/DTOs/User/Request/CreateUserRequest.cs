@@ -1,15 +1,12 @@
-using DarkKitchen.Domain.Enums;
+namespace DarkKitchen.Application.DTOs.User.Request;
 
-namespace DarkKitchen.Domain.Entities;
-
-public sealed class Client
+public sealed record CreateUserRequest
 {
-    public Guid Id { get; init; } = Guid.NewGuid();
     public string FirstName { get; set; } = string.Empty;
     public string LastName { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public string CountryCode { get; set; } = string.Empty;
     public string Phone { get; set; } = string.Empty;
-    public string PasswordHash { get; set; } = string.Empty;
-    public Roles Role { get; set; } = Roles.Client;
+    public string Password { get; set; } = string.Empty;
+    public string Role { get; set; } = string.Empty;
 }
