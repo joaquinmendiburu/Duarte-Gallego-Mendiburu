@@ -1,24 +1,24 @@
-using DarkKitchen.Application.DTOs.Client.Request;
-using DarkKitchen.Application.Services.Clients;
+using DarkKitchen.Application.DTOs.User.Request;
+using DarkKitchen.Application.Services.Users;
 using DarkKitchen.Domain.Exceptions;
 
-namespace DarkKitchen.Application.Tests.Clients;
+namespace DarkKitchen.Application.Tests.Users;
 
 [TestClass]
-public class ClientValidatorTests
+public class UserValidatorTests
 {
-    private ClientValidator _validator = null!;
+    private UserValidator _validator = null!;
 
     [TestInitialize]
     public void Setup()
     {
-        _validator = new ClientValidator();
+        _validator = new UserValidator();
     }
 
     [TestMethod]
     public void Validate_WhenFirstNameIsEmpty_ShouldThrowValidationException()
     {
-        var request = new CreateClientRequest
+        var request = new CreateUserRequest
         {
             FirstName = string.Empty,
             LastName = "Lopez",
@@ -36,7 +36,7 @@ public class ClientValidatorTests
     [TestMethod]
     public void Validate_WhenLastNameIsEmpty_ShouldThrowValidationException()
     {
-        var request = new CreateClientRequest
+        var request = new CreateUserRequest
         {
             FirstName = "Ana",
             LastName = string.Empty,
@@ -54,7 +54,7 @@ public class ClientValidatorTests
     [TestMethod]
     public void Validate_WhenLastNameIsTooShort_ShouldThrowValidationException()
     {
-        var request = new CreateClientRequest
+        var request = new CreateUserRequest
         {
             FirstName = "Ana",
             LastName = "Lo",
@@ -72,7 +72,7 @@ public class ClientValidatorTests
     [TestMethod]
     public void Validate_WhenLastNameIsTooLong_ShouldThrowValidationException()
     {
-        var request = new CreateClientRequest
+        var request = new CreateUserRequest
         {
             FirstName = "Ana",
             LastName = new string('A', 26),
@@ -90,7 +90,7 @@ public class ClientValidatorTests
     [TestMethod]
     public void Validate_WhenEmailIsEmpty_ShouldThrowValidationException()
     {
-        var request = new CreateClientRequest
+        var request = new CreateUserRequest
         {
             FirstName = "Ana",
             LastName = "Lopez",
@@ -108,7 +108,7 @@ public class ClientValidatorTests
     [TestMethod]
     public void Validate_WhenEmailIsInvalidFormat_ShouldThrowValidationException()
     {
-        var request = new CreateClientRequest
+        var request = new CreateUserRequest
         {
             FirstName = "Ana",
             LastName = "Lopez",
@@ -126,7 +126,7 @@ public class ClientValidatorTests
     [TestMethod]
     public void Validate_WhenCountryCodeIsEmpty_ShouldThrowValidationException()
     {
-        var request = new CreateClientRequest
+        var request = new CreateUserRequest
         {
             FirstName = "Ana",
             LastName = "Lopez",
@@ -144,7 +144,7 @@ public class ClientValidatorTests
     [TestMethod]
     public void Validate_WhenCountryCodeIsNotTwoUppercaseLetters_ShouldThrowValidationException()
     {
-        var request = new CreateClientRequest
+        var request = new CreateUserRequest
         {
             FirstName = "Ana",
             LastName = "Lopez",
@@ -162,7 +162,7 @@ public class ClientValidatorTests
     [TestMethod]
     public void Validate_WhenCountryCodeIsNotValidISO_ShouldThrowValidationException()
     {
-        var request = new CreateClientRequest
+        var request = new CreateUserRequest
         {
             FirstName = "Ana",
             LastName = "Lopez",
@@ -180,7 +180,7 @@ public class ClientValidatorTests
     [TestMethod]
     public void Validate_WhenPhoneIsEmpty_ShouldThrowValidationException()
     {
-        var request = new CreateClientRequest
+        var request = new CreateUserRequest
         {
             FirstName = "Ana",
             LastName = "Lopez",
@@ -198,7 +198,7 @@ public class ClientValidatorTests
     [TestMethod]
     public void Validate_WhenPhoneHasNonDigits_ShouldThrowValidationException()
     {
-        var request = new CreateClientRequest
+        var request = new CreateUserRequest
         {
             FirstName = "Ana",
             LastName = "Lopez",
@@ -216,7 +216,7 @@ public class ClientValidatorTests
     [TestMethod]
     public void Validate_WhenCountryIsUYAndPhoneIsNot9Digits_ShouldThrowValidationException()
     {
-        var request = new CreateClientRequest
+        var request = new CreateUserRequest
         {
             FirstName = "Ana",
             LastName = "Lopez",
@@ -234,7 +234,7 @@ public class ClientValidatorTests
     [TestMethod]
     public void Validate_WhenCountryIsUYAndPhoneDoesNotStartWith09_ShouldThrowValidationException()
     {
-        var request = new CreateClientRequest
+        var request = new CreateUserRequest
         {
             FirstName = "Ana",
             LastName = "Lopez",
@@ -252,7 +252,7 @@ public class ClientValidatorTests
     [TestMethod]
     public void Validate_WhenPasswordIsEmpty_ShouldThrowValidationException()
     {
-        var request = new CreateClientRequest
+        var request = new CreateUserRequest
         {
             FirstName = "Ana",
             LastName = "Lopez",
@@ -270,7 +270,7 @@ public class ClientValidatorTests
     [TestMethod]
     public void Validate_WhenPasswordIsTooShort_ShouldThrowValidationException()
     {
-        var request = new CreateClientRequest
+        var request = new CreateUserRequest
         {
             FirstName = "Ana",
             LastName = "Lopez",
@@ -288,7 +288,7 @@ public class ClientValidatorTests
     [TestMethod]
     public void Validate_WhenPasswordIsTooLong_ShouldThrowValidationException()
     {
-        var request = new CreateClientRequest
+        var request = new CreateUserRequest
         {
             FirstName = "Ana",
             LastName = "Lopez",
@@ -310,7 +310,7 @@ public class ClientValidatorTests
     [DataRow("SecurePassword1A")]
     public void Validate_WhenPasswordLacksComplexity_ShouldThrowValidationException(string password)
     {
-        var request = new CreateClientRequest
+        var request = new CreateUserRequest
         {
             FirstName = "Ana",
             LastName = "Lopez",
