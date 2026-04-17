@@ -1,6 +1,6 @@
 namespace DarkKitchen.Application.DTOs.Client.Request;
 
-public class CreateClientRequest
+public sealed record CreateClientRequest
 {
     public string FirstName { get; set; } = string.Empty;
     public string LastName { get; set; } = string.Empty;
