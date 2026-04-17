@@ -1,6 +1,7 @@
 using DarkKitchen.Application.DTOs.Client.Request;
 using DarkKitchen.Application.DTOs.Client.Response;
 using DarkKitchen.Application.Interfaces.Services;
+using DarkKitchen.Domain.Exceptions;
 using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.WebAPI.Controllers;
 using Microsoft.AspNetCore.Mvc;

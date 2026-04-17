@@ -1,5 +1,6 @@
 using DarkKitchen.Application.DTOs.Client.Request;
 using DarkKitchen.Application.Interfaces.Services;
+using DarkKitchen.Domain.Exceptions;
 using DarkKitchen.Domain.Exceptions.Entities;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,6 +19,10 @@ public class ClientsController(IClientService clientService) : ControllerBase
         {
             var response = await _clientService.CreateClient(request);
             return CreatedAtAction(nameof(CreateNewClient), new { firstName = response.FirstName }, response);
+        }
+        catch(ValidationException ex)
+        {
+            return BadRequest(new { type = "VALIDATION_ERROR", message = ex.Message });
         }
         catch(EntityAlreadyExistsException)
         {
