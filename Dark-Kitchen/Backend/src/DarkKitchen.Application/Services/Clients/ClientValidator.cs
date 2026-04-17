@@ -82,5 +82,10 @@ public sealed class ClientValidator : IClientValidator
         {
             throw new ValidationException("phone", "El campo phone debe comenzar con 09 para Uruguay");
         }
+
+        if(string.IsNullOrWhiteSpace(request.Password))
+        {
+            throw new ValidationException("password", "El campo password es requerido");
+        }
     }
 }
