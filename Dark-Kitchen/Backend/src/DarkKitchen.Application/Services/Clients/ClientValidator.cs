@@ -72,5 +72,10 @@ public sealed class ClientValidator : IClientValidator
         {
             throw new ValidationException("phone", "El campo phone solo debe contener dígitos");
         }
+
+        if(request.CountryCode == "UY" && request.Phone.Length != 9)
+        {
+            throw new ValidationException("phone", "El campo phone debe tener 9 dígitos para Uruguay");
+        }
     }
 }
