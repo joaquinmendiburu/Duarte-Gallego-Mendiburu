@@ -302,4 +302,25 @@ public class ClientValidatorTests
 
         Assert.AreEqual("password", ex.Field);
     }
+
+    [DataTestMethod]
+    [DataRow("secure@password1!")]
+    [DataRow("SECURE@PASSWORD1!")]
+    [DataRow("Secure@Password!!")]
+    [DataRow("SecurePassword1A")]
+    public void Validate_WhenPasswordLacksComplexity_ShouldThrowValidationException(string password)
+    {
+        var request = new CreateClientRequest
+        {
+            FirstName = "Ana",
+            LastName = "Lopez",
+            Email = "ana@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075",
+            Password = password
+        };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+        Assert.AreEqual("password", ex.Field);
+    }
 }
