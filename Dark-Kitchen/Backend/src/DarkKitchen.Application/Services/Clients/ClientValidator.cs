@@ -87,5 +87,10 @@ public sealed class ClientValidator : IClientValidator
         {
             throw new ValidationException("password", "El campo password es requerido");
         }
+
+        if(request.Password.Length < 15)
+        {
+            throw new ValidationException("password", "El campo password debe tener al menos 15 caracteres");
+        }
     }
 }
