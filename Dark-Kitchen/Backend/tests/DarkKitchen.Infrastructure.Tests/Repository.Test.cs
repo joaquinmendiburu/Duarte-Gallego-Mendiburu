@@ -34,4 +34,24 @@ public class RepositoryTests
 
         Assert.IsTrue(result);
     }
+
+    [TestMethod]
+    public void Exist_WhenEntityDoesNotExist_ShouldReturnFalse()
+    {
+        var result = _repository.Exist(e => e.Name == "no existe");
+
+        Assert.IsFalse(result);
+    }
+
+    [TestMethod]
+    public void Add_WhenEntityIsValid_ShouldPersistAndReturnEntity()
+    {
+        var entity = new TestEntity { Name = "test" };
+
+        var result = _repository.Add(entity);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(entity.Id, result.Id);
+        Assert.AreEqual(1, _context.TestEntities.Count());
+    }
 }
