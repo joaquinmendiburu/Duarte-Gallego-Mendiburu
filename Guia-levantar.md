@@ -58,7 +58,7 @@ dotnet ef database update --project src/DarkKitchen.Infrastructure --startup-pro
 
 > **NOTE**  
 > Enlaces de acceso
-> API -> http://localhost:5000/recurso
+> API -> http://localhost:5000/api/v1/recurso
 > Swagger -> http://localhost:5000/swagger  
 
 
