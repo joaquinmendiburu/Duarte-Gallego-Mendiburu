@@ -1,44 +1,46 @@
 using AutoMapper;
-using DarkKitchen.Application.DTOs.Client.Request;
-using DarkKitchen.Application.DTOs.Client.Response;
+using DarkKitchen.Application.DTOs.User.Request;
+using DarkKitchen.Application.DTOs.User.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.Enums;
 using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
 
 namespace DarkKitchen.Application.Services.Clients;
 
 public class ClientService(
-    IRepository<Client> clientRepository,
+    IRepository<User> clientRepository,
     IMapper mapper,
-    IClientValidator validator) : IClientService
+    IUserValidator validator) : IUserService
 {
-    private readonly IRepository<Client> _clientRepository = clientRepository;
+    private readonly IRepository<User> _clientRepository = clientRepository;
     private readonly IMapper _mapper = mapper;
-    private readonly IClientValidator _validator = validator;
+    private readonly IUserValidator _validator = validator;
 
-    public async Task<ClientResponse> CreateClient(CreateClientRequest request)
+    public async Task<UserResponse> CreateClient(CreateUserRequest request)
     {
-        _validator.ValidateForCreation(request);
+        _validator.ValidateForClientCreation(request);
 
         if(_clientRepository.Exist(c => c.Email == request.Email))
         {
             throw new EntityAlreadyExistsException("Client", $"Email '{request.Email}'");
         }
 
-        var client = new Client
+        var client = new User
         {
             FirstName = request.FirstName,
             LastName = request.LastName,
             Email = request.Email,
             CountryCode = request.CountryCode,
             Phone = request.Phone,
-            PasswordHash = request.Password,
+            Password = request.Password,
+            Role = Roles.Client
         };
 
         var addedClient = _clientRepository.Add(client);
 
-        return await Task.FromResult(_mapper.Map<ClientResponse>(addedClient));
+        return await Task.FromResult(_mapper.Map<UserResponse>(addedClient));
     }
 }

@@ -1,14 +1,14 @@
-using DarkKitchen.Application.DTOs.Client.Request;
+using DarkKitchen.Application.DTOs.User.Request;
 using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Domain.Exceptions;
 
 namespace DarkKitchen.Application.Services.Clients;
 
-public sealed class ClientValidator : ValidatorBase, IClientValidator
+public sealed class ClientValidator : ValidatorBase, IUserValidator
 {
     private static readonly HashSet<string> IsoCountryCodes = GetIsoCountryCodes();
 
-    public void ValidateForCreation(CreateClientRequest request)
+    public void ValidateForClientCreation(CreateUserRequest request)
     {
         ValidateRequiredFields(request);
         ValidateLengths(request);
@@ -16,7 +16,7 @@ public sealed class ClientValidator : ValidatorBase, IClientValidator
         ValidatePasswordRules(request.Password);
     }
 
-    private void ValidateRequiredFields(CreateClientRequest request)
+    private void ValidateRequiredFields(CreateUserRequest request)
     {
         ValidateNullOrEmpty(request.FirstName, "firstName");
         ValidateNullOrEmpty(request.LastName, "lastName");
@@ -26,13 +26,13 @@ public sealed class ClientValidator : ValidatorBase, IClientValidator
         ValidateNullOrEmpty(request.Password, "password");
     }
 
-    private void ValidateLengths(CreateClientRequest request)
+    private void ValidateLengths(CreateUserRequest request)
     {
         ValidateLength(request.LastName, "lastName", 3, 25);
         ValidateLength(request.Password, "password", 15, 25);
     }
 
-    private void ValidateFormats(CreateClientRequest request)
+    private void ValidateFormats(CreateUserRequest request)
     {
         ValidateEmail(request.Email);
         ValidateCountryCode(request.CountryCode);
