@@ -266,4 +266,22 @@ public class ClientValidatorTests
 
         Assert.AreEqual("password", ex.Field);
     }
+
+    [TestMethod]
+    public void Validate_WhenPasswordIsTooShort_ShouldThrowValidationException()
+    {
+        var request = new CreateClientRequest
+        {
+            FirstName = "Ana",
+            LastName = "Lopez",
+            Email = "ana@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075",
+            Password = "Short@1!"
+        };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+
+        Assert.AreEqual("password", ex.Field);
+    }
 }
