@@ -77,5 +77,10 @@ public sealed class ClientValidator : IClientValidator
         {
             throw new ValidationException("phone", "El campo phone debe tener 9 dígitos para Uruguay");
         }
+
+        if(request.CountryCode == "UY" && !request.Phone.StartsWith("09"))
+        {
+            throw new ValidationException("phone", "El campo phone debe comenzar con 09 para Uruguay");
+        }
     }
 }
