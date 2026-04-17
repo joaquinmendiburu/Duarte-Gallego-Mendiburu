@@ -92,4 +92,17 @@ public class ClientsControllerTests
         Assert.IsInstanceOfType(result, typeof(BadRequestObjectResult));
         Assert.AreEqual(400, ((BadRequestObjectResult)result).StatusCode);
     }
+
+    [TestMethod]
+    public async Task Post_WhenUnexpectedError_ShouldReturnInternalServerError()
+    {
+        _clientServiceMock
+            .Setup(s => s.CreateClient(It.IsAny<CreateClientRequest>()))
+            .ThrowsAsync(new Exception("error inesperado"));
+
+        var result = await _controller.CreateNewClient(_validRequest);
+
+        Assert.IsInstanceOfType(result, typeof(ObjectResult));
+        Assert.AreEqual(500, ((ObjectResult)result).StatusCode);
+    }
 }
