@@ -30,6 +30,10 @@ public class ClientServiceTests
         _validatorMock = new Mock<IClientValidator>();
         _service = new ClientService(_clientRepositoryMock.Object, _mapperMock.Object, _validatorMock.Object);
 
+        _clientRepositoryMock
+            .Setup(r => r.Add(It.IsAny<Client>()))
+            .Returns((Client client) => client);
+
         _validRequest = new CreateClientRequest
         {
             FirstName = "Ana",

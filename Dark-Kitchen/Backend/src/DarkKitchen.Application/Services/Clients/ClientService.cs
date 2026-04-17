@@ -30,7 +30,6 @@ public class ClientService(
 
         var client = new Client
         {
-            Id = Guid.NewGuid(),
             FirstName = request.FirstName,
             LastName = request.LastName,
             Email = request.Email,
@@ -40,8 +39,8 @@ public class ClientService(
             Role = Roles.Client
         };
 
-        _clientRepository.Add(client);
+        var addedClient = _clientRepository.Add(client);
 
-        return await Task.FromResult(_mapper.Map<ClientResponse>(client));
+        return await Task.FromResult(_mapper.Map<ClientResponse>(addedClient));
     }
 }

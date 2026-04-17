@@ -7,5 +7,5 @@ public interface IRepository<TEntity>
 {
     bool Exist(Expression<Func<TEntity, bool>> expression);
 
-    void Add(TEntity entity);
+    TEntity Add(TEntity entity);
 }
