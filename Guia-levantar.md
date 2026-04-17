@@ -43,9 +43,22 @@ docker logs darkkitchen-sqlserver
 ```
 
 
+## Comandos Migraciones - Estar parado en Backend
+
+### Crear migracion (cambiar {nombremigracion} por el nombre)
+``` bash
+dotnet ef migrations add {nombremigracion} --project src/DarkKitchen.Infrastructure --startup-project src/DarkKitchen.WebAPI
+```
+
+### Actualizar DB
+``` bash
+dotnet ef database update --project src/DarkKitchen.Infrastructure --startup-project src/DarkKitchen.WebAPI
+```
+
+
 > **NOTE**  
 > Enlaces de acceso
-> API -> http://localhost:5000/recurso
+> API -> http://localhost:5000/api/v1/recurso
 > Swagger -> http://localhost:5000/swagger  
 
 

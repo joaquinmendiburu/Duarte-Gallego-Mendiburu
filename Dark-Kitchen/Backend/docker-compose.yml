@@ -24,6 +24,7 @@ services:
       - darkkitchen-sqlserver
     environment:
       ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Server=darkkitchen-sqlserver;Database=DarkKitchenDb;User Id=sa;Password=TuPasswordFuerte123!;TrustServerCertificate=True;"
     networks:
       - darkkitchen-network
 

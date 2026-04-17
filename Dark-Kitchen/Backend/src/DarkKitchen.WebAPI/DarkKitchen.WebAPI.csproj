@@ -2,10 +2,15 @@
 
   <ItemGroup>
     <ProjectReference Include="..\DarkKitchen.ServerFactory\DarkKitchen.ServerFactory.csproj" />
+    <ProjectReference Include="..\DarkKitchen.Application\DarkKitchen.Application.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.7" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.0" />
+	  <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.0" />
+	  <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.0" />
   </ItemGroup>
 
   <PropertyGroup>

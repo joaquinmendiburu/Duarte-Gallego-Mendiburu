@@ -1,0 +1,126 @@
+using DarkKitchen.Application.DTOs.Client.Request;
+using DarkKitchen.Application.Interfaces.Validators;
+using DarkKitchen.Domain.Exceptions;
+
+namespace DarkKitchen.Application.Services.Clients;
+
+public sealed class ClientValidator : ValidatorBase, IClientValidator
+{
+    private static readonly HashSet<string> IsoCountryCodes = GetIsoCountryCodes();
+
+    public void ValidateForCreation(CreateClientRequest request)
+    {
+        ValidateRequiredFields(request);
+        ValidateLengths(request);
+        ValidateFormats(request);
+        ValidatePasswordRules(request.Password);
+    }
+
+    private void ValidateRequiredFields(CreateClientRequest request)
+    {
+        ValidateNullOrEmpty(request.FirstName, "firstName");
+        ValidateNullOrEmpty(request.LastName, "lastName");
+        ValidateNullOrEmpty(request.Email, "email");
+        ValidateNullOrEmpty(request.CountryCode, "countryCode");
+        ValidateNullOrEmpty(request.Phone, "phone");
+        ValidateNullOrEmpty(request.Password, "password");
+    }
+
+    private void ValidateLengths(CreateClientRequest request)
+    {
+        ValidateLength(request.LastName, "lastName", 3, 25);
+        ValidateLength(request.Password, "password", 15, 25);
+    }
+
+    private void ValidateFormats(CreateClientRequest request)
+    {
+        ValidateEmail(request.Email);
+        ValidateCountryCode(request.CountryCode);
+        ValidatePhone(request.Phone, request.CountryCode);
+    }
+
+    private void ValidateEmail(string email)
+    {
+        if(!System.Net.Mail.MailAddress.TryCreate(email, out _))
+        {
+            throw new ValidationException("email", "El campo email no tiene un formato válido");
+        }
+    }
+
+    private void ValidateCountryCode(string countryCode)
+    {
+        ValidateCountryCodeFormat(countryCode);
+        ValidateCountryCodeIso(countryCode);
+    }
+
+    private void ValidateCountryCodeFormat(string countryCode)
+    {
+        ValidateRegex(
+            countryCode,
+            "countryCode",
+            "^[A-Z]{2}$",
+            "El campo countryCode debe ser un código de dos letras mayúsculas");
+    }
+
+    private void ValidateCountryCodeIso(string countryCode)
+    {
+        if(!IsoCountryCodes.Contains(countryCode))
+        {
+            throw new ValidationException("countryCode", "El campo countryCode no es un código ISO 3166-1 válido");
+        }
+    }
+
+    private void ValidatePhone(string phone, string countryCode)
+    {
+        ValidatePhoneFormat(phone);
+
+        if(countryCode == "UY")
+        {
+            ValidateUruguayPhone(phone);
+        }
+    }
+
+    private void ValidatePhoneFormat(string phone)
+    {
+        ValidateRegex(
+            phone,
+            "phone",
+            @"^\d{4,12}$",
+            "El campo phone no tiene un formato válido");
+    }
+
+    private void ValidateUruguayPhone(string phone)
+    {
+        if(phone.Length != 9)
+        {
+            throw new ValidationException("phone", "El campo phone debe tener 9 dígitos para Uruguay");
+        }
+
+        if(!phone.StartsWith("09"))
+        {
+            throw new ValidationException("phone", "El campo phone debe comenzar con 09 para Uruguay");
+        }
+    }
+
+    private void ValidatePasswordRules(string password)
+    {
+        var hasUpper = password.Any(char.IsUpper);
+        var hasLower = password.Any(char.IsLower);
+        var hasDigit = password.Any(char.IsDigit);
+        var hasSymbol = password.Any(char.IsSymbol) || password.Any(char.IsPunctuation);
+
+        if(!hasUpper || !hasLower || !hasDigit || !hasSymbol)
+        {
+            throw new ValidationException("password",
+                "El campo password debe tener al menos una mayúscula, una minúscula, un número y un símbolo");
+        }
+    }
+
+    private static HashSet<string> GetIsoCountryCodes()
+    {
+        return System.Globalization.CultureInfo
+            .GetCultures(System.Globalization.CultureTypes.SpecificCultures)
+            .Select(c => new System.Globalization.RegionInfo(c.Name).TwoLetterISORegionName)
+            .ToHashSet();
+    }
+}
