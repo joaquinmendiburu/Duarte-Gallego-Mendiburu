@@ -15,17 +15,18 @@ public class ProductsController(IProductService productService, IImageStorage im
 
     [HttpPost]
 
-    public async Task<IActionResult> CreateProduct([FromForm] CreateProductRequest request, IList<IFormFile> images)
+    public async Task<IActionResult> CreateProduct([FromForm] CreateProductRequest request, IReadOnlyList<IFormFile> images)
     {
         var productId = Guid.NewGuid();
+        var imagePaths = new List<string>();
 
         for (var i = 0; i < images.Count; i++)
         {
             var path = await _imageStorage.SaveAsync(productId, i + 1, images[i].OpenReadStream());
-            request.ImagePaths.Add(path);
+            imagePaths.Add(path);
         }
 
-        var response = await _productService.CreateProductAsync(request);
+        var response = await _productService.CreateProductAsync(request, imagePaths);
 
         return CreatedAtAction(nameof(CreateProduct), new { id = response.Id }, response);
     }

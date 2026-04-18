@@ -16,7 +16,7 @@ public class ProductsControllerTests
     private Mock<IImageStorage> _imageStorageMock = null!;
     private ProductsController _controller = null!;
     private CreateProductRequest _validRequest = null!;
-    private IList<IFormFile> _validImages = null!;
+    private IReadOnlyList<IFormFile> _validImages = null!;
 
     [TestInitialize]
     public void Setup()
@@ -65,7 +65,7 @@ public class ProductsControllerTests
         };
 
         _productServiceMock
-            .Setup(s => s.CreateProductAsync(It.IsAny<CreateProductRequest>()))
+            .Setup(s => s.CreateProductAsync(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<string>>()))
             .ReturnsAsync(expectedResponse);
 
         var result = await _controller.CreateProduct(_validRequest, _validImages);
