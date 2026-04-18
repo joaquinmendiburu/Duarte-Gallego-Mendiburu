@@ -85,4 +85,18 @@ public class UsersControllerTests
         var conflict = (ConflictObjectResult)result;
         Assert.AreEqual(409, conflict.StatusCode);
     }
+
+    [TestMethod]
+    public async Task Post_WhenUnexpectedError_ShouldReturnInternalServerError()
+    {
+        _userServiceMock
+            .Setup(s => s.CreateInternalUser(It.IsAny<CreateUserRequest>()))
+            .ThrowsAsync(new Exception("Unexpected error"));
+
+        var result = await _controller.CreateInternalUser(_validRequest);
+
+        Assert.IsInstanceOfType(result, typeof(ObjectResult));
+        var serverError = (ObjectResult)result;
+        Assert.AreEqual(500, serverError.StatusCode);
+    }
 }
