@@ -54,4 +54,17 @@ public class RepositoryTests
         Assert.AreEqual(entity.Id, result.Id);
         Assert.AreEqual(1, _context.TestEntities.Count());
     }
+
+    [TestMethod]
+    public void GetAll_WhenCalled_ShouldReturnAllEntities()
+    {
+        var entity1 = new TestEntity { Name = "test1" };
+        var entity2 = new TestEntity { Name = "test2" };
+        _repository.Add(entity1);
+        _repository.Add(entity2);
+
+        var result = _repository.GetAll();
+
+        Assert.AreEqual(2, result.Count);
+    }
 }
