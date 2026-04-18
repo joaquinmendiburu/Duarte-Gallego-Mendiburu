@@ -23,7 +23,7 @@ public sealed class Repository<TEntity>(DbContext context) : IRepository<TEntity
 
     public List<TEntity> GetAll(Expression<Func<TEntity, bool>>? predicate = null)
     {
-        if (predicate is null)
+        if(predicate is null)
         {
             return _entities.ToList();
         }
