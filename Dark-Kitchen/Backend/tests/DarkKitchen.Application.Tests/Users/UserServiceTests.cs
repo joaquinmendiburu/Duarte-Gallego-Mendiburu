@@ -391,4 +391,73 @@ public class UserServiceTests
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual("Admin", result[0].Role);
     }
+
+    [TestMethod]
+    public async Task GetAllUsers_WhenFirstNameFilter_ShouldReturnMatchingUsers()
+    {
+        var users = new List<User>
+    {
+        new User { FirstName = "Carlos", LastName = "Gomez", Role = Roles.Admin, IsDeleted = false },
+        new User { FirstName = "Maria", LastName = "Lopez", Role = Roles.Client, IsDeleted = false }
+    };
+
+        _userRepositoryMock
+            .Setup(r => r.GetAll(null))
+            .Returns(users);
+
+        _mapperMock
+            .Setup(m => m.Map<List<UserResponse>>(It.IsAny<List<User>>()))
+            .Returns((List<User> u) => u.Select(x => new UserResponse { FirstName = x.FirstName }).ToList());
+
+        var result = await _service.GetAllUsers(null, "mar", null);
+
+        Assert.AreEqual(1, result.Count);
+        Assert.AreEqual("Maria", result[0].FirstName);
+    }
+
+    [TestMethod]
+    public async Task GetAllUsers_WhenLastNameFilter_ShouldReturnMatchingUsers()
+    {
+        var users = new List<User>
+    {
+        new User { FirstName = "Carlos", LastName = "Gomez", Role = Roles.Admin, IsDeleted = false },
+        new User { FirstName = "Maria", LastName = "Lopez", Role = Roles.Client, IsDeleted = false }
+    };
+
+        _userRepositoryMock
+            .Setup(r => r.GetAll(null))
+            .Returns(users);
+
+        _mapperMock
+            .Setup(m => m.Map<List<UserResponse>>(It.IsAny<List<User>>()))
+            .Returns((List<User> u) => u.Select(x => new UserResponse { LastName = x.LastName }).ToList());
+
+        var result = await _service.GetAllUsers(null, null, "gom");
+
+        Assert.AreEqual(1, result.Count);
+        Assert.AreEqual("Gomez", result[0].LastName);
+    }
+
+    [TestMethod]
+    public async Task GetAllUsers_WhenMultipleRoles_ShouldReturnAllMatchingRoles()
+    {
+        var users = new List<User>
+    {
+        new() { FirstName = "Carlos", Role = Roles.Admin, IsDeleted = false },
+        new() { FirstName = "Pedro", Role = Roles.Dispatcher, IsDeleted = false },
+        new() { FirstName = "Ana", Role = Roles.Client, IsDeleted = false }
+    };
+
+        _userRepositoryMock
+            .Setup(r => r.GetAll(null))
+            .Returns(users);
+
+        _mapperMock
+            .Setup(m => m.Map<List<UserResponse>>(It.IsAny<List<User>>()))
+            .Returns((List<User> u) => u.Select(x => new UserResponse { Role = x.Role.ToString() }).ToList());
+
+        var result = await _service.GetAllUsers(["Admin", "Dispatcher"], null, null);
+
+        Assert.AreEqual(2, result.Count);
+    }
 }
