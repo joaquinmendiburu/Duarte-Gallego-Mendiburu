@@ -7,24 +7,25 @@ namespace DarkKitchen.Application.Services.Users;
 public sealed class UserValidator : ValidatorBase, IUserValidator
 {
     private static readonly HashSet<string> IsoCountryCodes = GetIsoCountryCodes();
+    private static readonly HashSet<string> ValidInternalRoles = ["Admin", "Dispatcher"];
 
     public void ValidateForClientCreation(CreateUserRequest request)
+    {
+        ValidateCommonFields(request);
+    }
+
+    public void ValidateForInternalUserCreation(CreateUserRequest request)
+    {
+        ValidateCommonFields(request);
+        ValidateInternalUserRole(request.Role);
+    }
+
+    private void ValidateCommonFields(CreateUserRequest request)
     {
         ValidateRequiredFields(request);
         ValidateLengths(request);
         ValidateFormats(request);
         ValidatePasswordRules(request.Password);
-    }
-
-    public void ValidateForInternalUserCreation(CreateUserRequest request)
-    {
-        ValidateRequiredFields(request);
-        ValidateLengths(request);
-        ValidateFormats(request);
-        if (request.Role != "Admin" && request.Role != "Dispatcher")
-        {
-            throw new ValidationException("role", "El campo role debe ser 'Admin' o 'Dispatcher'");
-        }
     }
 
     private void ValidateRequiredFields(CreateUserRequest request)
@@ -124,6 +125,14 @@ public sealed class UserValidator : ValidatorBase, IUserValidator
         {
             throw new ValidationException("password",
                 "El campo password debe tener al menos una mayúscula, una minúscula, un número y un símbolo");
+        }
+    }
+
+    private void ValidateInternalUserRole(string role)
+    {
+        if(!ValidInternalRoles.Contains(role))
+        {
+            throw new ValidationException("role", "El campo role debe ser 'Admin' o 'Dispatcher'");
         }
     }
 
