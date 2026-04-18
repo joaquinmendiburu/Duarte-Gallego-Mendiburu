@@ -6,6 +6,7 @@ using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Application.Services.Users;
 using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.Enums;
 using DarkKitchen.Domain.Exceptions;
 using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
@@ -288,4 +289,28 @@ public class UserServiceTests
 
         _userRepositoryMock.Verify(r => r.Add(It.IsAny<User>()), Times.Once);
     }
+
+    [TestMethod]
+    public async Task GetAllUsers_WhenCalled_ShouldReturnAllUsers()
+    {
+        var users = new List<User>
+    {
+        new User { FirstName = "Ana", Role = Roles.Client },
+        new User { FirstName = "Carlos", Role = Roles.Admin },
+        new User { FirstName = "Pedro", Role = Roles.Dispatcher }
+    };
+
+        _userRepositoryMock
+            .Setup(r => r.GetAll())
+            .Returns(users);
+
+        _mapperMock
+            .Setup(m => m.Map<List<UserResponse>>(users))
+            .Returns(users.Select(u => new UserResponse { FirstName = u.FirstName, Role = u.Role.ToString() }).ToList());
+
+        var result = await _service.GetAllUsers();
+
+        Assert.AreEqual(3, result.Count);
+    }
+
 }
