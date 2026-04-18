@@ -8,12 +8,23 @@ public sealed class UserValidator : ValidatorBase, IUserValidator
 {
     private static readonly HashSet<string> IsoCountryCodes = GetIsoCountryCodes();
 
-    public void ValidateForCreation(CreateUserRequest request)
+    public void ValidateForClientCreation(CreateUserRequest request)
     {
         ValidateRequiredFields(request);
         ValidateLengths(request);
         ValidateFormats(request);
         ValidatePasswordRules(request.Password);
+    }
+
+    public void ValidateForInternalUserCreation(CreateUserRequest request)
+    {
+        ValidateRequiredFields(request);
+        ValidateLengths(request);
+        ValidateFormats(request);
+        if (request.Role != "Admin" && request.Role != "Dispatcher")
+        {
+            throw new ValidationException("role", "El campo role debe ser 'Admin' o 'Dispatcher'");
+        }
     }
 
     private void ValidateRequiredFields(CreateUserRequest request)
