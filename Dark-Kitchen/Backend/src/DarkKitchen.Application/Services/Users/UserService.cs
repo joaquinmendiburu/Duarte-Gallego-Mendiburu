@@ -43,4 +43,9 @@ public class UserService(
 
         return await Task.FromResult(_mapper.Map<UserResponse>(addedClient));
     }
+
+    public Task<UserResponse> CreateInternalUser(CreateUserRequest request)
+    {
+        throw new NotImplementedException();
+    }
 }

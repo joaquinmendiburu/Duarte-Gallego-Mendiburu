@@ -6,4 +6,5 @@ namespace DarkKitchen.Application.Interfaces.Services;
 public interface IUserService
 {
     Task<UserResponse> CreateClient(CreateUserRequest request);
+    Task<UserResponse> CreateInternalUser(CreateUserRequest request);
 }
