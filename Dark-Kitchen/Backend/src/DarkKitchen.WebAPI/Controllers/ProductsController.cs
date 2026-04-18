@@ -1,6 +1,7 @@
 using DarkKitchen.Application.DTOs.Product.Request;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Domain.Exceptions;
+using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -36,6 +37,10 @@ public class ProductsController(IProductService productService, IImageStorage im
         catch (ValidationException ex)
         {
             return BadRequest(new { type = "VALIDATION_ERROR", message = ex.Message });
+        }
+        catch (EntityAlreadyExistsException ex)
+        {
+            return Conflict(new { type = "DUPLICATE_CODE", message = ex.Message });
         }
         catch (Exception)
         {
