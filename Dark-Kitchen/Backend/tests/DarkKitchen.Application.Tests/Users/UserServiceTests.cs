@@ -460,4 +460,29 @@ public class UserServiceTests
 
         Assert.AreEqual(2, result.Count);
     }
+
+    [TestMethod]
+    public async Task GetAllUsers_WhenBothNameFilters_ShouldApplyAnd()
+    {
+        var users = new List<User>
+    {
+        new() { FirstName = "Carlos", LastName = "Gomez", Role = Roles.Admin, IsDeleted = false },
+        new() { FirstName = "Carlos", LastName = "Lopez", Role = Roles.Dispatcher, IsDeleted = false },
+        new() { FirstName = "Maria", LastName = "Gomez", Role = Roles.Client, IsDeleted = false }
+    };
+
+        _userRepositoryMock
+            .Setup(r => r.GetAll(null))
+            .Returns(users);
+
+        _mapperMock
+            .Setup(m => m.Map<List<UserResponse>>(It.IsAny<List<User>>()))
+            .Returns((List<User> u) => u.Select(x => new UserResponse { FirstName = x.FirstName, LastName = x.LastName }).ToList());
+
+        var result = await _service.GetAllUsers(null, "carlos", "gom");
+
+        Assert.AreEqual(1, result.Count);
+        Assert.AreEqual("Carlos", result[0].FirstName);
+        Assert.AreEqual("Gomez", result[0].LastName);
+    }
 }
