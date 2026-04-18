@@ -6,6 +6,7 @@ using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Application.Services.Products;
 using DarkKitchen.Domain.Entities;
 using DarkKitchen.Domain.Exceptions;
+using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
 using Moq;
 
@@ -86,6 +87,19 @@ public class ProductServiceTests
             .Throws(new ValidationException("code", "El código es inválido"));
 
         await Assert.ThrowsExceptionAsync<ValidationException>(
+            () => _service.CreateProductAsync(_validRequest, _validImagePaths));
+
+        _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task CreateProduct_WhenCodeAlreadyExists_ShouldThrowEntityAlreadyExistsException()
+    {
+        _productRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<System.Linq.Expressions.Expression<System.Func<Product, bool>>>()))
+            .Returns(true);
+
+        await Assert.ThrowsExceptionAsync<EntityAlreadyExistsException>(
             () => _service.CreateProductAsync(_validRequest, _validImagePaths));
 
         _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
