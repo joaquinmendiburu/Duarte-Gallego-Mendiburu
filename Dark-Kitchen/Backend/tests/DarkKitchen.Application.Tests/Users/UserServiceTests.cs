@@ -344,4 +344,27 @@ public class UserServiceTests
 
         _userRepositoryMock.Verify(r => r.GetAll(null), Times.Once);
     }
+
+    [TestMethod]
+    public async Task GetAllUsers_ShouldNeverReturnDeletedUsers()
+    {
+        var users = new List<User>
+    {
+        new User { FirstName = "Ana", IsDeleted = false },
+        new User { FirstName = "Carlos", IsDeleted = true }
+    };
+
+        _userRepositoryMock
+            .Setup(r => r.GetAll(null))
+            .Returns(users);
+
+        _mapperMock
+            .Setup(m => m.Map<List<UserResponse>>(It.IsAny<List<User>>()))
+            .Returns((List<User> u) => u.Select(x => new UserResponse { FirstName = x.FirstName }).ToList());
+
+        var result = await _service.GetAllUsers();
+
+        Assert.AreEqual(1, result.Count);
+        Assert.AreEqual("Ana", result[0].FirstName);
+    }
 }
