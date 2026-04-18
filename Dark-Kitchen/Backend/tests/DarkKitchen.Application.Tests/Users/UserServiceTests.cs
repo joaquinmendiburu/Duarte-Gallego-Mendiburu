@@ -312,4 +312,36 @@ public class UserServiceTests
 
         Assert.AreEqual(3, result.Count);
     }
+
+    [TestMethod]
+    public async Task GetAllUsers_WhenEmpty_ShouldReturnEmptyList()
+    {
+        _userRepositoryMock
+            .Setup(r => r.GetAll(null))
+            .Returns([]);
+
+        _mapperMock
+            .Setup(m => m.Map<List<UserResponse>>(It.IsAny<List<User>>()))
+            .Returns([]);
+
+        var result = await _service.GetAllUsers();
+
+        Assert.AreEqual(0, result.Count);
+    }
+
+    [TestMethod]
+    public async Task GetAllUsers_ShouldCallRepositoryGetAllOnce()
+    {
+        _userRepositoryMock
+            .Setup(r => r.GetAll(null))
+            .Returns([]);
+
+        _mapperMock
+            .Setup(m => m.Map<List<UserResponse>>(It.IsAny<List<User>>()))
+            .Returns([]);
+
+        await _service.GetAllUsers();
+
+        _userRepositoryMock.Verify(r => r.GetAll(null), Times.Once);
+    }
 }
