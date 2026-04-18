@@ -28,5 +28,9 @@ public class UsersController(IUserService userService) : ControllerBase
         {
             return Conflict(new { type = "DUPLICATE_EMAIL", message = ex.Message });
         }
+        catch(Exception)
+        {
+            return StatusCode(500, new { type = "INTERNAL_ERROR", message = "Ocurrió un error inesperado" });
+        }
     }
 }
