@@ -103,11 +103,11 @@ public class UsersControllerTests
     [TestMethod]
     public async Task Get_WhenNoPredicate_ShouldReturnOk()
     {
-        _userServiceMock
-            .Setup(s => s.GetAllUsers(null))
-            .ReturnsAsync(new List<UserResponse>());
+        _ = _userServiceMock
+            .Setup(static s => s.GetAllUsers())
+            .ReturnsAsync([]);
 
-        var result = await _controller.GetAllUsers(null);
+        var result = await _controller.GetAllUsers();
 
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         Assert.AreEqual(200, ((OkObjectResult)result).StatusCode);

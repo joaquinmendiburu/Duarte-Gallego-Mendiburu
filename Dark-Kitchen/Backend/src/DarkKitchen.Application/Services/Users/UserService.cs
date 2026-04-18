@@ -70,4 +70,9 @@ public class UserService(
 
         return await Task.FromResult(_mapper.Map<UserResponse>(addedUser));
     }
+
+    public Task<List<UserResponse>> GetAllUsers()
+    {
+        throw new NotImplementedException();
+    }
 }
