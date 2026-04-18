@@ -71,8 +71,9 @@ public class UserService(
         return await Task.FromResult(_mapper.Map<UserResponse>(addedUser));
     }
 
-    public Task<List<UserResponse>> GetAllUsers()
+    public async Task<List<UserResponse>> GetAllUsers()
     {
-        throw new NotImplementedException();
+        var users = _userRepository.GetAll();
+        return await Task.FromResult(_mapper.Map<List<UserResponse>>(users));
     }
 }

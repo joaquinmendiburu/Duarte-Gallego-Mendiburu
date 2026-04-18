@@ -301,7 +301,7 @@ public class UserServiceTests
     };
 
         _userRepositoryMock
-            .Setup(r => r.GetAll())
+            .Setup(r => r.GetAll(null))
             .Returns(users);
 
         _mapperMock
@@ -312,5 +312,4 @@ public class UserServiceTests
 
         Assert.AreEqual(3, result.Count);
     }
-
 }

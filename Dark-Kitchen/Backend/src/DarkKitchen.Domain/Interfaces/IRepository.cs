@@ -6,6 +6,6 @@ public interface IRepository<TEntity>
     where TEntity : class
 {
     bool Exist(Expression<Func<TEntity, bool>> expression);
-
     TEntity Add(TEntity entity);
+    List<TEntity> GetAll(Expression<Func<TEntity, bool>>? predicate = null);
 }
