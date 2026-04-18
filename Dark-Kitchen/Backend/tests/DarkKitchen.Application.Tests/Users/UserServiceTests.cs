@@ -173,4 +173,36 @@ public class UserServiceTests
 
         Assert.AreEqual(repositoryClient.Id, response.Id);
     }
+
+    [TestMethod]
+    public async Task CreateInternalUser_WhenValidAdminRequest_ShouldReturnUserWithAdminRole()
+    {
+        _userRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(false);
+
+        _mapperMock
+            .Setup(m => m.Map<UserResponse>(It.IsAny<User>()))
+            .Returns((User user) => new UserResponse
+            {
+                FirstName = user.FirstName,
+                Email = user.Email,
+                Role = user.Role.ToString()
+            });
+
+        var request = new CreateUserRequest
+        {
+            FirstName = "Carlos",
+            LastName = "Gomez",
+            Email = "carlos@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075",
+            Password = "Secure@Password1!",
+            Role = "Admin"
+        };
+
+        var response = await _service.CreateInternalUser(request);
+
+        Assert.AreEqual("Admin", response.Role);
+    }
 }
