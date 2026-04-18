@@ -73,7 +73,7 @@ public class UserService(
 
     public async Task<List<UserResponse>> GetAllUsers()
     {
-        var users = _userRepository.GetAll();
+        var users = _userRepository.GetAll().Where(u => !u.IsDeleted).ToList();
         return await Task.FromResult(_mapper.Map<List<UserResponse>>(users));
     }
 }
