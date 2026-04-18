@@ -37,7 +37,14 @@ public class UsersController(IUserService userService) : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAllUsers()
     {
-        var response = await _userService.GetAllUsers();
-        return Ok(response);
+        try
+        {
+            var response = await _userService.GetAllUsers();
+            return Ok(response);
+        }
+        catch(Exception)
+        {
+            return StatusCode(500, new { type = "INTERNAL_ERROR", message = "Ocurrió un error inesperado" });
+        }
     }
 }
