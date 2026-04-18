@@ -48,6 +48,11 @@ public class UserService(
     {
         _validator.ValidateForInternalUserCreation(request);
 
+        if(_userRepository.Exist(c => c.Email == request.Email))
+        {
+            throw new EntityAlreadyExistsException("User", $"Email '{request.Email}'");
+        }
+
         var role = Enum.Parse<Roles>(request.Role, ignoreCase: true);
 
         var user = new User

@@ -228,4 +228,64 @@ public class UserServiceTests
 
         Assert.AreEqual("Dispatcher", response.Role);
     }
+
+    [TestMethod]
+    public async Task CreateInternalUser_WhenEmailAlreadyExists_ShouldThrowEntityAlreadyExistsException()
+    {
+        _userRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(true);
+
+        var request = new CreateUserRequest
+        {
+            FirstName = "Carlos",
+            LastName = "Gomez",
+            Email = "carlos@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075",
+            Password = "Secure@Password1!",
+            Role = "Admin"
+        };
+
+        await Assert.ThrowsExceptionAsync<EntityAlreadyExistsException>(
+            () => _service.CreateInternalUser(request));
+
+        _userRepositoryMock.Verify(r => r.Add(It.IsAny<User>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task CreateInternalUser_WhenValidationFails_ShouldThrowValidationException()
+    {
+        _validatorMock
+            .Setup(v => v.ValidateForInternalUserCreation(It.IsAny<CreateUserRequest>()))
+            .Throws(new ValidationException("role", "El campo role debe ser 'Admin' o 'Dispatcher'"));
+
+        await Assert.ThrowsExceptionAsync<ValidationException>(
+            () => _service.CreateInternalUser(_validRequest));
+
+        _userRepositoryMock.Verify(r => r.Add(It.IsAny<User>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task CreateInternalUser_WhenCreated_ShouldCallRepositoryAddOnce()
+    {
+        _userRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(false);
+
+        var request = new CreateUserRequest
+        {
+            FirstName = "Carlos",
+            LastName = "Gomez",
+            Email = "carlos@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075",
+            Password = "Secure@Password1!",
+            Role = "Admin"
+        };
+
+        await _service.CreateInternalUser(request);
+
+        _userRepositoryMock.Verify(r => r.Add(It.IsAny<User>()), Times.Once);
+    }
 }
