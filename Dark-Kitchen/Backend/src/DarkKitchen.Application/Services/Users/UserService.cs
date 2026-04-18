@@ -11,11 +11,11 @@ using DarkKitchen.Domain.Interfaces;
 namespace DarkKitchen.Application.Services.Users;
 
 public class UserService(
-    IRepository<User> clientRepository,
+    IRepository<User> userRepository,
     IMapper mapper,
     IUserValidator validator) : IUserService
 {
-    private readonly IRepository<User> _clientRepository = clientRepository;
+    private readonly IRepository<User> _userRepository = userRepository;
     private readonly IMapper _mapper = mapper;
     private readonly IUserValidator _validator = validator;
 
@@ -23,7 +23,7 @@ public class UserService(
     {
         _validator.ValidateForCreation(request);
 
-        if(_clientRepository.Exist(c => c.Email == request.Email))
+        if(_userRepository.Exist(c => c.Email == request.Email))
         {
             throw new EntityAlreadyExistsException("User", $"Email '{request.Email}'");
         }
@@ -39,13 +39,33 @@ public class UserService(
             Role = Roles.Client
         };
 
-        var addedClient = _clientRepository.Add(client);
+        var addedClient = _userRepository.Add(client);
 
         return await Task.FromResult(_mapper.Map<UserResponse>(addedClient));
     }
 
-    public Task<UserResponse> CreateInternalUser(CreateUserRequest request)
+    public async Task<UserResponse> CreateInternalUser(CreateUserRequest request)
     {
-        throw new NotImplementedException();
+        if(_userRepository.Exist(u => u.Email == request.Email))
+        {
+            throw new EntityAlreadyExistsException("User", $"Email '{request.Email}'");
+        }
+
+        var role = Enum.Parse<Roles>(request.Role, ignoreCase: true);
+
+        var user = new User
+        {
+            FirstName = request.FirstName,
+            LastName = request.LastName,
+            Email = request.Email,
+            CountryCode = request.CountryCode,
+            Phone = request.Phone,
+            Password = request.Password,
+            Role = role,
+        };
+
+        var addedUser = _userRepository.Add(user);
+
+        return await Task.FromResult(_mapper.Map<UserResponse>(addedUser));
     }
 }
