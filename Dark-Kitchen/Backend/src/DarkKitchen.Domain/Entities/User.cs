@@ -12,4 +12,5 @@ public sealed class User
     public string Phone { get; set; } = string.Empty;
     public string Password { get; set; } = string.Empty;
     public Roles Role { get; set; } = Roles.Client;
+    public bool IsDeleted { get; set; } = false;
 }
