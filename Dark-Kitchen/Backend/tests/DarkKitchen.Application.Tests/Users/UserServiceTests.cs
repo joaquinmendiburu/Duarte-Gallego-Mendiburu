@@ -367,4 +367,28 @@ public class UserServiceTests
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual("Ana", result[0].FirstName);
     }
+
+    [TestMethod]
+    public async Task GetAllUsers_WhenRoleFilterProvided_ShouldReturnOnlyMatchingRoles()
+    {
+        var users = new List<User>
+    {
+        new() { FirstName = "Ana", Role = Roles.Client, IsDeleted = false },
+        new() { FirstName = "Carlos", Role = Roles.Admin, IsDeleted = false },
+        new() { FirstName = "Pedro", Role = Roles.Dispatcher, IsDeleted = false }
+    };
+
+        _userRepositoryMock
+            .Setup(r => r.GetAll(null))
+            .Returns(users);
+
+        _mapperMock
+            .Setup(m => m.Map<List<UserResponse>>(It.IsAny<List<User>>()))
+            .Returns((List<User> u) => u.Select(x => new UserResponse { FirstName = x.FirstName, Role = x.Role.ToString() }).ToList());
+
+        var result = await _service.GetAllUsers(["Admin"], null, null);
+
+        Assert.AreEqual(1, result.Count);
+        Assert.AreEqual("Admin", result[0].Role);
+    }
 }
