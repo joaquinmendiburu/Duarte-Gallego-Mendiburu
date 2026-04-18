@@ -4,6 +4,7 @@ using DarkKitchen.Application.DTOs.Product.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.Exceptions;
 using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
 
@@ -21,6 +22,11 @@ public class ProductService(
     public async Task<ProductResponse> CreateProductAsync(CreateProductRequest request, IReadOnlyList<string> imagePaths)
     {
         _validator.ValidateForCreation(request);
+
+        if (imagePaths.Count == 0)
+        {
+            throw new ValidationException("images", "Se requiere al menos una imagen");
+        }
 
         if (_productRepository.Exist(p => p.Code == request.Code))
         {
