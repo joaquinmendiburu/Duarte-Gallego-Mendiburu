@@ -28,7 +28,7 @@ public class UserValidatorTests
             Password = "Secure@Password1!"
         };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForClientCreation(request));
 
         Assert.AreEqual("firstName", ex.Field);
     }
@@ -46,7 +46,7 @@ public class UserValidatorTests
             Password = "Secure@Password1!"
         };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForClientCreation(request));
 
         Assert.AreEqual("lastName", ex.Field);
     }
@@ -64,7 +64,7 @@ public class UserValidatorTests
             Password = "Secure@Password1!"
         };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForClientCreation(request));
 
         Assert.AreEqual("lastName", ex.Field);
     }
@@ -82,7 +82,7 @@ public class UserValidatorTests
             Password = "Secure@Password1!"
         };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForClientCreation(request));
 
         Assert.AreEqual("lastName", ex.Field);
     }
@@ -100,7 +100,7 @@ public class UserValidatorTests
             Password = "Secure@Password1!"
         };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForClientCreation(request));
 
         Assert.AreEqual("email", ex.Field);
     }
@@ -118,7 +118,7 @@ public class UserValidatorTests
             Password = "Secure@Password1!"
         };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForClientCreation(request));
 
         Assert.AreEqual("email", ex.Field);
     }
@@ -136,7 +136,7 @@ public class UserValidatorTests
             Password = "Secure@Password1!"
         };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForClientCreation(request));
 
         Assert.AreEqual("countryCode", ex.Field);
     }
@@ -154,7 +154,7 @@ public class UserValidatorTests
             Password = "Secure@Password1!"
         };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForClientCreation(request));
 
         Assert.AreEqual("countryCode", ex.Field);
     }
@@ -172,7 +172,7 @@ public class UserValidatorTests
             Password = "Secure@Password1!"
         };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForClientCreation(request));
 
         Assert.AreEqual("countryCode", ex.Field);
     }
@@ -190,7 +190,7 @@ public class UserValidatorTests
             Password = "Secure@Password1!"
         };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForClientCreation(request));
 
         Assert.AreEqual("phone", ex.Field);
     }
@@ -208,7 +208,7 @@ public class UserValidatorTests
             Password = "Secure@Password1!"
         };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForClientCreation(request));
 
         Assert.AreEqual("phone", ex.Field);
     }
@@ -226,7 +226,7 @@ public class UserValidatorTests
             Password = "Secure@Password1!"
         };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForClientCreation(request));
 
         Assert.AreEqual("phone", ex.Field);
     }
@@ -244,7 +244,7 @@ public class UserValidatorTests
             Password = "Secure@Password1!"
         };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForClientCreation(request));
 
         Assert.AreEqual("phone", ex.Field);
     }
@@ -262,7 +262,7 @@ public class UserValidatorTests
             Password = string.Empty
         };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForClientCreation(request));
 
         Assert.AreEqual("password", ex.Field);
     }
@@ -280,7 +280,7 @@ public class UserValidatorTests
             Password = "Short@1!"
         };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForClientCreation(request));
 
         Assert.AreEqual("password", ex.Field);
     }
@@ -298,7 +298,7 @@ public class UserValidatorTests
             Password = new string('A', 26) + "@1a"
         };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForClientCreation(request));
 
         Assert.AreEqual("password", ex.Field);
     }
@@ -320,7 +320,29 @@ public class UserValidatorTests
             Password = password
         };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForClientCreation(request));
         Assert.AreEqual("password", ex.Field);
+    }
+
+    [DataTestMethod]
+    [DataRow("")]
+    [DataRow("Client")]
+    [DataRow("invalid")]
+    public void Validate_WhenRoleIsNotAdminOrDispatcher_ShouldThrowValidationException(string role)
+    {
+        var request = new CreateUserRequest
+        {
+            FirstName = "Ana",
+            LastName = "Lopez",
+            Email = "ana@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075",
+            Password = "Secure@Password1!",
+            Role = role
+        };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForInternalUserCreation(request));
+
+        Assert.AreEqual("role", ex.Field);
     }
 }

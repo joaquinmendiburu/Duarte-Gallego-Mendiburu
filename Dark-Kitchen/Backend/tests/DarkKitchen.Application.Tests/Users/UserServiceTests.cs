@@ -129,7 +129,7 @@ public class UserServiceTests
     {
         var validatorMock = new Mock<IUserValidator>();
         _ = validatorMock
-            .Setup(v => v.ValidateForCreation(It.IsAny<CreateUserRequest>()))
+            .Setup(v => v.ValidateForClientCreation(It.IsAny<CreateUserRequest>()))
             .Throws(new ValidationException("firstName", "El campo firstName es requerido"));
 
         var service = new UserService(

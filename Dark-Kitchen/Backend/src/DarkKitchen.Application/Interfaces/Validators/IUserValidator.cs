@@ -4,5 +4,6 @@ namespace DarkKitchen.Application.Interfaces.Validators;
 
 public interface IUserValidator
 {
-    void ValidateForCreation(CreateUserRequest request);
+    void ValidateForClientCreation(CreateUserRequest request);
+    void ValidateForInternalUserCreation(CreateUserRequest request);
 }

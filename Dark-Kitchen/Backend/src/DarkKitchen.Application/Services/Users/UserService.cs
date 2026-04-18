@@ -21,7 +21,7 @@ public class UserService(
 
     public async Task<UserResponse> CreateClient(CreateUserRequest request)
     {
-        _validator.ValidateForCreation(request);
+        _validator.ValidateForClientCreation(request);
 
         if(_userRepository.Exist(c => c.Email == request.Email))
         {
