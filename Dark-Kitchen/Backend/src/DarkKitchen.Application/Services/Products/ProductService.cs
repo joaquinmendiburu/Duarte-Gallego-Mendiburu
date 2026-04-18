@@ -4,6 +4,7 @@ using DarkKitchen.Application.DTOs.Product.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
 
 namespace DarkKitchen.Application.Services.Products;
@@ -20,6 +21,11 @@ public class ProductService(
     public async Task<ProductResponse> CreateProductAsync(CreateProductRequest request, IReadOnlyList<string> imagePaths)
     {
         _validator.ValidateForCreation(request);
+
+        if (_productRepository.Exist(p => p.Code == request.Code))
+        {
+            throw new EntityAlreadyExistsException("Product", $"Code '{request.Code}'");
+        }
 
         var product = new Product
         {
