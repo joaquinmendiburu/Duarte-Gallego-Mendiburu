@@ -1,7 +1,7 @@
 using DarkKitchen.Application.DTOs.Product.Request;
 using DarkKitchen.Application.DTOs.Product.Response;
 using DarkKitchen.Application.Interfaces.Services;
-using DarkKitchen.Application.Interfaces.Storage;
+using DarkKitchen.Domain.Interfaces;
 using DarkKitchen.WebAPI.Controllers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -16,6 +16,7 @@ public class ProductsControllerTests
     private Mock<IImageStorage> _imageStorageMock = null!;
     private ProductsController _controller = null!;
     private CreateProductRequest _validRequest = null!;
+    private IList<IFormFile> _validImages = null!;
 
     [TestInitialize]
     public void Setup()
@@ -29,6 +30,8 @@ public class ProductsControllerTests
         imageMock.Setup(f => f.ContentType).Returns("image/jpeg");
         imageMock.Setup(f => f.OpenReadStream()).Returns(new MemoryStream());
 
+        _validImages = [imageMock.Object];
+
         _validRequest = new CreateProductRequest
         {
             Code = "BURG001",
@@ -37,19 +40,16 @@ public class ProductsControllerTests
             ProductLine = "Combo burgers",
             Category = "Parrilla",
             Price = 490.00m,
-            IsActive = true,
-            Images = [imageMock.Object]
+            IsActive = true
         };
     }
 
     [TestMethod]
     public async Task Post_WhenValidRequest_ShouldReturnCreated()
     {
-        var savedImagePath = "storage/products/some-id/1.jpg";
-
         _imageStorageMock
             .Setup(s => s.SaveAsync(It.IsAny<Guid>(), It.IsAny<int>(), It.IsAny<Stream>()))
-            .ReturnsAsync(savedImagePath);
+            .ReturnsAsync("storage/products/some-id/1.jpg");
 
         var expectedResponse = new ProductResponse
         {
@@ -68,7 +68,7 @@ public class ProductsControllerTests
             .Setup(s => s.CreateProductAsync(It.IsAny<CreateProductRequest>()))
             .ReturnsAsync(expectedResponse);
 
-        var result = await _controller.CreateProduct(_validRequest);
+        var result = await _controller.CreateProduct(_validRequest, _validImages);
 
         Assert.IsInstanceOfType(result, typeof(CreatedAtActionResult));
         var created = (CreatedAtActionResult)result;
