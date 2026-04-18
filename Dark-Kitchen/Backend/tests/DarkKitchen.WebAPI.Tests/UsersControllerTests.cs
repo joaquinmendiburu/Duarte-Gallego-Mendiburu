@@ -99,4 +99,17 @@ public class UsersControllerTests
         var serverError = (ObjectResult)result;
         Assert.AreEqual(500, serverError.StatusCode);
     }
+
+    [TestMethod]
+    public async Task Get_WhenNoPredicate_ShouldReturnOk()
+    {
+        _userServiceMock
+            .Setup(s => s.GetAllUsers(null))
+            .ReturnsAsync(new List<UserResponse>());
+
+        var result = await _controller.GetAllUsers(null);
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        Assert.AreEqual(200, ((OkObjectResult)result).StatusCode);
+    }
 }
