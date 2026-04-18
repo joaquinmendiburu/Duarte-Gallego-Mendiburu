@@ -1,5 +1,6 @@
 using DarkKitchen.Application.DTOs.Product.Request;
 using DarkKitchen.Application.Interfaces.Services;
+using DarkKitchen.Domain.Exceptions;
 using DarkKitchen.Domain.Interfaces;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -31,6 +32,10 @@ public class ProductsController(IProductService productService, IImageStorage im
             var response = await _productService.CreateProductAsync(request, imagePaths);
 
             return CreatedAtAction(nameof(CreateProduct), new { id = response.Id }, response);
+        }
+        catch (ValidationException ex)
+        {
+            return BadRequest(new { type = "VALIDATION_ERROR", message = ex.Message });
         }
         catch (Exception)
         {
