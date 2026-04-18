@@ -67,4 +67,16 @@ public class RepositoryTests
 
         Assert.AreEqual(2, result.Count);
     }
+
+    [TestMethod]
+    public void GetAll_WhenPredicateProvided_ShouldReturnMatchingEntities()
+    {
+        _repository.Add(new TestEntity { Name = "test1" });
+        _repository.Add(new TestEntity { Name = "test2" });
+        _repository.Add(new TestEntity { Name = "other" });
+
+        var result = _repository.GetAll(e => e.Name.StartsWith("test"));
+
+        Assert.AreEqual(2, result.Count);
+    }
 }
