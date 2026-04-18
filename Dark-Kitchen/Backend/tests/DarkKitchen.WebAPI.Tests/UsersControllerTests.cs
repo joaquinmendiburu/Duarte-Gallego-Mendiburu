@@ -2,6 +2,7 @@ using DarkKitchen.Application.DTOs.User.Request;
 using DarkKitchen.Application.DTOs.User.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Domain.Exceptions;
+using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.WebAPI.Controllers;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
@@ -69,5 +70,19 @@ public class UsersControllerTests
         Assert.IsInstanceOfType(result, typeof(BadRequestObjectResult));
         var badRequest = (BadRequestObjectResult)result;
         Assert.AreEqual(400, badRequest.StatusCode);
+    }
+
+    [TestMethod]
+    public async Task Post_WhenEmailAlreadyExists_ShouldReturnConflict()
+    {
+        _userServiceMock
+            .Setup(s => s.CreateInternalUser(It.IsAny<CreateUserRequest>()))
+            .ThrowsAsync(new EntityAlreadyExistsException("User", "Email 'carlos@demo.com'"));
+
+        var result = await _controller.CreateInternalUser(_validRequest);
+
+        Assert.IsInstanceOfType(result, typeof(ConflictObjectResult));
+        var conflict = (ConflictObjectResult)result;
+        Assert.AreEqual(409, conflict.StatusCode);
     }
 }
