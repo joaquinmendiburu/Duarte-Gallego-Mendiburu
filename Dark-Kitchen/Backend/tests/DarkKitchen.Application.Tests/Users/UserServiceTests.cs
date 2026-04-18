@@ -205,4 +205,27 @@ public class UserServiceTests
 
         Assert.AreEqual("Admin", response.Role);
     }
+
+    [TestMethod]
+    public async Task CreateInternalUser_WhenValidDispatcherRequest_ShouldReturnUserWithDispatcherRole()
+    {
+        _mapperMock
+            .Setup(m => m.Map<UserResponse>(It.IsAny<User>()))
+            .Returns((User user) => new UserResponse { Role = user.Role.ToString() });
+
+        var request = new CreateUserRequest
+        {
+            FirstName = "Carlos",
+            LastName = "Gomez",
+            Email = "carlos@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075",
+            Password = "Secure@Password1!",
+            Role = "Dispatcher"
+        };
+
+        var response = await _service.CreateInternalUser(request);
+
+        Assert.AreEqual("Dispatcher", response.Role);
+    }
 }
