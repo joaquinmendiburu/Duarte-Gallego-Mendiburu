@@ -2,6 +2,7 @@ using DarkKitchen.Application.DTOs.Product.Request;
 using DarkKitchen.Application.DTOs.Product.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Domain.Exceptions;
+using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
 using DarkKitchen.WebAPI.Controllers;
 using Microsoft.AspNetCore.Http;
@@ -106,5 +107,22 @@ public class ProductsControllerTests
 
         Assert.IsInstanceOfType(result, typeof(BadRequestObjectResult));
         Assert.AreEqual(400, ((BadRequestObjectResult)result).StatusCode);
+    }
+
+    [TestMethod]
+    public async Task Post_WhenDuplicateCode_ShouldReturnConflict()
+    {
+        _imageStorageMock
+            .Setup(s => s.SaveAsync(It.IsAny<Guid>(), It.IsAny<int>(), It.IsAny<Stream>()))
+            .ReturnsAsync("storage/products/some-id/1.jpg");
+
+        _productServiceMock
+            .Setup(s => s.CreateProductAsync(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<string>>()))
+            .ThrowsAsync(new EntityAlreadyExistsException("Product", "Code 'BURG001'"));
+
+        var result = await _controller.CreateProduct(_validRequest, _validImages);
+
+        Assert.IsInstanceOfType(result, typeof(ConflictObjectResult));
+        Assert.AreEqual(409, ((ConflictObjectResult)result).StatusCode);
     }
 }
