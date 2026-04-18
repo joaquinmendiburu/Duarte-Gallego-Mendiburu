@@ -138,4 +138,17 @@ public class UsersControllerTests
         _userServiceMock.Verify(s => s.GetAllUsers(new[] { "Admin" }, null, null), Times.Once);
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
     }
+
+    [TestMethod]
+    public async Task GetAllUsers_WhenNameFiltersProvided_ShouldPassToService()
+    {
+        _userServiceMock
+            .Setup(s => s.GetAllUsers(null, "Carlos", "Gomez"))
+            .ReturnsAsync([]);
+
+        var result = await _controller.GetAllUsers(null, "Carlos", "Gomez");
+
+        _userServiceMock.Verify(s => s.GetAllUsers(null, "Carlos", "Gomez"), Times.Once);
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+    }
 }
