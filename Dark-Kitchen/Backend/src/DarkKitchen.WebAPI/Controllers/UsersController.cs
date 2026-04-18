@@ -1,6 +1,7 @@
 using DarkKitchen.Application.DTOs.User.Request;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Domain.Exceptions;
+using DarkKitchen.Domain.Exceptions.Entities;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DarkKitchen.WebAPI.Controllers;
@@ -22,6 +23,10 @@ public class UsersController(IUserService userService) : ControllerBase
         catch(ValidationException ex)
         {
             return BadRequest(new { type = "VALIDATION_ERROR", message = ex.Message });
+        }
+        catch(EntityAlreadyExistsException ex)
+        {
+            return Conflict(new { type = "DUPLICATE_EMAIL", message = ex.Message });
         }
     }
 }
