@@ -35,11 +35,14 @@ public class UsersController(IUserService userService) : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetAllUsers()
+    public async Task<IActionResult> GetAllUsers(
+        [FromQuery] string[]? roles = null,
+        [FromQuery] string? firstName = null,
+        [FromQuery] string? lastName = null)
     {
         try
         {
-            var response = await _userService.GetAllUsers();
+            var response = await _userService.GetAllUsers(roles, firstName, lastName);
             return Ok(response);
         }
         catch(Exception)

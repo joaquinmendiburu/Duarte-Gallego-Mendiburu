@@ -71,7 +71,7 @@ public class UserService(
         return await Task.FromResult(_mapper.Map<UserResponse>(addedUser));
     }
 
-    public async Task<List<UserResponse>> GetAllUsers()
+    public async Task<List<UserResponse>> GetAllUsers(string[]? roles = null, string? firstName = null, string? lastName = null)
     {
         var users = _userRepository.GetAll().Where(u => !u.IsDeleted).ToList();
         return await Task.FromResult(_mapper.Map<List<UserResponse>>(users));

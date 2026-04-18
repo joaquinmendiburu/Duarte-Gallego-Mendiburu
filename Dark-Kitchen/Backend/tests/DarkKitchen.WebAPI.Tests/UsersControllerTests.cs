@@ -104,7 +104,7 @@ public class UsersControllerTests
     public async Task Get_WhenNoPredicate_ShouldReturnOk()
     {
         _ = _userServiceMock
-            .Setup(static s => s.GetAllUsers())
+            .Setup(static s => s.GetAllUsers(null, null, null))
             .ReturnsAsync([]);
 
         var result = await _controller.GetAllUsers();
@@ -117,12 +117,25 @@ public class UsersControllerTests
     public async Task Get_WhenUnexpectedError_ShouldReturnInternalServerError()
     {
         _userServiceMock
-            .Setup(s => s.GetAllUsers())
+            .Setup(s => s.GetAllUsers(null, null, null))
             .ThrowsAsync(new Exception("Unexpected error"));
 
         var result = await _controller.GetAllUsers();
 
         Assert.IsInstanceOfType(result, typeof(ObjectResult));
         Assert.AreEqual(500, ((ObjectResult)result).StatusCode);
+    }
+
+    [TestMethod]
+    public async Task GetAllUsers_WhenRoleFilterProvided_ShouldPassToService()
+    {
+        _userServiceMock
+            .Setup(s => s.GetAllUsers(new[] { "Admin" }, null, null))
+            .ReturnsAsync([]);
+
+        var result = await _controller.GetAllUsers(["Admin"], null, null);
+
+        _userServiceMock.Verify(s => s.GetAllUsers(new[] { "Admin" }, null, null), Times.Once);
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
     }
 }
