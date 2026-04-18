@@ -46,10 +46,7 @@ public class UserService(
 
     public async Task<UserResponse> CreateInternalUser(CreateUserRequest request)
     {
-        if(_userRepository.Exist(u => u.Email == request.Email))
-        {
-            throw new EntityAlreadyExistsException("User", $"Email '{request.Email}'");
-        }
+        _validator.ValidateForInternalUserCreation(request);
 
         var role = Enum.Parse<Roles>(request.Role, ignoreCase: true);
 
