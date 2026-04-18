@@ -14,4 +14,9 @@ public enum Roles
     /// Admin role.
     /// </summary>
     Admin,
+
+    /// <summary>
+    /// Dispatcher role.
+    /// </summary>
+    Dispatcher,
 }
