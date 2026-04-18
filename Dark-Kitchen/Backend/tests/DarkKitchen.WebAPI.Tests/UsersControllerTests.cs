@@ -112,4 +112,17 @@ public class UsersControllerTests
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         Assert.AreEqual(200, ((OkObjectResult)result).StatusCode);
     }
+
+    [TestMethod]
+    public async Task Get_WhenUnexpectedError_ShouldReturnInternalServerError()
+    {
+        _userServiceMock
+            .Setup(s => s.GetAllUsers())
+            .ThrowsAsync(new Exception("Unexpected error"));
+
+        var result = await _controller.GetAllUsers();
+
+        Assert.IsInstanceOfType(result, typeof(ObjectResult));
+        Assert.AreEqual(500, ((ObjectResult)result).StatusCode);
+    }
 }
