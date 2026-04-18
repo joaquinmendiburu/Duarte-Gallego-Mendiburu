@@ -1,5 +1,6 @@
 using DarkKitchen.Application.DTOs.User.Request;
 using DarkKitchen.Application.Interfaces.Services;
+using DarkKitchen.Domain.Exceptions;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DarkKitchen.WebAPI.Controllers;
@@ -13,7 +14,14 @@ public class UsersController(IUserService userService) : ControllerBase
     [HttpPost]
     public async Task<IActionResult> CreateInternalUser([FromBody] CreateUserRequest request)
     {
-        var response = await _userService.CreateInternalUser(request);
-        return CreatedAtAction(nameof(CreateInternalUser), new { id = response.Id }, response);
+        try
+        {
+            var response = await _userService.CreateInternalUser(request);
+            return CreatedAtAction(nameof(CreateInternalUser), new { id = response.Id }, response);
+        }
+        catch(ValidationException ex)
+        {
+            return BadRequest(new { type = "VALIDATION_ERROR", message = ex.Message });
+        }
     }
 }
