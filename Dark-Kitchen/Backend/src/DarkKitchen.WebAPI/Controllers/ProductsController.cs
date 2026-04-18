@@ -17,17 +17,24 @@ public class ProductsController(IProductService productService, IImageStorage im
 
     public async Task<IActionResult> CreateProduct([FromForm] CreateProductRequest request, IReadOnlyList<IFormFile> images)
     {
-        var productId = Guid.NewGuid();
-        var imagePaths = new List<string>();
-
-        for (var i = 0; i < images.Count; i++)
+        try
         {
-            var path = await _imageStorage.SaveAsync(productId, i + 1, images[i].OpenReadStream());
-            imagePaths.Add(path);
+            var productId = Guid.NewGuid();
+            var imagePaths = new List<string>();
+
+            for (var i = 0; i < images.Count; i++)
+            {
+                var path = await _imageStorage.SaveAsync(productId, i + 1, images[i].OpenReadStream());
+                imagePaths.Add(path);
+            }
+
+            var response = await _productService.CreateProductAsync(request, imagePaths);
+
+            return CreatedAtAction(nameof(CreateProduct), new { id = response.Id }, response);
         }
-
-        var response = await _productService.CreateProductAsync(request, imagePaths);
-
-        return CreatedAtAction(nameof(CreateProduct), new { id = response.Id }, response);
+        catch (Exception)
+        {
+            return StatusCode(500, new { type = "INTERNAL_ERROR", message = "Ocurrió un error inesperado" });
+        }
     }
 }
