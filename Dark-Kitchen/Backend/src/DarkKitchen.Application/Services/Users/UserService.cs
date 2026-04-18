@@ -74,6 +74,21 @@ public class UserService(
     public async Task<List<UserResponse>> GetAllUsers(string[]? roles = null, string? firstName = null, string? lastName = null)
     {
         var users = _userRepository.GetAll().Where(u => !u.IsDeleted).ToList();
+        if(roles is { Length: > 0 })
+        {
+            users = users.Where(u => roles.Contains(u.Role.ToString())).ToList();
+        }
+
+        if(!string.IsNullOrEmpty(firstName))
+        {
+            users = users.Where(u => u.FirstName.Contains(firstName, StringComparison.OrdinalIgnoreCase)).ToList();
+        }
+
+        if(!string.IsNullOrEmpty(lastName))
+        {
+            users = users.Where(u => u.LastName.Contains(lastName, StringComparison.OrdinalIgnoreCase)).ToList();
+        }
+
         return await Task.FromResult(_mapper.Map<List<UserResponse>>(users));
     }
 }
