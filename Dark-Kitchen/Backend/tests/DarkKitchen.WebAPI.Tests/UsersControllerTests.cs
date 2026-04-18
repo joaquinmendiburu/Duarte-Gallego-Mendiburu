@@ -1,6 +1,7 @@
 using DarkKitchen.Application.DTOs.User.Request;
 using DarkKitchen.Application.DTOs.User.Response;
 using DarkKitchen.Application.Interfaces.Services;
+using DarkKitchen.Domain.Exceptions;
 using DarkKitchen.WebAPI.Controllers;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
@@ -54,5 +55,19 @@ public class UsersControllerTests
         var created = (CreatedAtActionResult)result;
         Assert.AreEqual(201, created.StatusCode);
         Assert.AreEqual(expectedResponse, created.Value);
+    }
+
+    [TestMethod]
+    public async Task Post_WhenValidationFails_ShouldReturnBadRequest()
+    {
+        _userServiceMock
+            .Setup(s => s.CreateInternalUser(It.IsAny<CreateUserRequest>()))
+            .ThrowsAsync(new ValidationException("role", "El campo role debe ser 'Admin' o 'Dispatcher'"));
+
+        var result = await _controller.CreateInternalUser(_validRequest);
+
+        Assert.IsInstanceOfType(result, typeof(BadRequestObjectResult));
+        var badRequest = (BadRequestObjectResult)result;
+        Assert.AreEqual(400, badRequest.StatusCode);
     }
 }
