@@ -5,6 +5,7 @@ using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Application.Services.Products;
 using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.Exceptions;
 using DarkKitchen.Domain.Interfaces;
 using Moq;
 
@@ -75,5 +76,18 @@ public class ProductServiceTests
         Assert.AreEqual(expectedResponse.Code, result.Code);
         Assert.AreEqual(expectedResponse.Name, result.Name);
         _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task CreateProduct_WhenInvalidRequest_ShouldThrowValidationException()
+    {
+        _validatorMock
+            .Setup(v => v.ValidateForCreation(It.IsAny<CreateProductRequest>()))
+            .Throws(new ValidationException("code", "El código es inválido"));
+
+        await Assert.ThrowsExceptionAsync<ValidationException>(
+            () => _service.CreateProductAsync(_validRequest, _validImagePaths));
+
+        _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
     }
 }
