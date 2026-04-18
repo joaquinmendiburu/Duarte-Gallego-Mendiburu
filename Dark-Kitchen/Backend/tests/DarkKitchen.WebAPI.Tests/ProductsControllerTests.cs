@@ -75,4 +75,18 @@ public class ProductsControllerTests
         Assert.AreEqual(201, created.StatusCode);
         Assert.AreEqual(expectedResponse, created.Value);
     }
+
+    [TestMethod]
+    public async Task Post_WhenUnexpectedError_ShouldReturnInternalServerError()
+    {
+        _imageStorageMock
+            .Setup(s => s.SaveAsync(It.IsAny<Guid>(), It.IsAny<int>(), It.IsAny<Stream>()))
+            .ThrowsAsync(new Exception("Unexpected error"));
+
+        var result = await _controller.CreateProduct(_validRequest, _validImages);
+
+        Assert.IsInstanceOfType(result, typeof(ObjectResult));
+        var serverError = (ObjectResult)result;
+        Assert.AreEqual(500, serverError.StatusCode);
+    }
 }
