@@ -7,5 +7,5 @@ namespace DarkKitchen.Infrastructure.Database.Context;
 [ExcludeFromCodeCoverage]
 public class DarkKitchenDbContext(DbContextOptions<DarkKitchenDbContext> options) : DbContext(options)
 {
-    public DbSet<Client> Clients => Set<Client>();
+    public DbSet<User> Users => Set<User>();
 }

@@ -1,6 +1,6 @@
-namespace DarkKitchen.Application.DTOs.Client.Response;
+namespace DarkKitchen.Application.DTOs.User.Response;
 
-public record ClientResponse
+public record UserResponse
 {
     public Guid Id { get; init; }
     public string FirstName { get; set; } = string.Empty;

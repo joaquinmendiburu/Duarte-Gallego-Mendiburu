@@ -1,4 +1,4 @@
-using DarkKitchen.Application.DTOs.Client.Request;
+using DarkKitchen.Application.DTOs.User.Request;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Domain.Exceptions;
 using DarkKitchen.Domain.Exceptions.Entities;
@@ -8,16 +8,16 @@ namespace DarkKitchen.WebAPI.Controllers;
 
 [ApiController]
 [Route("api/v1/clients")]
-public class ClientsController(IClientService clientService) : ControllerBase
+public class ClientsController(IUserService userService) : ControllerBase
 {
-    private readonly IClientService _clientService = clientService;
+    private readonly IUserService _userService = userService;
 
     [HttpPost]
-    public async Task<IActionResult> CreateNewClient([FromBody] CreateClientRequest request)
+    public async Task<IActionResult> CreateNewClient([FromBody] CreateUserRequest request)
     {
         try
         {
-            var response = await _clientService.CreateClient(request);
+            var response = await _userService.CreateClient(request);
             return CreatedAtAction(nameof(CreateNewClient), new { firstName = response.FirstName }, response);
         }
         catch(ValidationException ex)

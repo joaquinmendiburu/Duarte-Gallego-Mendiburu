@@ -1,15 +1,15 @@
 using System.Diagnostics.CodeAnalysis;
 using AutoMapper;
-using DarkKitchen.Application.DTOs.Client.Response;
+using DarkKitchen.Application.DTOs.User.Response;
 using DarkKitchen.Domain.Entities;
 
 namespace DarkKitchen.Application.Automappers;
 
 [ExcludeFromCodeCoverage]
-public class ClientProfile : Profile
+public class UserProfile : Profile
 {
-    public ClientProfile()
+    public UserProfile()
     {
-        CreateMap<Client, ClientResponse>();
+        CreateMap<User, UserResponse>();
     }
 }

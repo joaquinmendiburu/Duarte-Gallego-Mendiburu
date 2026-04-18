@@ -1,5 +1,5 @@
-using DarkKitchen.Application.DTOs.Client.Request;
-using DarkKitchen.Application.DTOs.Client.Response;
+using DarkKitchen.Application.DTOs.User.Request;
+using DarkKitchen.Application.DTOs.User.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Domain.Exceptions;
 using DarkKitchen.Domain.Exceptions.Entities;
@@ -12,16 +12,16 @@ namespace DarkKitchen.WebAPI.Tests;
 [TestClass]
 public class ClientsControllerTests
 {
-    private Mock<IClientService> _clientServiceMock = null!;
+    private Mock<IUserService> _clientServiceMock = null!;
     private ClientsController _controller = null!;
-    private CreateClientRequest _validRequest = null!;
+    private CreateUserRequest _validRequest = null!;
 
     [TestInitialize]
     public void Setup()
     {
-        _clientServiceMock = new Mock<IClientService>();
+        _clientServiceMock = new Mock<IUserService>();
         _controller = new ClientsController(_clientServiceMock.Object);
-        _validRequest = new CreateClientRequest
+        _validRequest = new CreateUserRequest
         {
             FirstName = "Ana",
             LastName = "Lopez",
@@ -35,7 +35,7 @@ public class ClientsControllerTests
     [TestMethod]
     public async Task Post_WhenValidRequest_ShouldReturnCreated()
     {
-        var request = new CreateClientRequest
+        var request = new CreateUserRequest
         {
             FirstName = "Ana",
             LastName = "Lopez",
@@ -45,7 +45,7 @@ public class ClientsControllerTests
             Password = "Secure@Password1!"
         };
 
-        var expectedResponse = new ClientResponse
+        var expectedResponse = new UserResponse
         {
             FirstName = "Ana",
             LastName = "Lopez",
@@ -56,7 +56,7 @@ public class ClientsControllerTests
         };
 
         _clientServiceMock
-            .Setup(s => s.CreateClient(It.IsAny<CreateClientRequest>()))
+            .Setup(s => s.CreateClient(It.IsAny<CreateUserRequest>()))
             .ReturnsAsync(expectedResponse);
 
         var result = await _controller.CreateNewClient(request);
@@ -71,7 +71,7 @@ public class ClientsControllerTests
     public async Task Post_WhenEmailAlreadyExists_ShouldReturnConflict()
     {
         _clientServiceMock
-            .Setup(s => s.CreateClient(It.IsAny<CreateClientRequest>()))
+            .Setup(s => s.CreateClient(It.IsAny<CreateUserRequest>()))
             .ThrowsAsync(new EntityAlreadyExistsException("Client", $"Email '{_validRequest.Email}'"));
 
         var result = await _controller.CreateNewClient(_validRequest);
@@ -84,7 +84,7 @@ public class ClientsControllerTests
     public async Task Post_WhenValidationFails_ShouldReturnBadRequest()
     {
         _clientServiceMock
-            .Setup(s => s.CreateClient(It.IsAny<CreateClientRequest>()))
+            .Setup(s => s.CreateClient(It.IsAny<CreateUserRequest>()))
             .ThrowsAsync(new ValidationException("firstName", "El campo firstName es requerido"));
 
         var result = await _controller.CreateNewClient(_validRequest);
@@ -97,7 +97,7 @@ public class ClientsControllerTests
     public async Task Post_WhenUnexpectedError_ShouldReturnInternalServerError()
     {
         _clientServiceMock
-            .Setup(s => s.CreateClient(It.IsAny<CreateClientRequest>()))
+            .Setup(s => s.CreateClient(It.IsAny<CreateUserRequest>()))
             .ThrowsAsync(new Exception("error inesperado"));
 
         var result = await _controller.CreateNewClient(_validRequest);

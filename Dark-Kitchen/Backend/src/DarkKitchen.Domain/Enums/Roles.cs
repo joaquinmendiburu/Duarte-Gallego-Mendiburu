@@ -9,4 +9,14 @@ public enum Roles
     /// Client role.
     /// </summary>
     Client,
+
+    /// <summary>
+    /// Admin role.
+    /// </summary>
+    Admin,
+
+    /// <summary>
+    /// Dispatcher role.
+    /// </summary>
+    Dispatcher,
 }

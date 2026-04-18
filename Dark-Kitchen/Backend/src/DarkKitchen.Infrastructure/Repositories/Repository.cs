@@ -20,4 +20,14 @@ public sealed class Repository<TEntity>(DbContext context) : IRepository<TEntity
         context.SaveChanges();
         return added.Entity;
     }
+
+    public List<TEntity> GetAll(Expression<Func<TEntity, bool>>? predicate = null)
+    {
+        if(predicate is null)
+        {
+            return _entities.ToList();
+        }
+
+        return _entities.Where(predicate).ToList();
+    }
 }
