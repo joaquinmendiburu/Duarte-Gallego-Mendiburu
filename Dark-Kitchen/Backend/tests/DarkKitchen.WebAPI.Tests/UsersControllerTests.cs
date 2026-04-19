@@ -182,4 +182,31 @@ public class UsersControllerTests
         Assert.AreEqual(200, ok.StatusCode);
         Assert.AreEqual(expectedResponse, ok.Value);
     }
+
+    [TestMethod]
+    public async Task Patch_WhenUserNotFound_ShouldReturnNotFound()
+    {
+        var id = Guid.NewGuid();
+        var request = new UpdateUserRequest
+        {
+            FirstName = "Carlos",
+            LastName = "Gomez",
+            Email = "carlos@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075"
+        };
+
+        _userServiceMock
+            .Setup(s => s.UpdateUser(id, request))
+            .ThrowsAsync(new EntityNotFoundException($"User with Id '{id}' not found"));
+
+        var result = await _controller.UpdateUser(id, request);
+
+        Assert.IsInstanceOfType(result, typeof(NotFoundObjectResult));
+        var notFound = (NotFoundObjectResult)result;
+        Assert.AreEqual(404, notFound.StatusCode);
+        dynamic body = notFound.Value!;
+        Assert.AreEqual("NOT_FOUND", (string)body.type);
+        Assert.AreEqual("No se encontró el recurso solicitado", (string)body.message);
+    }
 }
