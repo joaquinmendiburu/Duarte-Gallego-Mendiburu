@@ -13,7 +13,7 @@ public class FileSystemImageStorage(string basePath) : IImageStorage
         Directory.CreateDirectory(directory);
 
         var filePath = Path.Combine(directory, $"{index}.jpg");
-        using var fileStream = File.Create(filePath);
+        await using var fileStream = File.Create(filePath);
         await content.CopyToAsync(fileStream);
 
         return $"products/{productId}/{index}.jpg";
@@ -36,6 +36,7 @@ public class FileSystemImageStorage(string basePath) : IImageStorage
     public async Task DeleteAll(Guid productId)
     {
         var directory = Path.Combine(_basePath, "products", productId.ToString());
+
         if(Directory.Exists(directory))
         {
             Directory.Delete(directory, recursive: true);
