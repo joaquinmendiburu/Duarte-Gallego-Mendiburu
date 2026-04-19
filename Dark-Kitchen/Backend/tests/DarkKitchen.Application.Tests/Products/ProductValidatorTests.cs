@@ -86,4 +86,14 @@ public class ProductValidatorTests
 
         Assert.AreEqual("name", ex.Field);
     }
+
+    [TestMethod]
+    public void Validate_WhenNameIsTooLong_ShouldThrowValidationException()
+    {
+        var request = _validRequest with { Name = new string('A', 51) };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+
+        Assert.AreEqual("name", ex.Field);
+    }
 }
