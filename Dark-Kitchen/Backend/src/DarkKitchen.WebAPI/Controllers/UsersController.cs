@@ -67,5 +67,9 @@ public class UsersController(IUserService userService) : ControllerBase
         {
             return NotFound(new { type = "NOT_FOUND", message = "No se encontró el recurso solicitado" });
         }
+        catch(EntityAlreadyExistsException)
+        {
+            return Conflict(new { type = "DUPLICATE_EMAIL", message = $"El email {request.Email} ya está registrado por otro usuario" });
+        }
     }
 }
