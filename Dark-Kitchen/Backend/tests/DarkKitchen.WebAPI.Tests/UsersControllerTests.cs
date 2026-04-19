@@ -228,4 +228,27 @@ public class UsersControllerTests
         Assert.IsInstanceOfType(result, typeof(BadRequestObjectResult));
         Assert.AreEqual(400, ((BadRequestObjectResult)result).StatusCode);
     }
+
+    [TestMethod]
+    public async Task Patch_WhenEmailAlreadyExists_ShouldReturnConflict()
+    {
+        var id = Guid.NewGuid();
+        var request = new UpdateUserRequest
+        {
+            FirstName = "Carlos",
+            LastName = "Gomez",
+            Email = "carlos@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075"
+        };
+
+        _userServiceMock
+            .Setup(s => s.UpdateUser(id, request))
+            .ThrowsAsync(new EntityAlreadyExistsException("User", "Email 'carlos@demo.com'"));
+
+        var result = await _controller.UpdateUser(id, request);
+
+        Assert.IsInstanceOfType(result, typeof(ConflictObjectResult));
+        Assert.AreEqual(409, ((ConflictObjectResult)result).StatusCode);
+    }
 }
