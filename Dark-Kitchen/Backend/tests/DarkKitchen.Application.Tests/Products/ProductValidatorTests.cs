@@ -56,4 +56,14 @@ public class ProductValidatorTests
 
         Assert.AreEqual("code", ex.Field);
     }
+
+    [TestMethod]
+    public void Validate_WhenCodeIsNotAlphanumeric_ShouldThrowValidationException()
+    {
+        var request = _validRequest with { Code = "BURG@01" };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+
+        Assert.AreEqual("code", ex.Field);
+    }
 }
