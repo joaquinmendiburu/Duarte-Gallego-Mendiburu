@@ -28,6 +28,11 @@ public class ProductService(
             throw new ValidationException("images", "Se requiere al menos una imagen");
         }
 
+        if (imagePaths.Any(string.IsNullOrWhiteSpace))
+        {
+            throw new ValidationException("images", "Los paths de las imágenes no pueden ser nulos o vacíos");
+        }
+
         if (_productRepository.Exist(p => p.Code == request.Code))
         {
             throw new EntityAlreadyExistsException("Product", $"Code '{request.Code}'");
