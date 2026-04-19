@@ -59,6 +59,10 @@ public class UsersController(IUserService userService) : ControllerBase
             var response = await _userService.UpdateUser(id, request);
             return Ok(response);
         }
+        catch(ValidationException ex)
+        {
+            return BadRequest(new { type = "VALIDATION_ERROR", message = ex.Message });
+        }
         catch(EntityNotFoundException)
         {
             return NotFound(new { type = "NOT_FOUND", message = "No se encontró el recurso solicitado" });
