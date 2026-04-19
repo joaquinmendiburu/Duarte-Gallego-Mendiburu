@@ -156,4 +156,14 @@ public class ProductValidatorTests
 
         Assert.AreEqual("price", ex.Field);
     }
+
+    [TestMethod]
+    public void Validate_WhenPriceIsNegative_ShouldThrowValidationException()
+    {
+        var request = _validRequest with { Price = -1m };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+
+        Assert.AreEqual("price", ex.Field);
+    }
 }
