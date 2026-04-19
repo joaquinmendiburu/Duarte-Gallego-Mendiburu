@@ -41,7 +41,14 @@ public class ProductsController(IProductService productService) : ControllerBase
     [HttpGet("{id}/images/{index}")]
     public async Task<IActionResult> GetProductImage(Guid id, int index)
     {
-        var bytes = await _productService.GetProductImage(id, index);
-        return File(bytes, "image/jpeg");
+        try
+        {
+            var bytes = await _productService.GetProductImage(id, index);
+            return File(bytes, "image/jpeg");
+        }
+        catch(EntityNotFoundException ex)
+        {
+            return NotFound(new { type = "NOT_FOUND", message = ex.Message });
+        }
     }
 }
