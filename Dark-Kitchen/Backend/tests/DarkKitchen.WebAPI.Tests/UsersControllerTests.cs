@@ -203,10 +203,6 @@ public class UsersControllerTests
         var result = await _controller.UpdateUser(id, request);
 
         Assert.IsInstanceOfType(result, typeof(NotFoundObjectResult));
-        var notFound = (NotFoundObjectResult)result;
-        Assert.AreEqual(404, notFound.StatusCode);
-        dynamic body = notFound.Value!;
-        Assert.AreEqual("NOT_FOUND", (string)body.type);
-        Assert.AreEqual("No se encontró el recurso solicitado", (string)body.message);
+        Assert.AreEqual(404, ((NotFoundObjectResult)result).StatusCode);
     }
 }

@@ -54,7 +54,14 @@ public class UsersController(IUserService userService) : ControllerBase
     [HttpPatch("{id}")]
     public async Task<IActionResult> UpdateUser(Guid id, [FromBody] UpdateUserRequest request)
     {
-        var response = await _userService.UpdateUser(id, request);
-        return Ok(response);
+        try
+        {
+            var response = await _userService.UpdateUser(id, request);
+            return Ok(response);
+        }
+        catch(EntityNotFoundException)
+        {
+            return NotFound(new { type = "NOT_FOUND", message = "No se encontró el recurso solicitado" });
+        }
     }
 }
