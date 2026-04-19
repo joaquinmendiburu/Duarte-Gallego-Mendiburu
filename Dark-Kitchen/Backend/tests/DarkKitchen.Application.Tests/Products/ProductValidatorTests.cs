@@ -96,4 +96,14 @@ public class ProductValidatorTests
 
         Assert.AreEqual("name", ex.Field);
     }
+
+    [TestMethod]
+    public void Validate_WhenDescriptionIsEmpty_ShouldThrowValidationException()
+    {
+        var request = _validRequest with { Description = string.Empty };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+
+        Assert.AreEqual("description", ex.Field);
+    }
 }
