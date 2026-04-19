@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace DarkKitchen.WebAPI.Filters;
 
-public class ValidateProductImagesAttribute : ActionFilterAttribute
+public class ValidateProductImages : ActionFilterAttribute
 {
     private const long MaxSizeBytes = 500 * 1024;
 

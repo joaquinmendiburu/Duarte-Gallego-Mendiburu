@@ -9,14 +9,14 @@ using Moq;
 namespace DarkKitchen.WebAPI.Tests.Filters;
 
 [TestClass]
-public class ValidateProductImagesAttributeTests
+public class ValidateProductImagesTests
 {
-    private ValidateProductImagesAttribute _filter = null!;
+    private ValidateProductImages _filter = null!;
 
     [TestInitialize]
     public void Setup()
     {
-        _filter = new ValidateProductImagesAttribute();
+        _filter = new ValidateProductImages();
     }
 
     private static ActionExecutingContext BuildContext(IReadOnlyList<IFormFile> images)
