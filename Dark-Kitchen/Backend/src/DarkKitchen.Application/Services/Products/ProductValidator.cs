@@ -1,0 +1,12 @@
+using DarkKitchen.Application.DTOs.Product.Request;
+using DarkKitchen.Application.Interfaces.Validators;
+
+namespace DarkKitchen.Application.Services.Products;
+
+public sealed class ProductValidator : ValidatorBase, IProductValidator
+{
+    public void ValidateForCreation(CreateProductRequest request)
+    {
+        ValidateNullOrEmpty(request.Code, "code");
+    }
+}
