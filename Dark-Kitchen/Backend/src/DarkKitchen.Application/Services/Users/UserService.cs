@@ -82,4 +82,9 @@ public class UserService(
 
         return await Task.FromResult(_mapper.Map<List<UserResponse>>(users));
     }
+
+    public Task<UserResponse> UpdateUser(Guid id, UpdateUserRequest request)
+    {
+        throw new NotImplementedException();
+    }
 }

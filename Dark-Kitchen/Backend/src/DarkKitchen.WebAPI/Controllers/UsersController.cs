@@ -50,4 +50,11 @@ public class UsersController(IUserService userService) : ControllerBase
             return StatusCode(500, new { type = "INTERNAL_ERROR", message = "Ocurrió un error inesperado" });
         }
     }
+
+    [HttpPatch("{id}")]
+    public async Task<IActionResult> UpdateUser(Guid id, [FromBody] UpdateUserRequest request)
+    {
+        var response = await _userService.UpdateUser(id, request);
+        return Ok(response);
+    }
 }
