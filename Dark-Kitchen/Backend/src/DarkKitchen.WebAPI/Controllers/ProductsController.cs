@@ -2,6 +2,7 @@ using DarkKitchen.Application.DTOs.Product.Request;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Domain.Exceptions;
 using DarkKitchen.Domain.Exceptions.Entities;
+using DarkKitchen.WebAPI.Filters;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -14,6 +15,7 @@ public class ProductsController(IProductService productService) : ControllerBase
     private readonly IProductService _productService = productService;
 
     [HttpPost]
+    [ValidateProductImages]
     public async Task<IActionResult> CreateProduct([FromForm] CreateProductRequest request, IReadOnlyList<IFormFile> images)
     {
         try
