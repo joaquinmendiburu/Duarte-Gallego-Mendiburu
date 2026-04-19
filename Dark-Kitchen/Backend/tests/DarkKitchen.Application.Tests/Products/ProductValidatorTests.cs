@@ -36,4 +36,14 @@ public class ProductValidatorTests
 
         Assert.AreEqual("code", ex.Field);
     }
+
+    [TestMethod]
+    public void Validate_WhenCodeIsTooShort_ShouldThrowValidationException()
+    {
+        var request = _validRequest with { Code = "BUR" };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+
+        Assert.AreEqual("code", ex.Field);
+    }
 }
