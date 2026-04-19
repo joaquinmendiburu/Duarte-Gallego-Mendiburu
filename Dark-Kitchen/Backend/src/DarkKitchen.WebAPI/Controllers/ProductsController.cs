@@ -1,0 +1,40 @@
+using DarkKitchen.Application.DTOs.Product.Request;
+using DarkKitchen.Application.Interfaces.Services;
+using DarkKitchen.Domain.Exceptions;
+using DarkKitchen.Domain.Exceptions.Entities;
+using DarkKitchen.WebAPI.Filters;
+using Microsoft.AspNetCore.Mvc;
+
+namespace DarkKitchen.WebAPI.Controllers;
+
+[ApiController]
+[Route("api/v1/products")]
+public class ProductsController(IProductService productService) : ControllerBase
+{
+    private readonly IProductService _productService = productService;
+
+    [HttpPost]
+    [ValidateProductImages]
+    public async Task<IActionResult> CreateProduct([FromForm] CreateProductRequest request, IReadOnlyList<IFormFile> images)
+    {
+        try
+        {
+            var streams = images.Select(i => i.OpenReadStream()).ToList();
+            var response = await _productService.CreateProductAsync(request, streams);
+
+            return CreatedAtAction(nameof(CreateProduct), new { id = response.Id }, response);
+        }
+        catch(ValidationException ex)
+        {
+            return BadRequest(new { type = "VALIDATION_ERROR", message = ex.Message });
+        }
+        catch(EntityAlreadyExistsException ex)
+        {
+            return Conflict(new { type = "DUPLICATE_CODE", message = ex.Message });
+        }
+        catch(Exception)
+        {
+            return StatusCode(500, new { type = "INTERNAL_ERROR", message = "Ocurrió un error inesperado" });
+        }
+    }
+}

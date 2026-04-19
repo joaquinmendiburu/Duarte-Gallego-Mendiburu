@@ -1,0 +1,175 @@
+using DarkKitchen.Application.DTOs.Product.Request;
+using DarkKitchen.Application.Services.Products;
+using DarkKitchen.Domain.Exceptions;
+
+namespace DarkKitchen.Application.Tests.Products;
+
+[TestClass]
+public class ProductValidatorTests
+{
+    private ProductValidator _validator = null!;
+    private CreateProductRequest _validRequest = null!;
+
+    [TestInitialize]
+    public void Setup()
+    {
+        _validator = new ProductValidator();
+
+        _validRequest = new CreateProductRequest
+        {
+            Code = "BURG1",
+            Name = "Combo Burger XL",
+            Description = "Hamburguesa doble con papas fritas y bebida a elección",
+            ProductLine = "Combo burgers",
+            Category = "Parrilla",
+            Price = 490.00m,
+            IsActive = true
+        };
+    }
+
+    [TestMethod]
+    public void Validate_WhenCodeIsEmpty_ShouldThrowValidationException()
+    {
+        var request = _validRequest with { Code = string.Empty };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+
+        Assert.AreEqual("code", ex.Field);
+    }
+
+    [TestMethod]
+    public void Validate_WhenCodeIsTooShort_ShouldThrowValidationException()
+    {
+        var request = _validRequest with { Code = "BUR" };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+
+        Assert.AreEqual("code", ex.Field);
+    }
+
+    [TestMethod]
+    public void Validate_WhenCodeIsTooLong_ShouldThrowValidationException()
+    {
+        var request = _validRequest with { Code = "BURG001BURG001BURG001X" };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+
+        Assert.AreEqual("code", ex.Field);
+    }
+
+    [TestMethod]
+    public void Validate_WhenCodeIsNotAlphanumeric_ShouldThrowValidationException()
+    {
+        var request = _validRequest with { Code = "BURG@01" };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+
+        Assert.AreEqual("code", ex.Field);
+    }
+
+    [TestMethod]
+    public void Validate_WhenNameIsEmpty_ShouldThrowValidationException()
+    {
+        var request = _validRequest with { Name = string.Empty };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+
+        Assert.AreEqual("name", ex.Field);
+    }
+
+    [TestMethod]
+    public void Validate_WhenNameIsTooShort_ShouldThrowValidationException()
+    {
+        var request = _validRequest with { Name = "Burger" };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+
+        Assert.AreEqual("name", ex.Field);
+    }
+
+    [TestMethod]
+    public void Validate_WhenNameIsTooLong_ShouldThrowValidationException()
+    {
+        var request = _validRequest with { Name = new string('A', 51) };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+
+        Assert.AreEqual("name", ex.Field);
+    }
+
+    [TestMethod]
+    public void Validate_WhenDescriptionIsEmpty_ShouldThrowValidationException()
+    {
+        var request = _validRequest with { Description = string.Empty };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+
+        Assert.AreEqual("description", ex.Field);
+    }
+
+    [TestMethod]
+    public void Validate_WhenDescriptionIsTooShort_ShouldThrowValidationException()
+    {
+        var request = _validRequest with { Description = "Muy corta" };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+
+        Assert.AreEqual("description", ex.Field);
+    }
+
+    [TestMethod]
+    public void Validate_WhenDescriptionIsTooLong_ShouldThrowValidationException()
+    {
+        var request = _validRequest with { Description = new string('A', 501) };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+
+        Assert.AreEqual("description", ex.Field);
+    }
+
+    [TestMethod]
+    public void Validate_WhenProductLineIsEmpty_ShouldThrowValidationException()
+    {
+        var request = _validRequest with { ProductLine = string.Empty };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+
+        Assert.AreEqual("productLine", ex.Field);
+    }
+
+    [TestMethod]
+    public void Validate_WhenCategoryIsEmpty_ShouldThrowValidationException()
+    {
+        var request = _validRequest with { Category = string.Empty };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+
+        Assert.AreEqual("category", ex.Field);
+    }
+
+    [TestMethod]
+    public void Validate_WhenPriceIsZero_ShouldThrowValidationException()
+    {
+        var request = _validRequest with { Price = 0m };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+
+        Assert.AreEqual("price", ex.Field);
+    }
+
+    [TestMethod]
+    public void Validate_WhenPriceIsNegative_ShouldThrowValidationException()
+    {
+        var request = _validRequest with { Price = -1m };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+
+        Assert.AreEqual("price", ex.Field);
+    }
+
+    [TestMethod]
+    public void Validate_WhenValidRequest_ShouldNotThrow()
+    {
+        _validator.ValidateForCreation(_validRequest);
+    }
+}

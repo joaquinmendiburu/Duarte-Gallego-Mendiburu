@@ -1,0 +1,78 @@
+using AutoMapper;
+using DarkKitchen.Application.DTOs.Product.Request;
+using DarkKitchen.Application.DTOs.Product.Response;
+using DarkKitchen.Application.Interfaces.Services;
+using DarkKitchen.Application.Interfaces.Validators;
+using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.Exceptions;
+using DarkKitchen.Domain.Exceptions.Entities;
+using DarkKitchen.Domain.Interfaces;
+
+namespace DarkKitchen.Application.Services.Products;
+
+public class ProductService(
+    IRepository<Product> productRepository,
+    IMapper mapper,
+    IProductValidator validator,
+    IImageStorage imageStorage) : IProductService
+{
+    private readonly IRepository<Product> _productRepository = productRepository;
+    private readonly IMapper _mapper = mapper;
+    private readonly IProductValidator _validator = validator;
+    private readonly IImageStorage _imageStorage = imageStorage;
+
+    public async Task<ProductResponse> CreateProductAsync(CreateProductRequest request, IReadOnlyList<Stream> imageStreams)
+    {
+        _validator.ValidateForCreation(request);
+
+        if(imageStreams.Count == 0)
+        {
+            throw new ValidationException("images", "Se requiere al menos una imagen");
+        }
+
+        if(imageStreams.Count > 3)
+        {
+            throw new ValidationException("images", "Se permiten como máximo 3 imágenes");
+        }
+
+        if(imageStreams.Any(s => s == null))
+        {
+            throw new ValidationException("images", "Los streams de las imágenes no pueden ser nulos");
+        }
+
+        if(_productRepository.Exist(p => p.Code == request.Code))
+        {
+            throw new EntityAlreadyExistsException("Product", $"Code '{request.Code}'");
+        }
+
+        var product = new Product
+        {
+            Code = request.Code,
+            Name = request.Name,
+            Description = request.Description,
+            ProductLine = request.ProductLine,
+            Category = request.Category,
+            Price = request.Price,
+            IsActive = request.IsActive
+        };
+
+        var images = new List<ProductImage>();
+
+        for(var i = 0; i < imageStreams.Count; i++)
+        {
+            var path = await _imageStorage.SaveAsync(product.Id, i + 1, imageStreams[i]);
+            images.Add(new ProductImage
+            {
+                ProductId = product.Id,
+                Index = i + 1,
+                FilePath = path
+            });
+        }
+
+        product.Images = images;
+
+        var added = _productRepository.Add(product);
+
+        return _mapper.Map<ProductResponse>(added);
+    }
+}
