@@ -60,7 +60,7 @@ public class ProductsControllerTests
         };
 
         _productServiceMock
-            .Setup(s => s.CreateProductAsync(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<Stream>>()))
+            .Setup(s => s.CreateProduct(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<Stream>>()))
             .ReturnsAsync(expectedResponse);
 
         var result = await _controller.CreateProduct(_validRequest, _validImages);
@@ -75,7 +75,7 @@ public class ProductsControllerTests
     public async Task Post_WhenUnexpectedError_ShouldReturnInternalServerError()
     {
         _productServiceMock
-            .Setup(s => s.CreateProductAsync(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<Stream>>()))
+            .Setup(s => s.CreateProduct(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<Stream>>()))
             .ThrowsAsync(new Exception("Unexpected error"));
 
         var result = await _controller.CreateProduct(_validRequest, _validImages);
@@ -89,7 +89,7 @@ public class ProductsControllerTests
     public async Task Post_WhenValidationFails_ShouldReturnBadRequest()
     {
         _productServiceMock
-            .Setup(s => s.CreateProductAsync(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<Stream>>()))
+            .Setup(s => s.CreateProduct(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<Stream>>()))
             .ThrowsAsync(new ValidationException("code", "El código es inválido"));
 
         var result = await _controller.CreateProduct(_validRequest, _validImages);
@@ -102,7 +102,7 @@ public class ProductsControllerTests
     public async Task Post_WhenDuplicateCode_ShouldReturnConflict()
     {
         _productServiceMock
-            .Setup(s => s.CreateProductAsync(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<Stream>>()))
+            .Setup(s => s.CreateProduct(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<Stream>>()))
             .ThrowsAsync(new EntityAlreadyExistsException("Product", "Code 'BURG001'"));
 
         var result = await _controller.CreateProduct(_validRequest, _validImages);
@@ -118,7 +118,7 @@ public class ProductsControllerTests
         var imageBytes = new byte[] { 1, 2, 3 };
 
         _productServiceMock
-            .Setup(s => s.GetProductImageAsync(productId, 1))
+            .Setup(s => s.GetProductImage(productId, 1))
             .ReturnsAsync(imageBytes);
 
         var result = await _controller.GetProductImage(productId, 1);

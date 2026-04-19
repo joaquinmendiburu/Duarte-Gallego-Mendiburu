@@ -6,7 +6,7 @@ public class FileSystemImageStorage(string basePath) : IImageStorage
 {
     private readonly string _basePath = basePath;
 
-    public async Task<string> SaveAsync(Guid productId, int index, Stream content)
+    public async Task<string> Save(Guid productId, int index, Stream content)
     {
         var directory = Path.Combine(_basePath, "products", productId.ToString());
         Directory.CreateDirectory(directory);
@@ -18,13 +18,13 @@ public class FileSystemImageStorage(string basePath) : IImageStorage
         return $"products/{productId}/{index}.jpg";
     }
 
-    public async Task<byte[]> GetAsync(string filePath)
+    public async Task<byte[]> Get(string filePath)
     {
         var fullPath = Path.Combine(_basePath, filePath);
         return await File.ReadAllBytesAsync(fullPath);
     }
 
-    public async Task DeleteAllAsync(Guid productId)
+    public async Task DeleteAll(Guid productId)
     {
         var directory = Path.Combine(_basePath, "products", productId.ToString());
         if(Directory.Exists(directory))

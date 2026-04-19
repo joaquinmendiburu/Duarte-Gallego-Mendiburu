@@ -25,46 +25,46 @@ public class FileSystemImageStorageTests
     }
 
     [TestMethod]
-    public async Task SaveAsync_WhenValidStream_ShouldSaveFileAndReturnPath()
+    public async Task Save_WhenValidStream_ShouldSaveFileAndReturnPath()
     {
         var productId = Guid.NewGuid();
         var content = new MemoryStream("imagen"u8.ToArray());
 
-        var result = await _storage.SaveAsync(productId, 1, content);
+        var result = await _storage.Save(productId, 1, content);
 
         Assert.IsFalse(string.IsNullOrWhiteSpace(result));
         Assert.IsTrue(result.Contains(productId.ToString()));
     }
 
     [TestMethod]
-    public async Task GetAsync_WhenFileExists_ShouldReturnFileBytes()
+    public async Task Get_WhenFileExists_ShouldReturnFileBytes()
     {
         var productId = Guid.NewGuid();
         var expectedBytes = "imagen"u8.ToArray();
-        await _storage.SaveAsync(productId, 1, new MemoryStream(expectedBytes));
+        await _storage.Save(productId, 1, new MemoryStream(expectedBytes));
 
-        var result = await _storage.GetAsync($"products/{productId}/1.jpg");
+        var result = await _storage.Get($"products/{productId}/1.jpg");
 
         CollectionAssert.AreEqual(expectedBytes, result);
     }
 
     [TestMethod]
-    public async Task DeleteAllAsync_WhenProductHasImages_ShouldDeleteDirectory()
+    public async Task DeleteAll_WhenProductHasImages_ShouldDeleteDirectory()
     {
         var productId = Guid.NewGuid();
-        await _storage.SaveAsync(productId, 1, new MemoryStream("imagen"u8.ToArray()));
+        await _storage.Save(productId, 1, new MemoryStream("imagen"u8.ToArray()));
 
-        await _storage.DeleteAllAsync(productId);
+        await _storage.DeleteAll(productId);
 
         var directory = Path.Combine(_basePath, "products", productId.ToString());
         Assert.IsFalse(Directory.Exists(directory));
     }
 
     [TestMethod]
-    public async Task DeleteAllAsync_WhenProductDoesNotExist_ShouldNotThrow()
+    public async Task DeleteAll_WhenProductDoesNotExist_ShouldNotThrow()
     {
         var productId = Guid.NewGuid();
 
-        await _storage.DeleteAllAsync(productId);
+        await _storage.DeleteAll(productId);
     }
 }

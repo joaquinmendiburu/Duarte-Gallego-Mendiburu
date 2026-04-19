@@ -20,7 +20,7 @@ public class ProductsController(IProductService productService) : ControllerBase
         try
         {
             var streams = images.Select(i => i.OpenReadStream()).ToList();
-            var response = await _productService.CreateProductAsync(request, streams);
+            var response = await _productService.CreateProduct(request, streams);
 
             return CreatedAtAction(nameof(CreateProduct), new { id = response.Id }, response);
         }
@@ -41,7 +41,7 @@ public class ProductsController(IProductService productService) : ControllerBase
     [HttpGet("{id}/images/{index}")]
     public async Task<IActionResult> GetProductImage(Guid id, int index)
     {
-        var bytes = await _productService.GetProductImageAsync(id, index);
+        var bytes = await _productService.GetProductImage(id, index);
         return File(bytes, "image/jpeg");
     }
 }

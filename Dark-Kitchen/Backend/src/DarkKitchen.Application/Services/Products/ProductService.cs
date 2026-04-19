@@ -21,7 +21,7 @@ public class ProductService(
     private readonly IProductValidator _validator = validator;
     private readonly IImageStorage _imageStorage = imageStorage;
 
-    public async Task<ProductResponse> CreateProductAsync(CreateProductRequest request, IReadOnlyList<Stream> imageStreams)
+    public async Task<ProductResponse> CreateProduct(CreateProductRequest request, IReadOnlyList<Stream> imageStreams)
     {
         _validator.ValidateForCreation(request);
 
@@ -60,7 +60,7 @@ public class ProductService(
 
         for(var i = 0; i < imageStreams.Count; i++)
         {
-            var path = await _imageStorage.SaveAsync(product.Id, i + 1, imageStreams[i]);
+            var path = await _imageStorage.Save(product.Id, i + 1, imageStreams[i]);
             images.Add(new ProductImage
             {
                 ProductId = product.Id,
@@ -76,7 +76,7 @@ public class ProductService(
         return _mapper.Map<ProductResponse>(added);
     }
 
-    public Task<byte[]> GetProductImageAsync(Guid productId, int index)
+    public Task<byte[]> GetProductImage(Guid productId, int index)
     {
         throw new NotImplementedException();
     }
