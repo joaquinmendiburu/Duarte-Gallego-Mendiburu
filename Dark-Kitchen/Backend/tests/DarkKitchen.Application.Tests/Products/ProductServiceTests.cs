@@ -167,4 +167,17 @@ public class ProductServiceTests
 
         Assert.AreEqual(expectedBytes, result);
     }
+
+    [TestMethod]
+    public async Task GetProductImage_WhenProductImageNotFound_ShouldThrowEntityNotFoundException()
+    {
+        var productId = Guid.NewGuid();
+
+        _productImageRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<ProductImage, bool>>>()))
+            .Returns([]);
+
+        await Assert.ThrowsExceptionAsync<EntityNotFoundException>(
+            () => _service.GetProductImage(productId, 1));
+    }
 }
