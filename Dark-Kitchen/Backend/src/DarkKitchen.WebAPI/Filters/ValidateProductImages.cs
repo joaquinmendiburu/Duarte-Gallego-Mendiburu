@@ -26,6 +26,16 @@ public class ValidateProductImages : ActionFilterAttribute
                 });
                 return;
             }
+
+            if (image.ContentType != "image/jpeg")
+            {
+                context.Result = new BadRequestObjectResult(new
+                {
+                    type = "VALIDATION_ERROR",
+                    message = "Solo se permiten imágenes en formato JPEG"
+                });
+                return;
+            }
         }
     }
 }
