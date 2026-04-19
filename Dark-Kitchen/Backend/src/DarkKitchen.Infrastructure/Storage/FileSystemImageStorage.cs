@@ -1,9 +1,7 @@
-using System.Diagnostics.CodeAnalysis;
 using DarkKitchen.Domain.Interfaces;
 
 namespace DarkKitchen.Infrastructure.Storage;
 
-[ExcludeFromCodeCoverage]
 public class FileSystemImageStorage(string basePath) : IImageStorage
 {
     private readonly string _basePath = basePath;
