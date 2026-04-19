@@ -132,4 +132,15 @@ public class ProductServiceTests
 
         _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
     }
+
+    [TestMethod]
+    public async Task CreateProduct_WhenMoreThanThreeImages_ShouldThrowValidationException()
+    {
+        IReadOnlyList<Stream> fourStreams = [new MemoryStream(), new MemoryStream(), new MemoryStream(), new MemoryStream()];
+
+        await Assert.ThrowsExceptionAsync<ValidationException>(
+            () => _service.CreateProductAsync(_validRequest, fourStreams));
+
+        _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
+    }
 }
