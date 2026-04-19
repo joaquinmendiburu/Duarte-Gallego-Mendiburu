@@ -59,4 +59,12 @@ public class FileSystemImageStorageTests
         var directory = Path.Combine(_basePath, "products", productId.ToString());
         Assert.IsFalse(Directory.Exists(directory));
     }
+
+    [TestMethod]
+    public async Task DeleteAllAsync_WhenProductDoesNotExist_ShouldNotThrow()
+    {
+        var productId = Guid.NewGuid();
+
+        await _storage.DeleteAllAsync(productId);
+    }
 }
