@@ -1,3 +1,4 @@
+using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Infrastructure.Storage;
 
 namespace DarkKitchen.Infrastructure.Tests;
@@ -66,5 +67,12 @@ public class FileSystemImageStorageTests
         var productId = Guid.NewGuid();
 
         await _storage.DeleteAll(productId);
+    }
+
+    [TestMethod]
+    public async Task Get_WhenFileDoesNotExist_ShouldThrowEntityNotFoundException()
+    {
+        await Assert.ThrowsExceptionAsync<EntityNotFoundException>(
+            () => _storage.Get("products/nonexistent-id/1.jpg"));
     }
 }
