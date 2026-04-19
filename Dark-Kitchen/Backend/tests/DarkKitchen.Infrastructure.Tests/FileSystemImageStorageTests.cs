@@ -35,4 +35,16 @@ public class FileSystemImageStorageTests
         Assert.IsFalse(string.IsNullOrWhiteSpace(result));
         Assert.IsTrue(result.Contains(productId.ToString()));
     }
+
+    [TestMethod]
+    public async Task GetAsync_WhenFileExists_ShouldReturnFileBytes()
+    {
+        var productId = Guid.NewGuid();
+        var expectedBytes = "imagen"u8.ToArray();
+        await _storage.SaveAsync(productId, 1, new MemoryStream(expectedBytes));
+
+        var result = await _storage.GetAsync($"storage/products/{productId}/1.jpg");
+
+        CollectionAssert.AreEqual(expectedBytes, result);
+    }
 }
