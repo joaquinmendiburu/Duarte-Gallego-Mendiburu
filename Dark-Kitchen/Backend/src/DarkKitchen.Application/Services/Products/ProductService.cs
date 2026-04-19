@@ -12,11 +12,13 @@ namespace DarkKitchen.Application.Services.Products;
 
 public class ProductService(
     IRepository<Product> productRepository,
+    IRepository<ProductImage> productImageRepository,
     IMapper mapper,
     IProductValidator validator,
     IImageStorage imageStorage) : IProductService
 {
     private readonly IRepository<Product> _productRepository = productRepository;
+    private readonly IRepository<ProductImage> _productImageRepository = productImageRepository;
     private readonly IMapper _mapper = mapper;
     private readonly IProductValidator _validator = validator;
     private readonly IImageStorage _imageStorage = imageStorage;
@@ -76,8 +78,17 @@ public class ProductService(
         return _mapper.Map<ProductResponse>(added);
     }
 
-    public Task<byte[]> GetProductImage(Guid productId, int index)
+    public async Task<byte[]> GetProductImage(Guid productId, int index)
     {
-        throw new NotImplementedException();
+        var image = _productImageRepository
+            .GetAll(i => i.ProductId == productId && i.Index == index)
+            .FirstOrDefault();
+
+        if(image == null)
+        {
+            throw new EntityNotFoundException("ProductImage", productId.ToString());
+        }
+
+        return await _imageStorage.Get(image.FilePath);
     }
 }
