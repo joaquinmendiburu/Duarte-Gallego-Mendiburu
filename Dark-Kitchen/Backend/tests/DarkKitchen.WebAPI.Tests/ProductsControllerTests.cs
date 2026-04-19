@@ -128,4 +128,19 @@ public class ProductsControllerTests
         Assert.AreEqual("image/jpeg", fileResult.ContentType);
         Assert.AreEqual(imageBytes, fileResult.FileContents);
     }
+
+    [TestMethod]
+    public async Task GetProductImage_WhenProductNotFound_ShouldReturnNotFound()
+    {
+        var productId = Guid.NewGuid();
+
+        _productServiceMock
+            .Setup(s => s.GetProductImage(productId, 1))
+            .ThrowsAsync(new EntityNotFoundException("ProductImage", productId.ToString()));
+
+        var result = await _controller.GetProductImage(productId, 1);
+
+        Assert.IsInstanceOfType(result, typeof(NotFoundObjectResult));
+        Assert.AreEqual(404, ((NotFoundObjectResult)result).StatusCode);
+    }
 }
