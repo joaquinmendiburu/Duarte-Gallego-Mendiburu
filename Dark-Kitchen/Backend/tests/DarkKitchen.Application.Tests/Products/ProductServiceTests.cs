@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using AutoMapper;
 using DarkKitchen.Application.DTOs.Product.Request;
 using DarkKitchen.Application.DTOs.Product.Response;
@@ -16,6 +17,7 @@ namespace DarkKitchen.Application.Tests.Products;
 public class ProductServiceTests
 {
     private Mock<IRepository<Product>> _productRepositoryMock = null!;
+    private Mock<IRepository<ProductImage>> _productImageRepositoryMock = null!;
     private Mock<IMapper> _mapperMock = null!;
     private Mock<IProductValidator> _validatorMock = null!;
     private Mock<IImageStorage> _imageStorageMock = null!;
@@ -27,11 +29,13 @@ public class ProductServiceTests
     public void Setup()
     {
         _productRepositoryMock = new Mock<IRepository<Product>>();
+        _productImageRepositoryMock = new Mock<IRepository<ProductImage>>();
         _mapperMock = new Mock<IMapper>();
         _validatorMock = new Mock<IProductValidator>();
         _imageStorageMock = new Mock<IImageStorage>();
         _service = new ProductService(
             _productRepositoryMock.Object,
+            _productImageRepositoryMock.Object,
             _mapperMock.Object,
             _validatorMock.Object,
             _imageStorageMock.Object);
@@ -142,5 +146,25 @@ public class ProductServiceTests
             () => _service.CreateProduct(_validRequest, fourStreams));
 
         _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task GetProductImage_WhenProductImageExists_ShouldReturnImageBytes()
+    {
+        var productId = Guid.NewGuid();
+        var filePath = $"products/{productId}/1.jpg";
+        var expectedBytes = new byte[] { 1, 2, 3 };
+
+        _productImageRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<ProductImage, bool>>>()))
+            .Returns([new ProductImage { ProductId = productId, Index = 1, FilePath = filePath }]);
+
+        _imageStorageMock
+            .Setup(s => s.Get(filePath))
+            .ReturnsAsync(expectedBytes);
+
+        var result = await _service.GetProductImage(productId, 1);
+
+        Assert.AreEqual(expectedBytes, result);
     }
 }
