@@ -1,3 +1,4 @@
+using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
 
 namespace DarkKitchen.Infrastructure.Storage;
@@ -21,7 +22,15 @@ public class FileSystemImageStorage(string basePath) : IImageStorage
     public async Task<byte[]> Get(string filePath)
     {
         var fullPath = Path.Combine(_basePath, filePath);
-        return await File.ReadAllBytesAsync(fullPath);
+
+        try
+        {
+            return await File.ReadAllBytesAsync(fullPath);
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        {
+            throw new EntityNotFoundException("ProductImage", filePath);
+        }
     }
 
     public async Task DeleteAll(Guid productId)
