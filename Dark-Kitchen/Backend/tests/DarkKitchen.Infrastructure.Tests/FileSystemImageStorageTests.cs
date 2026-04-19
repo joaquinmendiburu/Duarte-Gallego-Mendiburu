@@ -47,4 +47,16 @@ public class FileSystemImageStorageTests
 
         CollectionAssert.AreEqual(expectedBytes, result);
     }
+
+    [TestMethod]
+    public async Task DeleteAllAsync_WhenProductHasImages_ShouldDeleteDirectory()
+    {
+        var productId = Guid.NewGuid();
+        await _storage.SaveAsync(productId, 1, new MemoryStream("imagen"u8.ToArray()));
+
+        await _storage.DeleteAllAsync(productId);
+
+        var directory = Path.Combine(_basePath, "products", productId.ToString());
+        Assert.IsFalse(Directory.Exists(directory));
+    }
 }
