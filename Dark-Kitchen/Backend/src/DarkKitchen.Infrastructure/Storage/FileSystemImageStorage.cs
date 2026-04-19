@@ -17,7 +17,7 @@ public class FileSystemImageStorage(string basePath) : IImageStorage
         using var fileStream = File.Create(filePath);
         await content.CopyToAsync(fileStream);
 
-        return $"storage/products/{productId}/{index}.jpg";
+        return $"products/{productId}/{index}.jpg";
     }
 
     public async Task<byte[]> GetAsync(string filePath)

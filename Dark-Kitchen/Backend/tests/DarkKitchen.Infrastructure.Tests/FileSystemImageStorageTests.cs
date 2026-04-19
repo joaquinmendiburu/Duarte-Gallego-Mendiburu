@@ -43,7 +43,7 @@ public class FileSystemImageStorageTests
         var expectedBytes = "imagen"u8.ToArray();
         await _storage.SaveAsync(productId, 1, new MemoryStream(expectedBytes));
 
-        var result = await _storage.GetAsync($"storage/products/{productId}/1.jpg");
+        var result = await _storage.GetAsync($"products/{productId}/1.jpg");
 
         CollectionAssert.AreEqual(expectedBytes, result);
     }
