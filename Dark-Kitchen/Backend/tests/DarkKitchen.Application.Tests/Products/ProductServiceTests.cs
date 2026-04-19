@@ -122,4 +122,13 @@ public class ProductServiceTests
 
         _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
     }
+
+    [TestMethod]
+    public async Task CreateProduct_WhenImagePathContainsEmptyString_ShouldThrowValidationException()
+    {
+        await Assert.ThrowsExceptionAsync<ValidationException>(
+            () => _service.CreateProductAsync(_validRequest, [string.Empty]));
+
+        _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
+    }
 }
