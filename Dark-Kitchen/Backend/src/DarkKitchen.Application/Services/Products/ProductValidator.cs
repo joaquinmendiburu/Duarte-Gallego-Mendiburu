@@ -8,5 +8,6 @@ public sealed class ProductValidator : ValidatorBase, IProductValidator
     public void ValidateForCreation(CreateProductRequest request)
     {
         ValidateNullOrEmpty(request.Code, "code");
+        ValidateLength(request.Code, "code", 5, 20);
     }
 }
