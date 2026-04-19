@@ -3,7 +3,6 @@ using DarkKitchen.Application.DTOs.Product.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Domain.Exceptions;
 using DarkKitchen.Domain.Exceptions.Entities;
-using DarkKitchen.Domain.Interfaces;
 using DarkKitchen.WebAPI.Controllers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -15,7 +14,6 @@ namespace DarkKitchen.WebAPI.Tests;
 public class ProductsControllerTests
 {
     private Mock<IProductService> _productServiceMock = null!;
-    private Mock<IImageStorage> _imageStorageMock = null!;
     private ProductsController _controller = null!;
     private CreateProductRequest _validRequest = null!;
     private IReadOnlyList<IFormFile> _validImages = null!;
@@ -24,8 +22,7 @@ public class ProductsControllerTests
     public void Setup()
     {
         _productServiceMock = new Mock<IProductService>();
-        _imageStorageMock = new Mock<IImageStorage>();
-        _controller = new ProductsController(_productServiceMock.Object, _imageStorageMock.Object);
+        _controller = new ProductsController(_productServiceMock.Object);
 
         var imageMock = new Mock<IFormFile>();
         imageMock.Setup(f => f.Length).Returns(1024);
@@ -49,10 +46,6 @@ public class ProductsControllerTests
     [TestMethod]
     public async Task Post_WhenValidRequest_ShouldReturnCreated()
     {
-        _imageStorageMock
-            .Setup(s => s.SaveAsync(It.IsAny<Guid>(), It.IsAny<int>(), It.IsAny<Stream>()))
-            .ReturnsAsync("storage/products/some-id/1.jpg");
-
         var expectedResponse = new ProductResponse
         {
             Id = Guid.NewGuid(),
@@ -67,7 +60,7 @@ public class ProductsControllerTests
         };
 
         _productServiceMock
-            .Setup(s => s.CreateProductAsync(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<string>>()))
+            .Setup(s => s.CreateProductAsync(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<Stream>>()))
             .ReturnsAsync(expectedResponse);
 
         var result = await _controller.CreateProduct(_validRequest, _validImages);
@@ -81,8 +74,8 @@ public class ProductsControllerTests
     [TestMethod]
     public async Task Post_WhenUnexpectedError_ShouldReturnInternalServerError()
     {
-        _imageStorageMock
-            .Setup(s => s.SaveAsync(It.IsAny<Guid>(), It.IsAny<int>(), It.IsAny<Stream>()))
+        _productServiceMock
+            .Setup(s => s.CreateProductAsync(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<Stream>>()))
             .ThrowsAsync(new Exception("Unexpected error"));
 
         var result = await _controller.CreateProduct(_validRequest, _validImages);
@@ -95,12 +88,8 @@ public class ProductsControllerTests
     [TestMethod]
     public async Task Post_WhenValidationFails_ShouldReturnBadRequest()
     {
-        _imageStorageMock
-            .Setup(s => s.SaveAsync(It.IsAny<Guid>(), It.IsAny<int>(), It.IsAny<Stream>()))
-            .ReturnsAsync("storage/products/some-id/1.jpg");
-
         _productServiceMock
-            .Setup(s => s.CreateProductAsync(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<string>>()))
+            .Setup(s => s.CreateProductAsync(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<Stream>>()))
             .ThrowsAsync(new ValidationException("code", "El código es inválido"));
 
         var result = await _controller.CreateProduct(_validRequest, _validImages);
@@ -112,12 +101,8 @@ public class ProductsControllerTests
     [TestMethod]
     public async Task Post_WhenDuplicateCode_ShouldReturnConflict()
     {
-        _imageStorageMock
-            .Setup(s => s.SaveAsync(It.IsAny<Guid>(), It.IsAny<int>(), It.IsAny<Stream>()))
-            .ReturnsAsync("storage/products/some-id/1.jpg");
-
         _productServiceMock
-            .Setup(s => s.CreateProductAsync(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<string>>()))
+            .Setup(s => s.CreateProductAsync(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<Stream>>()))
             .ThrowsAsync(new EntityAlreadyExistsException("Product", "Code 'BURG001'"));
 
         var result = await _controller.CreateProduct(_validRequest, _validImages);

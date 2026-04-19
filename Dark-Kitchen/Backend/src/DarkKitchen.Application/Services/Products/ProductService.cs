@@ -13,24 +13,26 @@ namespace DarkKitchen.Application.Services.Products;
 public class ProductService(
     IRepository<Product> productRepository,
     IMapper mapper,
-    IProductValidator validator) : IProductService
+    IProductValidator validator,
+    IImageStorage imageStorage) : IProductService
 {
     private readonly IRepository<Product> _productRepository = productRepository;
     private readonly IMapper _mapper = mapper;
     private readonly IProductValidator _validator = validator;
+    private readonly IImageStorage _imageStorage = imageStorage;
 
-    public async Task<ProductResponse> CreateProductAsync(CreateProductRequest request, IReadOnlyList<string> imagePaths)
+    public async Task<ProductResponse> CreateProductAsync(CreateProductRequest request, IReadOnlyList<Stream> imageStreams)
     {
         _validator.ValidateForCreation(request);
 
-        if (imagePaths.Count == 0)
+        if (imageStreams.Count == 0)
         {
             throw new ValidationException("images", "Se requiere al menos una imagen");
         }
 
-        if (imagePaths.Any(string.IsNullOrWhiteSpace))
+        if (imageStreams.Any(s => s == null))
         {
-            throw new ValidationException("images", "Los paths de las imágenes no pueden ser nulos o vacíos");
+            throw new ValidationException("images", "Los streams de las imágenes no pueden ser nulos");
         }
 
         if (_productRepository.Exist(p => p.Code == request.Code))
@@ -46,16 +48,26 @@ public class ProductService(
             ProductLine = request.ProductLine,
             Category = request.Category,
             Price = request.Price,
-            IsActive = request.IsActive,
-            Images = imagePaths.Select((path, i) => new ProductImage
+            IsActive = request.IsActive
+        };
+
+        var images = new List<ProductImage>();
+
+        for (var i = 0; i < imageStreams.Count; i++)
+        {
+            var path = await _imageStorage.SaveAsync(product.Id, i + 1, imageStreams[i]);
+            images.Add(new ProductImage
             {
+                ProductId = product.Id,
                 Index = i + 1,
                 FilePath = path
-            }).ToList()
-        };
+            });
+        }
+
+        product.Images = images;
 
         var added = _productRepository.Add(product);
 
-        return await Task.FromResult(_mapper.Map<ProductResponse>(added));
+        return _mapper.Map<ProductResponse>(added);
     }
 }

@@ -5,5 +5,5 @@ namespace DarkKitchen.Application.Interfaces.Services;
 
 public interface IProductService
 {
-    Task<ProductResponse> CreateProductAsync(CreateProductRequest request, IReadOnlyList<string> imagePaths);
+    Task<ProductResponse> CreateProductAsync(CreateProductRequest request, IReadOnlyList<Stream> imageStreams);
 }
