@@ -1,0 +1,39 @@
+using DarkKitchen.Application.DTOs.Product.Request;
+using DarkKitchen.Application.Services.Products;
+using DarkKitchen.Domain.Exceptions;
+
+namespace DarkKitchen.Application.Tests.Products;
+
+[TestClass]
+public class ProductValidatorTests
+{
+    private ProductValidator _validator = null!;
+    private CreateProductRequest _validRequest = null!;
+
+    [TestInitialize]
+    public void Setup()
+    {
+        _validator = new ProductValidator();
+
+        _validRequest = new CreateProductRequest
+        {
+            Code = "BURG1",
+            Name = "Combo Burger XL",
+            Description = "Hamburguesa doble con papas fritas y bebida a elección",
+            ProductLine = "Combo burgers",
+            Category = "Parrilla",
+            Price = 490.00m,
+            IsActive = true
+        };
+    }
+
+    [TestMethod]
+    public void Validate_WhenCodeIsEmpty_ShouldThrowValidationException()
+    {
+        var request = _validRequest with { Code = string.Empty };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
+
+        Assert.AreEqual("code", ex.Field);
+    }
+}
