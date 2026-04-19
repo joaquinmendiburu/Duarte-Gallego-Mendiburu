@@ -74,7 +74,7 @@ public class ValidateProductImagesTests
     {
         var httpContext = new DefaultHttpContext();
         var actionContext = new ActionContext(httpContext, new RouteData(), new ActionDescriptor());
-        var arguments = new Dictionary<string, object?>();
+        var arguments = new Dictionary<string, object?> { ["images"] = null };
         var context = new ActionExecutingContext(actionContext, [], arguments, new object());
 
         _filter.OnActionExecuting(context);
