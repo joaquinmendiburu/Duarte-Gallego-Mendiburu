@@ -33,6 +33,7 @@ public static class Factory
 
         services.AddScoped<IRepository<User>, Repository<User>>();
         services.AddScoped<IRepository<Product>, Repository<Product>>();
+        services.AddScoped<IRepository<ProductImage>, Repository<ProductImage>>();
 
         services.AddScoped<IUserValidator, UserValidator>();
         services.AddScoped<IUserService, UserService>();
