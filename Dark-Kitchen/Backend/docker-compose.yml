@@ -28,6 +28,17 @@ services:
     networks:
       - darkkitchen-network
 
+  darkkitchen-adminer:
+    image: adminer:latest
+    container_name: darkkitchen-adminer
+    ports:
+      - "8080:8080"
+    networks:
+      - darkkitchen-network
+    depends_on:
+      - darkkitchen-sqlserver
+    restart: unless-stopped
+
 volumes:
   darkkitchen_sql_data:
 

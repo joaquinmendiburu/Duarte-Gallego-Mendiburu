@@ -205,4 +205,27 @@ public class UsersControllerTests
         Assert.IsInstanceOfType(result, typeof(NotFoundObjectResult));
         Assert.AreEqual(404, ((NotFoundObjectResult)result).StatusCode);
     }
+
+    [TestMethod]
+    public async Task Patch_WhenValidationFails_ShouldReturnBadRequest()
+    {
+        var id = Guid.NewGuid();
+        var request = new UpdateUserRequest
+        {
+            FirstName = string.Empty,
+            LastName = "Gomez",
+            Email = "carlos@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075"
+        };
+
+        _userServiceMock
+            .Setup(s => s.UpdateUser(id, request))
+            .ThrowsAsync(new ValidationException("firstName", "El campo firstName es requerido"));
+
+        var result = await _controller.UpdateUser(id, request);
+
+        Assert.IsInstanceOfType(result, typeof(BadRequestObjectResult));
+        Assert.AreEqual(400, ((BadRequestObjectResult)result).StatusCode);
+    }
 }
