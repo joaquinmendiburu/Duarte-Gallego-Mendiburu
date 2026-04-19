@@ -54,4 +54,18 @@ public class ValidateProductImagesTests
 
         Assert.IsInstanceOfType(context.Result, typeof(BadRequestObjectResult));
     }
+
+    [TestMethod]
+    public void OnActionExecuting_WhenImagesAreValid_ShouldNotSetResult()
+    {
+        var imageMock = new Mock<IFormFile>();
+        imageMock.Setup(f => f.Length).Returns(1024);
+        imageMock.Setup(f => f.ContentType).Returns("image/jpeg");
+
+        var context = BuildContext([imageMock.Object]);
+
+        _filter.OnActionExecuting(context);
+
+        Assert.IsNull(context.Result);
+    }
 }
