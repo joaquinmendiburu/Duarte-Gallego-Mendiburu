@@ -3,7 +3,6 @@ using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Domain.Exceptions;
 using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.WebAPI.Filters;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DarkKitchen.WebAPI.Controllers;
@@ -25,15 +24,15 @@ public class ProductsController(IProductService productService) : ControllerBase
 
             return CreatedAtAction(nameof(CreateProduct), new { id = response.Id }, response);
         }
-        catch (ValidationException ex)
+        catch(ValidationException ex)
         {
             return BadRequest(new { type = "VALIDATION_ERROR", message = ex.Message });
         }
-        catch (EntityAlreadyExistsException ex)
+        catch(EntityAlreadyExistsException ex)
         {
             return Conflict(new { type = "DUPLICATE_CODE", message = ex.Message });
         }
-        catch (Exception)
+        catch(Exception)
         {
             return StatusCode(500, new { type = "INTERNAL_ERROR", message = "Ocurrió un error inesperado" });
         }

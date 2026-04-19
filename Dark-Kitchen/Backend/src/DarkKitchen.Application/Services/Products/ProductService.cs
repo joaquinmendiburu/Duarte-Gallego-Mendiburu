@@ -25,22 +25,22 @@ public class ProductService(
     {
         _validator.ValidateForCreation(request);
 
-        if (imageStreams.Count == 0)
+        if(imageStreams.Count == 0)
         {
             throw new ValidationException("images", "Se requiere al menos una imagen");
         }
 
-        if (imageStreams.Count > 3)
+        if(imageStreams.Count > 3)
         {
             throw new ValidationException("images", "Se permiten como máximo 3 imágenes");
         }
 
-        if (imageStreams.Any(s => s == null))
+        if(imageStreams.Any(s => s == null))
         {
             throw new ValidationException("images", "Los streams de las imágenes no pueden ser nulos");
         }
 
-        if (_productRepository.Exist(p => p.Code == request.Code))
+        if(_productRepository.Exist(p => p.Code == request.Code))
         {
             throw new EntityAlreadyExistsException("Product", $"Code '{request.Code}'");
         }
@@ -58,7 +58,7 @@ public class ProductService(
 
         var images = new List<ProductImage>();
 
-        for (var i = 0; i < imageStreams.Count; i++)
+        for(var i = 0; i < imageStreams.Count; i++)
         {
             var path = await _imageStorage.SaveAsync(product.Id, i + 1, imageStreams[i]);
             images.Add(new ProductImage

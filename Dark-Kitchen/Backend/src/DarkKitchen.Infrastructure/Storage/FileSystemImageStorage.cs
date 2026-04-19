@@ -27,7 +27,7 @@ public class FileSystemImageStorage(string basePath) : IImageStorage
     public async Task DeleteAllAsync(Guid productId)
     {
         var directory = Path.Combine(_basePath, "products", productId.ToString());
-        if (Directory.Exists(directory))
+        if(Directory.Exists(directory))
         {
             Directory.Delete(directory, recursive: true);
         }

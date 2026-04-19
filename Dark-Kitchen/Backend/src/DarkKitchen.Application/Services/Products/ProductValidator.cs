@@ -37,7 +37,7 @@ public sealed class ProductValidator : ValidatorBase, IProductValidator
 
     private static void ValidatePrice(decimal price)
     {
-        if (price <= 0)
+        if(price <= 0)
         {
             throw new ValidationException("price", "El campo price debe ser mayor a 0");
         }

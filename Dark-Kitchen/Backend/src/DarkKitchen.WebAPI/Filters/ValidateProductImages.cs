@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 
@@ -10,14 +9,14 @@ public class ValidateProductImages : ActionFilterAttribute
 
     public override void OnActionExecuting(ActionExecutingContext context)
     {
-        if (context.ActionArguments["images"] is not IReadOnlyList<IFormFile> images)
+        if(context.ActionArguments["images"] is not IReadOnlyList<IFormFile> images)
         {
             return;
         }
 
-        foreach (var image in images)
+        foreach(var image in images)
         {
-            if (image.Length > MaxSizeBytes)
+            if(image.Length > MaxSizeBytes)
             {
                 context.Result = new BadRequestObjectResult(new
                 {
@@ -27,7 +26,7 @@ public class ValidateProductImages : ActionFilterAttribute
                 return;
             }
 
-            if (image.ContentType != "image/jpeg")
+            if(image.ContentType != "image/jpeg")
             {
                 context.Result = new BadRequestObjectResult(new
                 {

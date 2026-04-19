@@ -18,7 +18,7 @@ public class FileSystemImageStorageTests
     [TestCleanup]
     public void Cleanup()
     {
-        if (Directory.Exists(_basePath))
+        if(Directory.Exists(_basePath))
         {
             Directory.Delete(_basePath, recursive: true);
         }
