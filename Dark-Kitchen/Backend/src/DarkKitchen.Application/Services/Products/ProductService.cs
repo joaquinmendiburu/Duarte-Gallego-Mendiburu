@@ -30,6 +30,11 @@ public class ProductService(
             throw new ValidationException("images", "Se requiere al menos una imagen");
         }
 
+        if (imageStreams.Count > 3)
+        {
+            throw new ValidationException("images", "Se permiten como máximo 3 imágenes");
+        }
+
         if (imageStreams.Any(s => s == null))
         {
             throw new ValidationException("images", "Los streams de las imágenes no pueden ser nulos");
