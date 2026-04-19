@@ -37,4 +37,11 @@ public class ProductsController(IProductService productService) : ControllerBase
             return StatusCode(500, new { type = "INTERNAL_ERROR", message = "Ocurrió un error inesperado" });
         }
     }
+
+    [HttpGet("{id}/images/{index}")]
+    public async Task<IActionResult> GetProductImage(Guid id, int index)
+    {
+        var bytes = await _productService.GetProductImageAsync(id, index);
+        return File(bytes, "image/jpeg");
+    }
 }

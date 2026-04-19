@@ -75,4 +75,9 @@ public class ProductService(
 
         return _mapper.Map<ProductResponse>(added);
     }
+
+    public Task<byte[]> GetProductImageAsync(Guid productId, int index)
+    {
+        throw new NotImplementedException();
+    }
 }
