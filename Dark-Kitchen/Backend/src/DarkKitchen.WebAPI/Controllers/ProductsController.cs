@@ -50,5 +50,9 @@ public class ProductsController(IProductService productService) : ControllerBase
         {
             return NotFound(new { type = "NOT_FOUND", message = ex.Message });
         }
+        catch(Exception)
+        {
+            return StatusCode(500, new { type = "INTERNAL_ERROR", message = "Ocurrió un error inesperado" });
+        }
     }
 }
