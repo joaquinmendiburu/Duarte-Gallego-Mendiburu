@@ -27,7 +27,7 @@ public class FileSystemImageStorage(string basePath) : IImageStorage
         {
             return await File.ReadAllBytesAsync(fullPath);
         }
-        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        catch(Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
         {
             throw new EntityNotFoundException("ProductImage", filePath);
         }
@@ -37,7 +37,7 @@ public class FileSystemImageStorage(string basePath) : IImageStorage
     {
         var directory = Path.Combine(_basePath, "products", productId.ToString());
 
-        if (Directory.Exists(directory))
+        if(Directory.Exists(directory))
         {
             Directory.Delete(directory, recursive: true);
         }
