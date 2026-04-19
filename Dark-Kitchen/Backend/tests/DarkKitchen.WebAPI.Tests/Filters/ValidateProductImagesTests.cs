@@ -68,4 +68,17 @@ public class ValidateProductImagesTests
 
         Assert.IsNull(context.Result);
     }
+
+    [TestMethod]
+    public void OnActionExecuting_WhenImagesArgumentIsNotPresent_ShouldNotSetResult()
+    {
+        var httpContext = new DefaultHttpContext();
+        var actionContext = new ActionContext(httpContext, new RouteData(), new ActionDescriptor());
+        var arguments = new Dictionary<string, object?>();
+        var context = new ActionExecutingContext(actionContext, [], arguments, new object());
+
+        _filter.OnActionExecuting(context);
+
+        Assert.IsNull(context.Result);
+    }
 }
