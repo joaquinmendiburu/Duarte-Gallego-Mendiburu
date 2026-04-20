@@ -9,4 +9,5 @@ public interface IRepository<TEntity>
     TEntity Add(TEntity entity);
     List<TEntity> GetAll(Expression<Func<TEntity, bool>>? predicate = null);
     TEntity Get(Expression<Func<TEntity, bool>> predicate);
+    void Update(TEntity entity);
 }

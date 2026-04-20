@@ -37,4 +37,10 @@ public sealed class Repository<TEntity>(DbContext context) : IRepository<TEntity
         var entity = _entities.FirstOrDefault(predicate);
         return entity is null ? throw new EntityNotFoundException($"Entity {typeof(TEntity).Name} not found") : entity;
     }
+
+    public void Update(TEntity entity)
+    {
+        _entities.Update(entity);
+        context.SaveChanges();
+    }
 }

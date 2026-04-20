@@ -107,9 +107,8 @@ public class RepositoryTests
         _repository.Add(entity);
 
         entity.Name = "modificado";
-        var result = _repository.Update(entity);
+        _repository.Update(entity);
 
-        Assert.AreEqual("modificado", result.Name);
         Assert.AreEqual("modificado", _context.TestEntities.First().Name);
     }
 }
