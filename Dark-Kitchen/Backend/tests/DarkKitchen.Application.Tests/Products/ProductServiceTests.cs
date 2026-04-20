@@ -180,4 +180,24 @@ public class ProductServiceTests
         await Assert.ThrowsExceptionAsync<EntityNotFoundException>(
             () => _service.GetProductImage(productId, 1));
     }
+
+    [TestMethod]
+    public async Task GetProducts_WhenCalled_ShouldReturnMappedProducts()
+    {
+        var product = new Product { Id = Guid.NewGuid(), Code = "BURG001", Name = "Combo Burger XL" };
+        var expectedResponse = new ProductResponse { Id = product.Id, Code = "BURG001", Name = "Combo Burger XL" };
+
+        _productRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns([product]);
+
+        _mapperMock
+            .Setup(m => m.Map<ProductResponse>(product))
+            .Returns(expectedResponse);
+
+        var result = await _service.GetProducts(new GetProductsRequest());
+
+        Assert.AreEqual(1, result.Count);
+        Assert.AreEqual(expectedResponse, result[0]);
+    }
 }
