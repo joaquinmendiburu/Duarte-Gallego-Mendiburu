@@ -38,6 +38,13 @@ public class ProductsController(IProductService productService) : ControllerBase
         }
     }
 
+    [HttpGet]
+    public async Task<IActionResult> GetProducts([FromQuery] GetProductsRequest request)
+    {
+        var products = await _productService.GetProducts(request);
+        return Ok(products);
+    }
+
     [HttpGet("{id}/images/{index}")]
     public async Task<IActionResult> GetProductImage(Guid id, int index)
     {

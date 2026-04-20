@@ -78,6 +78,11 @@ public class ProductService(
         return _mapper.Map<ProductResponse>(added);
     }
 
+    public Task<List<ProductResponse>> GetProducts(GetProductsRequest request)
+    {
+        throw new NotImplementedException();
+    }
+
     public async Task<byte[]> GetProductImage(Guid productId, int index)
     {
         var image = _productImageRepository
