@@ -22,45 +22,8 @@ public sealed class UserValidator : ValidatorBase, IUserValidator
 
     public void ValidateForUserUpdate(UpdateUserRequest request)
     {
-        if(string.IsNullOrEmpty(request.FirstName) &&
-    string.IsNullOrEmpty(request.LastName) &&
-    string.IsNullOrEmpty(request.Email) &&
-    string.IsNullOrEmpty(request.CountryCode) &&
-    string.IsNullOrEmpty(request.Phone) &&
-    string.IsNullOrEmpty(request.Password))
-        {
-            throw new ValidationException("request", "Debe enviar al menos un campo para actualizar");
-        }
-
-        if(!string.IsNullOrEmpty(request.LastName))
-        {
-            ValidateLength(request.LastName, "lastName", 3, 25);
-        }
-
-        if(!string.IsNullOrEmpty(request.Email))
-        {
-            ValidateEmail(request.Email);
-        }
-
-        if(!string.IsNullOrEmpty(request.CountryCode))
-        {
-            ValidateCountryCode(request.CountryCode);
-        }
-
-        if(!string.IsNullOrEmpty(request.Phone) && !string.IsNullOrEmpty(request.CountryCode))
-        {
-            ValidatePhone(request.Phone, request.CountryCode);
-        }
-        else if(!string.IsNullOrEmpty(request.Phone) && string.IsNullOrEmpty(request.CountryCode))
-        {
-            throw new ValidationException("countryCode", "Si modifica phone, debe enviar countryCode también");
-        }
-
-        if(!string.IsNullOrEmpty(request.Password))
-        {
-            ValidateLength(request.Password, "password", 15, 25);
-            ValidatePasswordRules(request.Password);
-        }
+        ValidateAtLeastOneField(request);
+        ValidateUpdateFormats(request);
     }
 
     private void ValidateCommonFields(CreateUserRequest request)
@@ -177,6 +140,60 @@ public sealed class UserValidator : ValidatorBase, IUserValidator
         {
             throw new ValidationException("role", "El campo role debe ser 'Admin' o 'Dispatcher'");
         }
+    }
+
+    private static void ValidateAtLeastOneField(UpdateUserRequest request)
+    {
+        if(string.IsNullOrEmpty(request.FirstName) &&
+            string.IsNullOrEmpty(request.LastName) &&
+            string.IsNullOrEmpty(request.Email) &&
+            string.IsNullOrEmpty(request.CountryCode) &&
+            string.IsNullOrEmpty(request.Phone) &&
+            string.IsNullOrEmpty(request.Password))
+        {
+            throw new ValidationException("request", "Debe enviar al menos un campo para actualizar");
+        }
+    }
+
+    private void ValidateUpdateFormats(UpdateUserRequest request)
+    {
+        if(!string.IsNullOrEmpty(request.LastName))
+        {
+            ValidateLength(request.LastName, "lastName", 3, 25);
+        }
+
+        if(!string.IsNullOrEmpty(request.Email))
+        {
+            ValidateEmail(request.Email);
+        }
+
+        if(!string.IsNullOrEmpty(request.CountryCode))
+        {
+            ValidateCountryCode(request.CountryCode);
+        }
+
+        ValidatePhoneIfProvided(request.Phone, request.CountryCode);
+
+        if(!string.IsNullOrEmpty(request.Password))
+        {
+            ValidateLength(request.Password, "password", 15, 25);
+            ValidatePasswordRules(request.Password);
+        }
+    }
+
+    private void ValidatePhoneIfProvided(string? phone, string? countryCode)
+    {
+        if(string.IsNullOrEmpty(phone))
+        {
+            return;
+        }
+
+        if(string.IsNullOrEmpty(countryCode))
+        {
+            throw new ValidationException("countryCode", "Si modifica phone, debe enviar countryCode también");
+        }
+
+        ValidatePhone(phone, countryCode);
     }
 
     private static HashSet<string> GetIsoCountryCodes()
