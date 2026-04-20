@@ -20,6 +20,11 @@ public sealed class UserValidator : ValidatorBase, IUserValidator
         ValidateInternalUserRole(request.Role);
     }
 
+    public void ValidateForUserUpdate(UpdateUserRequest request)
+    {
+        throw new NotImplementedException();
+    }
+
     private void ValidateCommonFields(CreateUserRequest request)
     {
         ValidateRequiredFields(request);

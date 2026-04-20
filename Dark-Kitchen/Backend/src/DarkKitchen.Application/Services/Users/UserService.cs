@@ -85,6 +85,32 @@ public class UserService(
 
     public Task<UserResponse> UpdateUser(Guid id, UpdateUserRequest request)
     {
-        throw new NotImplementedException();
+        _validator.ValidateForUserUpdate(request);
+
+        var user = _userRepository.Get(u => u.Id == id);
+
+        if(user.IsDeleted)
+        {
+            throw new EntityNotFoundException($"User with Id '{id}' not found");
+        }
+
+        if(_userRepository.Exist(u => u.Email == request.Email && u.Id != id))
+        {
+            throw new EntityAlreadyExistsException("User", $"Email '{request.Email}'");
+        }
+
+        user.FirstName = request.FirstName;
+        user.LastName = request.LastName;
+        user.Email = request.Email;
+        user.CountryCode = request.CountryCode;
+        user.Phone = request.Phone;
+
+        if(!string.IsNullOrEmpty(request.Password))
+        {
+            user.Password = request.Password;
+        }
+
+        _userRepository.Update(user);
+        return Task.FromResult(_mapper.Map<UserResponse>(user));
     }
 }
