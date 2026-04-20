@@ -101,7 +101,7 @@ public class RepositoryTests
     }
 
     [TestMethod]
-    public void Update_WhenEntityExists_ShouldPersistAndReturnEntity()
+    public void Update_WhenEntityExists_ShouldPersistChanges()
     {
         var entity = new TestEntity { Name = "original" };
         _repository.Add(entity);
