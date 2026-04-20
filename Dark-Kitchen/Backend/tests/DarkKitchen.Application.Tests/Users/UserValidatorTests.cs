@@ -361,4 +361,13 @@ public class UserValidatorTests
 
         _validator.ValidateForUserUpdate(request);
     }
+
+    [TestMethod]
+    public void ValidateForUserUpdate_WhenAllFieldsNull_ShouldThrowValidationException()
+    {
+        var request = new UpdateUserRequest();
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForUserUpdate(request));
+        Assert.AreEqual("request", ex.Field);
+    }
 }
