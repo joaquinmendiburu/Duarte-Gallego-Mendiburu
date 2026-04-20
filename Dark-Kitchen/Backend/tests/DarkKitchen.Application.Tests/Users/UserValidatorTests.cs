@@ -345,4 +345,20 @@ public class UserValidatorTests
 
         Assert.AreEqual("role", ex.Field);
     }
+
+    [TestMethod]
+    public void ValidateForUserUpdate_WhenAllFieldsValid_ShouldNotThrow()
+    {
+        var request = new UpdateUserRequest
+        {
+            FirstName = "Carlos",
+            LastName = "Gomez",
+            Email = "carlos@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075",
+            Password = "Secure@Password1!"
+        };
+
+        _validator.ValidateForUserUpdate(request);
+    }
 }
