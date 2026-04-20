@@ -524,4 +524,22 @@ public class UserServiceTests
 
         Assert.AreEqual(expectedResponse, result);
     }
+
+    [TestMethod]
+    public async Task UpdateUser_WhenUserNotFound_ShouldThrowEntityNotFoundException()
+    {
+        _userRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<User, bool>>>()))
+            .Throws(new EntityNotFoundException("Entity User not found"));
+
+        await Assert.ThrowsExceptionAsync<EntityNotFoundException>(
+            () => _service.UpdateUser(Guid.NewGuid(), new UpdateUserRequest
+            {
+                FirstName = "Carlos",
+                LastName = "Gomez",
+                Email = "carlos@demo.com",
+                CountryCode = "UY",
+                Phone = "095700075"
+            }));
+    }
 }
