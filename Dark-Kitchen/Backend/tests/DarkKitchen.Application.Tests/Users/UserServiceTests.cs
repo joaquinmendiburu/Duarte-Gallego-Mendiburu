@@ -542,4 +542,164 @@ public class UserServiceTests
                 Phone = "095700075"
             }));
     }
+
+    [TestMethod]
+    public async Task UpdateUser_WhenUserIsDeleted_ShouldThrowEntityNotFoundException()
+    {
+        var id = Guid.NewGuid();
+        var deletedUser = new User { Id = id, IsDeleted = true };
+
+        _userRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(deletedUser);
+
+        await Assert.ThrowsExceptionAsync<EntityNotFoundException>(
+            () => _service.UpdateUser(id, new UpdateUserRequest
+            {
+                FirstName = "Carlos",
+                LastName = "Gomez",
+                Email = "carlos@demo.com",
+                CountryCode = "UY",
+                Phone = "095700075"
+            }));
+    }
+
+    [TestMethod]
+    public async Task UpdateUser_WhenEmailAlreadyInUseByOther_ShouldThrowEntityAlreadyExistsException()
+    {
+        var id = Guid.NewGuid();
+        var existingUser = new User { Id = id, IsDeleted = false };
+
+        _userRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(existingUser);
+        _userRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(true);
+
+        await Assert.ThrowsExceptionAsync<EntityAlreadyExistsException>(
+            () => _service.UpdateUser(id, new UpdateUserRequest
+            {
+                FirstName = "Carlos",
+                LastName = "Gomez",
+                Email = "carlos@demo.com",
+                CountryCode = "UY",
+                Phone = "095700075"
+            }));
+    }
+
+    [TestMethod]
+    public async Task UpdateUser_WhenValidationFails_ShouldThrowValidationException()
+    {
+        _validatorMock
+            .Setup(v => v.ValidateForUserUpdate(It.IsAny<UpdateUserRequest>()))
+            .Throws(new ValidationException("firstName", "El campo firstName es requerido"));
+
+        await Assert.ThrowsExceptionAsync<ValidationException>(
+            () => _service.UpdateUser(Guid.NewGuid(), new UpdateUserRequest
+            {
+                FirstName = string.Empty,
+                LastName = "Gomez",
+                Email = "carlos@demo.com",
+                CountryCode = "UY",
+                Phone = "095700075"
+            }));
+
+        _userRepositoryMock.Verify(r => r.Update(It.IsAny<User>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task UpdateUser_WhenPasswordIsNull_ShouldKeepExistingPassword()
+    {
+        var id = Guid.NewGuid();
+        var originalPassword = "OldPass@word123!";
+        var existingUser = new User { Id = id, Password = originalPassword, IsDeleted = false };
+        User? capturedUser = null;
+
+        _userRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(existingUser);
+        _userRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(false);
+        _userRepositoryMock
+            .Setup(r => r.Update(It.IsAny<User>()))
+            .Callback<User>(u => capturedUser = u);
+        _mapperMock
+            .Setup(m => m.Map<UserResponse>(It.IsAny<User>()))
+            .Returns(new UserResponse());
+
+        await _service.UpdateUser(id, new UpdateUserRequest
+        {
+            FirstName = "Carlos",
+            LastName = "Gomez",
+            Email = "carlos@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075",
+            Password = null
+        });
+
+        Assert.AreEqual(originalPassword, capturedUser!.Password);
+    }
+
+    [TestMethod]
+    public async Task UpdateUser_WhenPasswordProvided_ShouldUpdatePassword()
+    {
+        var id = Guid.NewGuid();
+        var existingUser = new User { Id = id, Password = "OldPass@word123!", IsDeleted = false };
+        User? capturedUser = null;
+
+        _userRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(existingUser);
+        _userRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(false);
+        _userRepositoryMock
+            .Setup(r => r.Update(It.IsAny<User>()))
+            .Callback<User>(u => capturedUser = u);
+        _mapperMock
+            .Setup(m => m.Map<UserResponse>(It.IsAny<User>()))
+            .Returns(new UserResponse());
+
+        await _service.UpdateUser(id, new UpdateUserRequest
+        {
+            FirstName = "Carlos",
+            LastName = "Gomez",
+            Email = "carlos@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075",
+            Password = "NewSecure@Pass1!"
+        });
+
+        Assert.AreEqual("NewSecure@Pass1!", capturedUser!.Password);
+    }
+
+    [TestMethod]
+    public async Task UpdateUser_WhenCalled_ShouldCallRepositoryUpdateOnce()
+    {
+        var id = Guid.NewGuid();
+        var existingUser = new User { Id = id, IsDeleted = false };
+
+        _userRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(existingUser);
+        _userRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(false);
+        _mapperMock
+            .Setup(m => m.Map<UserResponse>(It.IsAny<User>()))
+            .Returns(new UserResponse());
+
+        await _service.UpdateUser(id, new UpdateUserRequest
+        {
+            FirstName = "Carlos",
+            LastName = "Gomez",
+            Email = "carlos@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075"
+        });
+
+        _userRepositoryMock.Verify(r => r.Update(It.IsAny<User>()), Times.Once);
+    }
 }
