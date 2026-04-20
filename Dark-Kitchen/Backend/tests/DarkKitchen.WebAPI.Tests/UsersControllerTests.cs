@@ -251,4 +251,27 @@ public class UsersControllerTests
         Assert.IsInstanceOfType(result, typeof(ConflictObjectResult));
         Assert.AreEqual(409, ((ConflictObjectResult)result).StatusCode);
     }
+
+    [TestMethod]
+    public async Task Patch_WhenUnexpectedError_ShouldReturnInternalServerError()
+    {
+        var id = Guid.NewGuid();
+        var request = new UpdateUserRequest
+        {
+            FirstName = "Carlos",
+            LastName = "Gomez",
+            Email = "carlos@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075"
+        };
+
+        _userServiceMock
+            .Setup(s => s.UpdateUser(id, request))
+            .ThrowsAsync(new Exception("Unexpected error"));
+
+        var result = await _controller.UpdateUser(id, request);
+
+        Assert.IsInstanceOfType(result, typeof(ObjectResult));
+        Assert.AreEqual(500, ((ObjectResult)result).StatusCode);
+    }
 }
