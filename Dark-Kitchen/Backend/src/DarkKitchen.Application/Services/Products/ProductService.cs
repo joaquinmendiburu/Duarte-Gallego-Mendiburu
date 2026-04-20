@@ -80,7 +80,8 @@ public class ProductService(
 
     public Task<List<ProductResponse>> GetProducts(GetProductsRequest request)
     {
-        throw new NotImplementedException();
+        var products = _productRepository.GetAll();
+        return Task.FromResult(products.Select(p => _mapper.Map<ProductResponse>(p)).ToList());
     }
 
     public async Task<byte[]> GetProductImage(Guid productId, int index)
