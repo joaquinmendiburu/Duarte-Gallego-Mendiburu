@@ -22,6 +22,15 @@ public sealed class UserValidator : ValidatorBase, IUserValidator
 
     public void ValidateForUserUpdate(UpdateUserRequest request)
     {
+        if(string.IsNullOrEmpty(request.FirstName) &&
+    string.IsNullOrEmpty(request.LastName) &&
+    string.IsNullOrEmpty(request.Email) &&
+    string.IsNullOrEmpty(request.CountryCode) &&
+    string.IsNullOrEmpty(request.Phone) &&
+    string.IsNullOrEmpty(request.Password))
+        {
+            throw new ValidationException("request", "Debe enviar al menos un campo para actualizar");
+        }
     }
 
     private void ValidateCommonFields(CreateUserRequest request)
