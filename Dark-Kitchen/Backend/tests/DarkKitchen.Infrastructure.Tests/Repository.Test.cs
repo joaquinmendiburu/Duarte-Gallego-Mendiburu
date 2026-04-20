@@ -99,4 +99,17 @@ public class RepositoryTests
     {
         _repository.Get(e => e.Name == "NonExisting");
     }
+
+    [TestMethod]
+    public void Update_WhenEntityExists_ShouldPersistAndReturnEntity()
+    {
+        var entity = new TestEntity { Name = "original" };
+        _repository.Add(entity);
+
+        entity.Name = "modificado";
+        var result = _repository.Update(entity);
+
+        Assert.AreEqual("modificado", result.Name);
+        Assert.AreEqual("modificado", _context.TestEntities.First().Name);
+    }
 }
