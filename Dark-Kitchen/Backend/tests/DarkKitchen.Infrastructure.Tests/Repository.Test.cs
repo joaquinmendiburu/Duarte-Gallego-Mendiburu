@@ -79,6 +79,7 @@ public class RepositoryTests
 
         Assert.AreEqual(2, result.Count);
     }
+
     [TestMethod]
     public void Get_WhenEntityExists_ShouldReturnEntity()
     {
