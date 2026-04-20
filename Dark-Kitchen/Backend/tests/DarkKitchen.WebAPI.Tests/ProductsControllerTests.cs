@@ -60,7 +60,7 @@ public class ProductsControllerTests
         };
 
         _productServiceMock
-            .Setup(s => s.CreateProductAsync(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<Stream>>()))
+            .Setup(s => s.CreateProduct(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<Stream>>()))
             .ReturnsAsync(expectedResponse);
 
         var result = await _controller.CreateProduct(_validRequest, _validImages);
@@ -75,7 +75,7 @@ public class ProductsControllerTests
     public async Task Post_WhenUnexpectedError_ShouldReturnInternalServerError()
     {
         _productServiceMock
-            .Setup(s => s.CreateProductAsync(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<Stream>>()))
+            .Setup(s => s.CreateProduct(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<Stream>>()))
             .ThrowsAsync(new Exception("Unexpected error"));
 
         var result = await _controller.CreateProduct(_validRequest, _validImages);
@@ -89,7 +89,7 @@ public class ProductsControllerTests
     public async Task Post_WhenValidationFails_ShouldReturnBadRequest()
     {
         _productServiceMock
-            .Setup(s => s.CreateProductAsync(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<Stream>>()))
+            .Setup(s => s.CreateProduct(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<Stream>>()))
             .ThrowsAsync(new ValidationException("code", "El código es inválido"));
 
         var result = await _controller.CreateProduct(_validRequest, _validImages);
@@ -102,12 +102,60 @@ public class ProductsControllerTests
     public async Task Post_WhenDuplicateCode_ShouldReturnConflict()
     {
         _productServiceMock
-            .Setup(s => s.CreateProductAsync(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<Stream>>()))
+            .Setup(s => s.CreateProduct(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<Stream>>()))
             .ThrowsAsync(new EntityAlreadyExistsException("Product", "Code 'BURG001'"));
 
         var result = await _controller.CreateProduct(_validRequest, _validImages);
 
         Assert.IsInstanceOfType(result, typeof(ConflictObjectResult));
         Assert.AreEqual(409, ((ConflictObjectResult)result).StatusCode);
+    }
+
+    [TestMethod]
+    public async Task GetProductImage_WhenProductImageExists_ShouldReturnOk()
+    {
+        var productId = Guid.NewGuid();
+        var imageBytes = new byte[] { 1, 2, 3 };
+
+        _productServiceMock
+            .Setup(s => s.GetProductImage(productId, 1))
+            .ReturnsAsync(imageBytes);
+
+        var result = await _controller.GetProductImage(productId, 1);
+
+        Assert.IsInstanceOfType(result, typeof(FileContentResult));
+        var fileResult = (FileContentResult)result;
+        Assert.AreEqual("image/jpeg", fileResult.ContentType);
+        Assert.AreEqual(imageBytes, fileResult.FileContents);
+    }
+
+    [TestMethod]
+    public async Task GetProductImage_WhenProductNotFound_ShouldReturnNotFound()
+    {
+        var productId = Guid.NewGuid();
+
+        _productServiceMock
+            .Setup(s => s.GetProductImage(productId, 1))
+            .ThrowsAsync(new EntityNotFoundException("ProductImage", productId.ToString()));
+
+        var result = await _controller.GetProductImage(productId, 1);
+
+        Assert.IsInstanceOfType(result, typeof(NotFoundObjectResult));
+        Assert.AreEqual(404, ((NotFoundObjectResult)result).StatusCode);
+    }
+
+    [TestMethod]
+    public async Task GetProductImage_WhenUnexpectedError_ShouldReturnInternalServerError()
+    {
+        var productId = Guid.NewGuid();
+
+        _productServiceMock
+            .Setup(s => s.GetProductImage(productId, 1))
+            .ThrowsAsync(new Exception("Unexpected error"));
+
+        var result = await _controller.GetProductImage(productId, 1);
+
+        Assert.IsInstanceOfType(result, typeof(ObjectResult));
+        Assert.AreEqual(500, ((ObjectResult)result).StatusCode);
     }
 }

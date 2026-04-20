@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using AutoMapper;
 using DarkKitchen.Application.DTOs.Product.Request;
 using DarkKitchen.Application.DTOs.Product.Response;
@@ -16,6 +17,7 @@ namespace DarkKitchen.Application.Tests.Products;
 public class ProductServiceTests
 {
     private Mock<IRepository<Product>> _productRepositoryMock = null!;
+    private Mock<IRepository<ProductImage>> _productImageRepositoryMock = null!;
     private Mock<IMapper> _mapperMock = null!;
     private Mock<IProductValidator> _validatorMock = null!;
     private Mock<IImageStorage> _imageStorageMock = null!;
@@ -27,11 +29,13 @@ public class ProductServiceTests
     public void Setup()
     {
         _productRepositoryMock = new Mock<IRepository<Product>>();
+        _productImageRepositoryMock = new Mock<IRepository<ProductImage>>();
         _mapperMock = new Mock<IMapper>();
         _validatorMock = new Mock<IProductValidator>();
         _imageStorageMock = new Mock<IImageStorage>();
         _service = new ProductService(
             _productRepositoryMock.Object,
+            _productImageRepositoryMock.Object,
             _mapperMock.Object,
             _validatorMock.Object,
             _imageStorageMock.Object);
@@ -62,7 +66,7 @@ public class ProductServiceTests
             .Returns(false);
 
         _imageStorageMock
-            .Setup(s => s.SaveAsync(It.IsAny<Guid>(), It.IsAny<int>(), It.IsAny<Stream>()))
+            .Setup(s => s.Save(It.IsAny<Guid>(), It.IsAny<int>(), It.IsAny<Stream>()))
             .ReturnsAsync("storage/products/some-id/1.jpg");
 
         var expectedResponse = new ProductResponse
@@ -82,7 +86,7 @@ public class ProductServiceTests
             .Setup(m => m.Map<ProductResponse>(It.IsAny<Product>()))
             .Returns(expectedResponse);
 
-        var result = await _service.CreateProductAsync(_validRequest, _validImageStreams);
+        var result = await _service.CreateProduct(_validRequest, _validImageStreams);
 
         Assert.AreEqual(expectedResponse.Code, result.Code);
         Assert.AreEqual(expectedResponse.Name, result.Name);
@@ -97,7 +101,7 @@ public class ProductServiceTests
             .Throws(new ValidationException("code", "El código es inválido"));
 
         await Assert.ThrowsExceptionAsync<ValidationException>(
-            () => _service.CreateProductAsync(_validRequest, _validImageStreams));
+            () => _service.CreateProduct(_validRequest, _validImageStreams));
 
         _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
     }
@@ -110,7 +114,7 @@ public class ProductServiceTests
             .Returns(true);
 
         await Assert.ThrowsExceptionAsync<EntityAlreadyExistsException>(
-            () => _service.CreateProductAsync(_validRequest, _validImageStreams));
+            () => _service.CreateProduct(_validRequest, _validImageStreams));
 
         _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
     }
@@ -119,7 +123,7 @@ public class ProductServiceTests
     public async Task CreateProduct_WhenImageStreamsIsEmpty_ShouldThrowValidationException()
     {
         await Assert.ThrowsExceptionAsync<ValidationException>(
-            () => _service.CreateProductAsync(_validRequest, []));
+            () => _service.CreateProduct(_validRequest, []));
 
         _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
     }
@@ -128,7 +132,7 @@ public class ProductServiceTests
     public async Task CreateProduct_WhenImageStreamContainsNull_ShouldThrowValidationException()
     {
         await Assert.ThrowsExceptionAsync<ValidationException>(
-            () => _service.CreateProductAsync(_validRequest, [null!]));
+            () => _service.CreateProduct(_validRequest, [null!]));
 
         _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
     }
@@ -139,8 +143,41 @@ public class ProductServiceTests
         IReadOnlyList<Stream> fourStreams = [new MemoryStream(), new MemoryStream(), new MemoryStream(), new MemoryStream()];
 
         await Assert.ThrowsExceptionAsync<ValidationException>(
-            () => _service.CreateProductAsync(_validRequest, fourStreams));
+            () => _service.CreateProduct(_validRequest, fourStreams));
 
         _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task GetProductImage_WhenProductImageExists_ShouldReturnImageBytes()
+    {
+        var productId = Guid.NewGuid();
+        var filePath = $"products/{productId}/1.jpg";
+        var expectedBytes = new byte[] { 1, 2, 3 };
+
+        _productImageRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<ProductImage, bool>>>()))
+            .Returns([new ProductImage { ProductId = productId, Index = 1, FilePath = filePath }]);
+
+        _imageStorageMock
+            .Setup(s => s.Get(filePath))
+            .ReturnsAsync(expectedBytes);
+
+        var result = await _service.GetProductImage(productId, 1);
+
+        Assert.AreEqual(expectedBytes, result);
+    }
+
+    [TestMethod]
+    public async Task GetProductImage_WhenProductImageNotFound_ShouldThrowEntityNotFoundException()
+    {
+        var productId = Guid.NewGuid();
+
+        _productImageRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<ProductImage, bool>>>()))
+            .Returns([]);
+
+        await Assert.ThrowsExceptionAsync<EntityNotFoundException>(
+            () => _service.GetProductImage(productId, 1));
     }
 }

@@ -20,7 +20,7 @@ public class ProductsController(IProductService productService) : ControllerBase
         try
         {
             var streams = images.Select(i => i.OpenReadStream()).ToList();
-            var response = await _productService.CreateProductAsync(request, streams);
+            var response = await _productService.CreateProduct(request, streams);
 
             return CreatedAtAction(nameof(CreateProduct), new { id = response.Id }, response);
         }
@@ -31,6 +31,24 @@ public class ProductsController(IProductService productService) : ControllerBase
         catch(EntityAlreadyExistsException ex)
         {
             return Conflict(new { type = "DUPLICATE_CODE", message = ex.Message });
+        }
+        catch(Exception)
+        {
+            return StatusCode(500, new { type = "INTERNAL_ERROR", message = "Ocurrió un error inesperado" });
+        }
+    }
+
+    [HttpGet("{id}/images/{index}")]
+    public async Task<IActionResult> GetProductImage(Guid id, int index)
+    {
+        try
+        {
+            var bytes = await _productService.GetProductImage(id, index);
+            return File(bytes, "image/jpeg");
+        }
+        catch(EntityNotFoundException ex)
+        {
+            return NotFound(new { type = "NOT_FOUND", message = ex.Message });
         }
         catch(Exception)
         {

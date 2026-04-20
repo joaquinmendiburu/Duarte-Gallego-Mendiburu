@@ -12,16 +12,18 @@ namespace DarkKitchen.Application.Services.Products;
 
 public class ProductService(
     IRepository<Product> productRepository,
+    IRepository<ProductImage> productImageRepository,
     IMapper mapper,
     IProductValidator validator,
     IImageStorage imageStorage) : IProductService
 {
     private readonly IRepository<Product> _productRepository = productRepository;
+    private readonly IRepository<ProductImage> _productImageRepository = productImageRepository;
     private readonly IMapper _mapper = mapper;
     private readonly IProductValidator _validator = validator;
     private readonly IImageStorage _imageStorage = imageStorage;
 
-    public async Task<ProductResponse> CreateProductAsync(CreateProductRequest request, IReadOnlyList<Stream> imageStreams)
+    public async Task<ProductResponse> CreateProduct(CreateProductRequest request, IReadOnlyList<Stream> imageStreams)
     {
         _validator.ValidateForCreation(request);
 
@@ -60,7 +62,7 @@ public class ProductService(
 
         for(var i = 0; i < imageStreams.Count; i++)
         {
-            var path = await _imageStorage.SaveAsync(product.Id, i + 1, imageStreams[i]);
+            var path = await _imageStorage.Save(product.Id, i + 1, imageStreams[i]);
             images.Add(new ProductImage
             {
                 ProductId = product.Id,
@@ -74,5 +76,19 @@ public class ProductService(
         var added = _productRepository.Add(product);
 
         return _mapper.Map<ProductResponse>(added);
+    }
+
+    public async Task<byte[]> GetProductImage(Guid productId, int index)
+    {
+        var image = _productImageRepository
+            .GetAll(i => i.ProductId == productId && i.Index == index)
+            .FirstOrDefault();
+
+        if(image == null)
+        {
+            throw new EntityNotFoundException("ProductImage", productId.ToString());
+        }
+
+        return await _imageStorage.Get(image.FilePath);
     }
 }

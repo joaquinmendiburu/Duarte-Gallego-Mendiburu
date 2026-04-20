@@ -1,3 +1,4 @@
+using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
 
 namespace DarkKitchen.Infrastructure.Storage;
@@ -6,27 +7,40 @@ public class FileSystemImageStorage(string basePath) : IImageStorage
 {
     private readonly string _basePath = basePath;
 
-    public async Task<string> SaveAsync(Guid productId, int index, Stream content)
+    public async Task<string> Save(Guid productId, int index, Stream content)
     {
         var directory = Path.Combine(_basePath, "products", productId.ToString());
         Directory.CreateDirectory(directory);
 
         var filePath = Path.Combine(directory, $"{index}.jpg");
-        using var fileStream = File.Create(filePath);
+        await using var fileStream = File.Create(filePath);
         await content.CopyToAsync(fileStream);
 
         return $"products/{productId}/{index}.jpg";
     }
 
-    public async Task<byte[]> GetAsync(string filePath)
+    public async Task<byte[]> Get(string filePath)
     {
         var fullPath = Path.Combine(_basePath, filePath);
-        return await File.ReadAllBytesAsync(fullPath);
+
+        try
+        {
+            return await File.ReadAllBytesAsync(fullPath);
+        }
+        catch(FileNotFoundException)
+        {
+            throw new EntityNotFoundException("ProductImage", filePath);
+        }
+        catch(DirectoryNotFoundException)
+        {
+            throw new EntityNotFoundException("ProductImage", filePath);
+        }
     }
 
-    public async Task DeleteAllAsync(Guid productId)
+    public async Task DeleteAll(Guid productId)
     {
         var directory = Path.Combine(_basePath, "products", productId.ToString());
+
         if(Directory.Exists(directory))
         {
             Directory.Delete(directory, recursive: true);
