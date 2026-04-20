@@ -94,16 +94,36 @@ public class UserService(
             throw new EntityNotFoundException($"User with Id '{id}' not found");
         }
 
-        if(_userRepository.Exist(u => u.Email == request.Email && u.Id != id))
+        if(!string.IsNullOrEmpty(request.Email) &&
+            _userRepository.Exist(u => u.Email == request.Email && u.Id != id))
         {
             throw new EntityAlreadyExistsException("User", $"Email '{request.Email}'");
         }
 
-        user.FirstName = request.FirstName;
-        user.LastName = request.LastName;
-        user.Email = request.Email;
-        user.CountryCode = request.CountryCode;
-        user.Phone = request.Phone;
+        if(!string.IsNullOrEmpty(request.FirstName))
+        {
+            user.FirstName = request.FirstName;
+        }
+
+        if(!string.IsNullOrEmpty(request.LastName))
+        {
+            user.LastName = request.LastName;
+        }
+
+        if(!string.IsNullOrEmpty(request.Email))
+        {
+            user.Email = request.Email;
+        }
+
+        if(!string.IsNullOrEmpty(request.CountryCode))
+        {
+            user.CountryCode = request.CountryCode;
+        }
+
+        if(!string.IsNullOrEmpty(request.Phone))
+        {
+            user.Phone = request.Phone;
+        }
 
         if(!string.IsNullOrEmpty(request.Password))
         {
