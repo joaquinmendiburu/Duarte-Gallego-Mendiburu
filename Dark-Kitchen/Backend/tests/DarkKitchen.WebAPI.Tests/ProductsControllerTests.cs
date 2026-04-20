@@ -158,4 +158,22 @@ public class ProductsControllerTests
         Assert.IsInstanceOfType(result, typeof(ObjectResult));
         Assert.AreEqual(500, ((ObjectResult)result).StatusCode);
     }
+
+    [TestMethod]
+    public async Task GetProducts_WhenCalled_ShouldReturnOk()
+    {
+        var expectedProducts = new List<ProductResponse>
+        {
+            new() { Id = Guid.NewGuid(), Code = "BURG001", Name = "Combo Burger XL" }
+        };
+
+        _productServiceMock
+            .Setup(s => s.GetProducts(It.IsAny<GetProductsRequest>()))
+            .ReturnsAsync(expectedProducts);
+
+        var result = await _controller.GetProducts(new GetProductsRequest());
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        Assert.AreEqual(200, ((OkObjectResult)result).StatusCode);
+    }
 }
