@@ -176,4 +176,17 @@ public class ProductsControllerTests
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         Assert.AreEqual(200, ((OkObjectResult)result).StatusCode);
     }
+
+    [TestMethod]
+    public async Task GetProducts_WhenUnexpectedError_ShouldReturnInternalServerError()
+    {
+        _productServiceMock
+            .Setup(s => s.GetProducts(It.IsAny<GetProductsRequest>()))
+            .ThrowsAsync(new Exception("Unexpected error"));
+
+        var result = await _controller.GetProducts(new GetProductsRequest());
+
+        Assert.IsInstanceOfType(result, typeof(ObjectResult));
+        Assert.AreEqual(500, ((ObjectResult)result).StatusCode);
+    }
 }
