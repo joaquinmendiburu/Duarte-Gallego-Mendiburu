@@ -27,7 +27,7 @@ public class FileSystemImageStorage(string basePath) : IImageStorage
         {
             return await File.ReadAllBytesAsync(fullPath);
         }
-        catch(Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
         {
             throw new EntityNotFoundException("ProductImage", filePath);
         }
