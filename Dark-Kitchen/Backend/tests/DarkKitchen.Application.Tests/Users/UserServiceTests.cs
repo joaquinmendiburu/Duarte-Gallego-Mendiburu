@@ -485,4 +485,43 @@ public class UserServiceTests
         Assert.AreEqual("Carlos", result[0].FirstName);
         Assert.AreEqual("Gomez", result[0].LastName);
     }
+
+    [TestMethod]
+    public async Task UpdateUser_WhenValidRequest_ShouldReturnUpdatedUser()
+    {
+        var id = Guid.NewGuid();
+        var existingUser = new User
+        {
+            FirstName = "Viejo",
+            LastName = "Apellido",
+            Email = "viejo@demo.com",
+            CountryCode = "UY",
+            Phone = "095000000",
+            Password = "OldPass@word123!",
+            IsDeleted = false
+        };
+        var request = new UpdateUserRequest
+        {
+            FirstName = "Carlos",
+            LastName = "Gomez",
+            Email = "carlos@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075"
+        };
+        var expectedResponse = new UserResponse { FirstName = "Carlos", Email = "carlos@demo.com" };
+
+        _userRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(existingUser);
+        _userRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(false);
+        _mapperMock
+            .Setup(m => m.Map<UserResponse>(It.IsAny<User>()))
+            .Returns(expectedResponse);
+
+        var result = await _service.UpdateUser(id, request);
+
+        Assert.AreEqual(expectedResponse, result);
+    }
 }
