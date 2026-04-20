@@ -1,3 +1,4 @@
+using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Infrastructure.Repositories;
 using DarkKitchen.Infrastructure.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
@@ -90,5 +91,12 @@ public class RepositoryTests
 
         Assert.IsNotNull(result);
         Assert.AreEqual(entity.Id, result.Id);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(EntityNotFoundException))]
+    public void Get_WhenEntityDoesNotExist_ShouldThrowException()
+    {
+        _repository.Get(e => e.Name == "NonExisting");
     }
 }
