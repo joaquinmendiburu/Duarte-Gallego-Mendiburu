@@ -79,4 +79,15 @@ public class RepositoryTests
 
         Assert.AreEqual(2, result.Count);
     }
+    [TestMethod]
+    public void Get_WhenEntityExists_ShouldReturnEntity()
+    {
+        var entity = new TestEntity { Name = "test" };
+        _repository.Add(entity);
+
+        var result = _repository.Get(e => e.Name == "test");
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(entity.Id, result.Id);
+    }
 }
