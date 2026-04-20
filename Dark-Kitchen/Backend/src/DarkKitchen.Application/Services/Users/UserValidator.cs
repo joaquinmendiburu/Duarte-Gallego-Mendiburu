@@ -22,7 +22,6 @@ public sealed class UserValidator : ValidatorBase, IUserValidator
 
     public void ValidateForUserUpdate(UpdateUserRequest request)
     {
-        throw new NotImplementedException();
     }
 
     private void ValidateCommonFields(CreateUserRequest request)
