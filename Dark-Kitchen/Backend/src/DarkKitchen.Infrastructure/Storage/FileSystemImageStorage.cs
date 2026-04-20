@@ -27,11 +27,11 @@ public class FileSystemImageStorage(string basePath) : IImageStorage
         {
             return await File.ReadAllBytesAsync(fullPath);
         }
-        catch (FileNotFoundException)
+        catch(FileNotFoundException)
         {
             throw new EntityNotFoundException("ProductImage", filePath);
         }
-        catch (DirectoryNotFoundException)
+        catch(DirectoryNotFoundException)
         {
             throw new EntityNotFoundException("ProductImage", filePath);
         }
