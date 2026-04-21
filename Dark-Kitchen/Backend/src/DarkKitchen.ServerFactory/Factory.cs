@@ -1,12 +1,14 @@
-﻿using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.CodeAnalysis;
 using DarkKitchen.Application.Automappers;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Interfaces.Validators;
+using DarkKitchen.Application.Services.Products;
 using DarkKitchen.Application.Services.Users;
 using DarkKitchen.Domain.Entities;
 using DarkKitchen.Domain.Interfaces;
 using DarkKitchen.Infrastructure.Database.Context;
 using DarkKitchen.Infrastructure.Repositories;
+using DarkKitchen.Infrastructure.Storage;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -23,12 +25,24 @@ public static class Factory
                 .UseSqlServer(connectionString)
                 .LogTo(Console.WriteLine, LogLevel.Information));
 
-        services.AddAutoMapper(cfg => cfg.AddProfile<UserProfile>());
+        services.AddAutoMapper(cfg =>
+        {
+            cfg.AddProfile<UserProfile>();
+            cfg.AddProfile<ProductProfile>();
+        });
 
         services.AddScoped<IRepository<User>, Repository<User>>();
+        services.AddScoped<IRepository<Product>, Repository<Product>>();
+        services.AddScoped<IRepository<ProductImage>, Repository<ProductImage>>();
 
         services.AddScoped<IUserValidator, UserValidator>();
         services.AddScoped<IUserService, UserService>();
+
+        services.AddScoped<IProductValidator, ProductValidator>();
+        services.AddScoped<IProductService, ProductService>();
+
+        var storagePath = Path.Combine(Directory.GetCurrentDirectory(), "storage");
+        services.AddScoped<IImageStorage>(_ => new FileSystemImageStorage(storagePath));
 
         return services;
     }
