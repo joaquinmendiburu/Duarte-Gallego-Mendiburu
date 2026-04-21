@@ -136,6 +136,9 @@ public class UserService(
 
     public Task DeleteUser(Guid id)
     {
+        var user = _userRepository.Get(u => u.Id == id);
+        user.IsDeleted = true;
+        _userRepository.Update(user);
         return Task.CompletedTask;
     }
 }
