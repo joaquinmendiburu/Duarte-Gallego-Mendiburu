@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -29,5 +30,17 @@ public sealed class Repository<TEntity>(DbContext context) : IRepository<TEntity
         }
 
         return _entities.Where(predicate).ToList();
+    }
+
+    public TEntity Get(Expression<Func<TEntity, bool>> predicate)
+    {
+        var entity = _entities.FirstOrDefault(predicate);
+        return entity is null ? throw new EntityNotFoundException($"Entity {typeof(TEntity).Name} not found") : entity;
+    }
+
+    public void Update(TEntity entity)
+    {
+        _entities.Update(entity);
+        context.SaveChanges();
     }
 }

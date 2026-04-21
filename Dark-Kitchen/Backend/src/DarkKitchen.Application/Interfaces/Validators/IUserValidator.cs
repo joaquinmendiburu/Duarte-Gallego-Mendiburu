@@ -6,4 +6,5 @@ public interface IUserValidator
 {
     void ValidateForClientCreation(CreateUserRequest request);
     void ValidateForInternalUserCreation(CreateUserRequest request);
+    void ValidateForUserUpdate(UpdateUserRequest request);
 }

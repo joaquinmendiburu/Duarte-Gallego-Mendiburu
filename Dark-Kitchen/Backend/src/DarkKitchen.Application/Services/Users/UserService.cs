@@ -82,4 +82,55 @@ public class UserService(
 
         return await Task.FromResult(_mapper.Map<List<UserResponse>>(users));
     }
+
+    public Task<UserResponse> UpdateUser(Guid id, UpdateUserRequest request)
+    {
+        _validator.ValidateForUserUpdate(request);
+
+        var user = _userRepository.Get(u => u.Id == id);
+
+        if(user.IsDeleted)
+        {
+            throw new EntityNotFoundException($"User with Id '{id}' not found");
+        }
+
+        if(!string.IsNullOrEmpty(request.Email) &&
+            _userRepository.Exist(u => u.Email == request.Email && u.Id != id))
+        {
+            throw new EntityAlreadyExistsException("User", $"Email '{request.Email}'");
+        }
+
+        if(!string.IsNullOrEmpty(request.FirstName))
+        {
+            user.FirstName = request.FirstName;
+        }
+
+        if(!string.IsNullOrEmpty(request.LastName))
+        {
+            user.LastName = request.LastName;
+        }
+
+        if(!string.IsNullOrEmpty(request.Email))
+        {
+            user.Email = request.Email;
+        }
+
+        if(!string.IsNullOrEmpty(request.CountryCode))
+        {
+            user.CountryCode = request.CountryCode;
+        }
+
+        if(!string.IsNullOrEmpty(request.Phone))
+        {
+            user.Phone = request.Phone;
+        }
+
+        if(!string.IsNullOrEmpty(request.Password))
+        {
+            user.Password = request.Password;
+        }
+
+        _userRepository.Update(user);
+        return Task.FromResult(_mapper.Map<UserResponse>(user));
+    }
 }
