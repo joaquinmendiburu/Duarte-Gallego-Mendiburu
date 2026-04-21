@@ -735,4 +735,18 @@ public class UserServiceTests
 
         _service.DeleteUser(Guid.NewGuid());
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(EntityNotFoundException))]
+    public void DeleteUser_WhenUserAlreadyDeleted_ShouldThrowEntityNotFoundException()
+    {
+        var id = Guid.NewGuid();
+        var user = new User { Id = id, IsDeleted = true };
+
+        _userRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(user);
+
+        _service.DeleteUser(id);
+    }
 }
