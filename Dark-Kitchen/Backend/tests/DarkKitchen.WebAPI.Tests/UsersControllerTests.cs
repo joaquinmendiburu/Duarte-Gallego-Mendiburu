@@ -274,4 +274,20 @@ public class UsersControllerTests
         Assert.IsInstanceOfType(result, typeof(ObjectResult));
         Assert.AreEqual(500, ((ObjectResult)result).StatusCode);
     }
+
+    [TestMethod]
+    public async Task Delete_WhenValidRequest_ShouldReturnNoContent()
+    {
+        var id = Guid.NewGuid();
+
+        _userServiceMock
+            .Setup(s => s.DeleteUser(id))
+            .Returns(Task.CompletedTask);
+
+        var result = await _controller.DeleteUser(id);
+
+        Assert.IsInstanceOfType<NoContentResult>(result);
+        Assert.AreEqual(204, ((NoContentResult)result).StatusCode);
+        _userServiceMock.Verify(s => s.DeleteUser(id), Times.Once);
+    }
 }
