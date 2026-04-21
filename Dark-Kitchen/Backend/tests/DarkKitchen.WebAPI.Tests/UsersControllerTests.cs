@@ -130,12 +130,12 @@ public class UsersControllerTests
     public async Task GetAllUsers_WhenRoleFilterProvided_ShouldPassToService()
     {
         _userServiceMock
-            .Setup(s => s.GetAllUsers(["Admin"], null, null))
+            .Setup(s => s.GetAllUsers(new[] { "Admin" }, null, null))
             .ReturnsAsync([]);
 
         var result = await _controller.GetAllUsers(["Admin"], null, null);
 
-        _userServiceMock.Verify(s => s.GetAllUsers(["Admin"], null, null), Times.Once);
+        _userServiceMock.Verify(s => s.GetAllUsers(new[] { "Admin" }, null, null), Times.Once);
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
     }
 
