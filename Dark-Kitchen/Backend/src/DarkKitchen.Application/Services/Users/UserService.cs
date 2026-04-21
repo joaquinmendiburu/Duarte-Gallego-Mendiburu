@@ -133,4 +133,9 @@ public class UserService(
         _userRepository.Update(user);
         return Task.FromResult(_mapper.Map<UserResponse>(user));
     }
+
+    public Task DeleteUser(Guid id)
+    {
+        return Task.CompletedTask;
+    }
 }

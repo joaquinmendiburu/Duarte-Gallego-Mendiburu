@@ -9,4 +9,5 @@ public interface IUserService
     Task<UserResponse> CreateInternalUser(CreateUserRequest request);
     Task<List<UserResponse>> GetAllUsers(string[]? roles = null, string? firstName = null, string? lastName = null);
     Task<UserResponse> UpdateUser(Guid id, UpdateUserRequest request);
+    Task DeleteUser(Guid id);
 }
