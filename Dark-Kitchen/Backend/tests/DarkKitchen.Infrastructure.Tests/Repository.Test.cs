@@ -1,3 +1,4 @@
+using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Infrastructure.Repositories;
 using DarkKitchen.Infrastructure.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
@@ -78,5 +79,36 @@ public class RepositoryTests
         var result = _repository.GetAll(e => e.Name.StartsWith("test"));
 
         Assert.AreEqual(2, result.Count);
+    }
+
+    [TestMethod]
+    public void Get_WhenEntityExists_ShouldReturnEntity()
+    {
+        var entity = new TestEntity { Name = "test" };
+        _repository.Add(entity);
+
+        var result = _repository.Get(e => e.Name == "test");
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(entity.Id, result.Id);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(EntityNotFoundException))]
+    public void Get_WhenEntityDoesNotExist_ShouldThrowException()
+    {
+        _repository.Get(e => e.Name == "NonExisting");
+    }
+
+    [TestMethod]
+    public void Update_WhenEntityExists_ShouldPersistChanges()
+    {
+        var entity = new TestEntity { Name = "original" };
+        _repository.Add(entity);
+
+        entity.Name = "modificado";
+        _repository.Update(entity);
+
+        Assert.AreEqual("modificado", _context.TestEntities.First().Name);
     }
 }

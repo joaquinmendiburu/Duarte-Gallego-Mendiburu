@@ -50,4 +50,30 @@ public class UsersController(IUserService userService) : ControllerBase
             return StatusCode(500, new { type = "INTERNAL_ERROR", message = "Ocurrió un error inesperado" });
         }
     }
+
+    [HttpPatch("{id}")]
+    public async Task<IActionResult> UpdateUser(Guid id, [FromBody] UpdateUserRequest request)
+    {
+        try
+        {
+            var response = await _userService.UpdateUser(id, request);
+            return Ok(response);
+        }
+        catch(ValidationException ex)
+        {
+            return BadRequest(new { type = "VALIDATION_ERROR", message = ex.Message });
+        }
+        catch(EntityNotFoundException)
+        {
+            return NotFound(new { type = "NOT_FOUND", message = "No se encontró el recurso solicitado" });
+        }
+        catch(EntityAlreadyExistsException)
+        {
+            return Conflict(new { type = "DUPLICATE_EMAIL", message = $"El email {request.Email} ya está registrado por otro usuario" });
+        }
+        catch(Exception)
+        {
+            return StatusCode(500, new { type = "INTERNAL_ERROR", message = "Ocurrió un error inesperado" });
+        }
+    }
 }

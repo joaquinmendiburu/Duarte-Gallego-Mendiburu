@@ -151,4 +151,127 @@ public class UsersControllerTests
         _userServiceMock.Verify(s => s.GetAllUsers(null, "Carlos", "Gomez"), Times.Once);
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
     }
+
+    [TestMethod]
+    public async Task Patch_WhenValidRequest_ShouldReturnOk()
+    {
+        var id = Guid.NewGuid();
+        var request = new UpdateUserRequest
+        {
+            FirstName = "Carlos",
+            LastName = "Gomez",
+            Email = "carlos@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075"
+        };
+        var expectedResponse = new UserResponse
+        {
+            FirstName = "Carlos",
+            LastName = "Gomez",
+            Email = "carlos@demo.com"
+        };
+
+        _userServiceMock
+            .Setup(s => s.UpdateUser(id, request))
+            .ReturnsAsync(expectedResponse);
+
+        var result = await _controller.UpdateUser(id, request);
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var ok = (OkObjectResult)result;
+        Assert.AreEqual(200, ok.StatusCode);
+        Assert.AreEqual(expectedResponse, ok.Value);
+    }
+
+    [TestMethod]
+    public async Task Patch_WhenUserNotFound_ShouldReturnNotFound()
+    {
+        var id = Guid.NewGuid();
+        var request = new UpdateUserRequest
+        {
+            FirstName = "Carlos",
+            LastName = "Gomez",
+            Email = "carlos@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075"
+        };
+
+        _userServiceMock
+            .Setup(s => s.UpdateUser(id, request))
+            .ThrowsAsync(new EntityNotFoundException($"User with Id '{id}' not found"));
+
+        var result = await _controller.UpdateUser(id, request);
+
+        Assert.IsInstanceOfType(result, typeof(NotFoundObjectResult));
+        Assert.AreEqual(404, ((NotFoundObjectResult)result).StatusCode);
+    }
+
+    [TestMethod]
+    public async Task Patch_WhenValidationFails_ShouldReturnBadRequest()
+    {
+        var id = Guid.NewGuid();
+        var request = new UpdateUserRequest
+        {
+            FirstName = string.Empty,
+            LastName = "Gomez",
+            Email = "carlos@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075"
+        };
+
+        _userServiceMock
+            .Setup(s => s.UpdateUser(id, request))
+            .ThrowsAsync(new ValidationException("firstName", "El campo firstName es requerido"));
+
+        var result = await _controller.UpdateUser(id, request);
+
+        Assert.IsInstanceOfType(result, typeof(BadRequestObjectResult));
+        Assert.AreEqual(400, ((BadRequestObjectResult)result).StatusCode);
+    }
+
+    [TestMethod]
+    public async Task Patch_WhenEmailAlreadyExists_ShouldReturnConflict()
+    {
+        var id = Guid.NewGuid();
+        var request = new UpdateUserRequest
+        {
+            FirstName = "Carlos",
+            LastName = "Gomez",
+            Email = "carlos@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075"
+        };
+
+        _userServiceMock
+            .Setup(s => s.UpdateUser(id, request))
+            .ThrowsAsync(new EntityAlreadyExistsException("User", "Email 'carlos@demo.com'"));
+
+        var result = await _controller.UpdateUser(id, request);
+
+        Assert.IsInstanceOfType(result, typeof(ConflictObjectResult));
+        Assert.AreEqual(409, ((ConflictObjectResult)result).StatusCode);
+    }
+
+    [TestMethod]
+    public async Task Patch_WhenUnexpectedError_ShouldReturnInternalServerError()
+    {
+        var id = Guid.NewGuid();
+        var request = new UpdateUserRequest
+        {
+            FirstName = "Carlos",
+            LastName = "Gomez",
+            Email = "carlos@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075"
+        };
+
+        _userServiceMock
+            .Setup(s => s.UpdateUser(id, request))
+            .ThrowsAsync(new Exception("Unexpected error"));
+
+        var result = await _controller.UpdateUser(id, request);
+
+        Assert.IsInstanceOfType(result, typeof(ObjectResult));
+        Assert.AreEqual(500, ((ObjectResult)result).StatusCode);
+    }
 }
