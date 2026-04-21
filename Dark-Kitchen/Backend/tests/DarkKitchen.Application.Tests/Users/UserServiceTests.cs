@@ -702,4 +702,26 @@ public class UserServiceTests
 
         _userRepositoryMock.Verify(r => r.Update(It.IsAny<User>()), Times.Once);
     }
+
+    [TestMethod]
+    public void DeleteUser_WhenUserExists_ShouldMarkAsDeleted()
+    {
+        var id = Guid.NewGuid();
+        var user = new User { Id = id, IsDeleted = false };
+
+        _userRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(user);
+
+        User? capturedUser = null;
+        _userRepositoryMock
+            .Setup(r => r.Update(It.IsAny<User>()))
+            .Callback<User>(u => capturedUser = u);
+
+        _service.DeleteUser(id);
+
+        Assert.IsNotNull(capturedUser);
+        Assert.IsTrue(capturedUser!.IsDeleted);
+        _userRepositoryMock.Verify(r => r.Update(It.IsAny<User>()), Times.Once);
+    }
 }
