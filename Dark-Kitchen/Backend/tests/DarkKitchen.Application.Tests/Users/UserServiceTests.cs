@@ -724,4 +724,15 @@ public class UserServiceTests
         Assert.IsTrue(capturedUser!.IsDeleted);
         _userRepositoryMock.Verify(r => r.Update(It.IsAny<User>()), Times.Once);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(EntityNotFoundException))]
+    public void DeleteUser_WhenUserNotFound_ShouldThrowEntityNotFoundException()
+    {
+        _userRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<User, bool>>>()))
+            .Throws(new EntityNotFoundException("Entity User not found"));
+
+        _service.DeleteUser(Guid.NewGuid());
+    }
 }
