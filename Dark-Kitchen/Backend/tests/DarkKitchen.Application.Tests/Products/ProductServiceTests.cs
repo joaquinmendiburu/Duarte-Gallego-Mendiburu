@@ -303,4 +303,56 @@ public class ProductServiceTests
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual("BURG001", result[0].Code);
     }
+
+    [TestMethod]
+    public async Task UpdateProduct_WhenProductExists_ShouldUpdateAndReturnResponse()
+    {
+        var productId = Guid.NewGuid();
+        var existingProduct = new Product
+        {
+            Id = productId,
+            Code = "BURG001",
+            Name = "Combo Burger XL",
+            Description = "Hamburguesa doble con papas fritas y bebida a elección",
+            ProductLine = "Combo burgers",
+            Category = "Parrilla",
+            Price = 490.00m,
+            IsActive = true
+        };
+
+        var updateRequest = new UpdateProductRequest
+        {
+            Code = "BURG002",
+            Name = "Combo Burger XXL",
+            Description = "Hamburguesa triple con papas fritas y bebida a elección",
+            ProductLine = "Combo burgers",
+            Category = "Parrilla",
+            Price = 590.00m,
+            IsActive = true
+        };
+
+        var expectedResponse = new ProductResponse
+        {
+            Id = productId,
+            Code = "BURG002",
+            Name = "Combo Burger XXL"
+        };
+
+        _productRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(existingProduct);
+
+        _productRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(false);
+
+        _mapperMock
+            .Setup(m => m.Map<ProductResponse>(existingProduct))
+            .Returns(expectedResponse);
+
+        var result = await _service.UpdateProduct(productId, updateRequest, null);
+
+        Assert.AreEqual(expectedResponse, result);
+        _productRepositoryMock.Verify(r => r.Update(existingProduct), Times.Once);
+    }
 }
