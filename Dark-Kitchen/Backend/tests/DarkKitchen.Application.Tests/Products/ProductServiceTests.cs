@@ -180,4 +180,127 @@ public class ProductServiceTests
         await Assert.ThrowsExceptionAsync<EntityNotFoundException>(
             () => _service.GetProductImage(productId, 1));
     }
+
+    [TestMethod]
+    public async Task GetProducts_WhenCalled_ShouldReturnMappedProducts()
+    {
+        var product = new Product { Id = Guid.NewGuid(), Code = "BURG001", Name = "Combo Burger XL" };
+        var expectedResponse = new ProductResponse { Id = product.Id, Code = "BURG001", Name = "Combo Burger XL" };
+
+        _productRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns([product]);
+
+        _mapperMock
+            .Setup(m => m.Map<ProductResponse>(product))
+            .Returns(expectedResponse);
+
+        var result = await _service.GetProducts(new GetProductsRequest());
+
+        Assert.AreEqual(1, result.Count);
+        Assert.AreEqual(expectedResponse, result[0]);
+    }
+
+    [TestMethod]
+    public async Task GetProducts_WhenProductLineProvided_ShouldReturnOnlyMatchingProducts()
+    {
+        var burger = new Product { Id = Guid.NewGuid(), ProductLine = "Burgers" };
+        var pizza = new Product { Id = Guid.NewGuid(), ProductLine = "Pizzas" };
+        var products = new List<Product> { burger, pizza };
+
+        _productRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns((Expression<Func<Product, bool>> pred) => products.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<ProductResponse>(burger))
+            .Returns(new ProductResponse { Id = burger.Id, ProductLine = "Burgers" });
+
+        var result = await _service.GetProducts(new GetProductsRequest { ProductLine = "Burgers" });
+
+        Assert.AreEqual(1, result.Count);
+        Assert.AreEqual("Burgers", result[0].ProductLine);
+    }
+
+    [TestMethod]
+    public async Task GetProducts_WhenNameProvided_ShouldReturnOnlyMatchingProducts()
+    {
+        var burger = new Product { Id = Guid.NewGuid(), Name = "Combo Burger XL" };
+        var pizza = new Product { Id = Guid.NewGuid(), Name = "Pizza Napolitana" };
+        var products = new List<Product> { burger, pizza };
+
+        _productRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns((Expression<Func<Product, bool>> pred) => products.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<ProductResponse>(burger))
+            .Returns(new ProductResponse { Id = burger.Id, Name = "Combo Burger XL" });
+
+        var result = await _service.GetProducts(new GetProductsRequest { Name = "Burger" });
+
+        Assert.AreEqual(1, result.Count);
+        Assert.AreEqual("Combo Burger XL", result[0].Name);
+    }
+
+    [TestMethod]
+    public async Task GetProducts_WhenCategoryProvided_ShouldReturnOnlyMatchingProducts()
+    {
+        var burger1 = new Product { Id = Guid.NewGuid(), Category = "Parrilla" };
+        var burger2 = new Product { Id = Guid.NewGuid(), Category = "Parrilla" };
+        var pizza = new Product { Id = Guid.NewGuid(), Category = "Horno" };
+        var products = new List<Product> { burger1, burger2, pizza };
+
+        _productRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns((Expression<Func<Product, bool>> pred) => products.Where(pred.Compile()).ToList());
+
+        _mapperMock.Setup(m => m.Map<ProductResponse>(burger1)).Returns(new ProductResponse { Id = burger1.Id, Category = "Parrilla" });
+        _mapperMock.Setup(m => m.Map<ProductResponse>(burger2)).Returns(new ProductResponse { Id = burger2.Id, Category = "Parrilla" });
+
+        var result = await _service.GetProducts(new GetProductsRequest { Category = ["Parrilla"] });
+
+        Assert.AreEqual(2, result.Count);
+    }
+
+    [TestMethod]
+    public async Task GetProducts_WhenIsActiveProvided_ShouldReturnOnlyMatchingProducts()
+    {
+        var active1 = new Product { Id = Guid.NewGuid(), IsActive = true };
+        var active2 = new Product { Id = Guid.NewGuid(), IsActive = true };
+        var inactive = new Product { Id = Guid.NewGuid(), IsActive = false };
+        var products = new List<Product> { active1, active2, inactive };
+
+        _productRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns((Expression<Func<Product, bool>> pred) => products.Where(pred.Compile()).ToList());
+
+        _mapperMock.Setup(m => m.Map<ProductResponse>(active1)).Returns(new ProductResponse { Id = active1.Id, IsActive = true });
+        _mapperMock.Setup(m => m.Map<ProductResponse>(active2)).Returns(new ProductResponse { Id = active2.Id, IsActive = true });
+
+        var result = await _service.GetProducts(new GetProductsRequest { IsActive = true });
+
+        Assert.AreEqual(2, result.Count);
+    }
+
+    [TestMethod]
+    public async Task GetProducts_WhenCodeProvided_ShouldReturnOnlyMatchingProducts()
+    {
+        var burger = new Product { Id = Guid.NewGuid(), Code = "BURG001" };
+        var pizza = new Product { Id = Guid.NewGuid(), Code = "PIZZ001" };
+        var products = new List<Product> { burger, pizza };
+
+        _productRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns((Expression<Func<Product, bool>> pred) => products.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<ProductResponse>(burger))
+            .Returns(new ProductResponse { Id = burger.Id, Code = "BURG001" });
+
+        var result = await _service.GetProducts(new GetProductsRequest { Code = "BURG001" });
+
+        Assert.AreEqual(1, result.Count);
+        Assert.AreEqual("BURG001", result[0].Code);
+    }
 }

@@ -38,6 +38,20 @@ public class ProductsController(IProductService productService) : ControllerBase
         }
     }
 
+    [HttpGet]
+    public async Task<IActionResult> GetProducts([FromQuery] GetProductsRequest request)
+    {
+        try
+        {
+            var products = await _productService.GetProducts(request);
+            return Ok(products);
+        }
+        catch(Exception)
+        {
+            return StatusCode(500, new { type = "INTERNAL_ERROR", message = "Ocurrió un error inesperado" });
+        }
+    }
+
     [HttpGet("{id}/images/{index}")]
     public async Task<IActionResult> GetProductImage(Guid id, int index)
     {
