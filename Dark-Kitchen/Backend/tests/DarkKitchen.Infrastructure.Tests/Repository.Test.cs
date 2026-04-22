@@ -1,29 +1,31 @@
 using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Infrastructure.Repositories;
 using DarkKitchen.Infrastructure.Tests.Helpers;
-using Microsoft.EntityFrameworkCore;
 
 namespace DarkKitchen.Infrastructure.Tests;
 
 [TestClass]
 public class RepositoryTests
 {
-    private TestDbContext _context = null!;
-    private Repository<TestEntity> _repository = null!;
+    private readonly TestDbContext _context = DbContextBuilder.BuildTestDbContext();
+    private readonly Repository<TestEntity> _repository;
+
+    public RepositoryTests()
+    {
+        _repository = new Repository<TestEntity>(_context);
+    }
 
     [TestInitialize]
     public void Setup()
     {
-        var options = new DbContextOptionsBuilder<TestDbContext>()
-            .UseInMemoryDatabase(Guid.NewGuid().ToString())
-            .Options;
-
-        _context = new TestDbContext(options);
-        _repository = new Repository<TestEntity>(_context);
+        _context.Database.EnsureCreated();
     }
 
     [TestCleanup]
-    public void Cleanup() => _context.Dispose();
+    public void Cleanup()
+    {
+        _context.Database.EnsureDeleted();
+    }
 
     [TestMethod]
     public void Exist_WhenEntityExists_ShouldReturnTrue()
