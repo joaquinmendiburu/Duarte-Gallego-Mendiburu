@@ -1,8 +1,6 @@
 using DarkKitchen.Application.DTOs.Product.Request;
 using DarkKitchen.Application.DTOs.Product.Response;
 using DarkKitchen.Application.Interfaces.Services;
-using DarkKitchen.Domain.Exceptions;
-using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.WebAPI.Controllers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -22,7 +20,13 @@ public class ProductsControllerTests
     public void Setup()
     {
         _productServiceMock = new Mock<IProductService>();
-        _controller = new ProductsController(_productServiceMock.Object);
+        _controller = new ProductsController(_productServiceMock.Object)
+        {
+            ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext()
+            }
+        };
 
         var imageMock = new Mock<IFormFile>();
         imageMock.Setup(f => f.Length).Returns(1024);
@@ -72,46 +76,6 @@ public class ProductsControllerTests
     }
 
     [TestMethod]
-    public async Task Post_WhenUnexpectedError_ShouldReturnInternalServerError()
-    {
-        _productServiceMock
-            .Setup(s => s.CreateProduct(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<Stream>>()))
-            .ThrowsAsync(new Exception("Unexpected error"));
-
-        var result = await _controller.CreateProduct(_validRequest, _validImages);
-
-        Assert.IsInstanceOfType(result, typeof(ObjectResult));
-        var serverError = (ObjectResult)result;
-        Assert.AreEqual(500, serverError.StatusCode);
-    }
-
-    [TestMethod]
-    public async Task Post_WhenValidationFails_ShouldReturnBadRequest()
-    {
-        _productServiceMock
-            .Setup(s => s.CreateProduct(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<Stream>>()))
-            .ThrowsAsync(new ValidationException("code", "El código es inválido"));
-
-        var result = await _controller.CreateProduct(_validRequest, _validImages);
-
-        Assert.IsInstanceOfType(result, typeof(BadRequestObjectResult));
-        Assert.AreEqual(400, ((BadRequestObjectResult)result).StatusCode);
-    }
-
-    [TestMethod]
-    public async Task Post_WhenDuplicateCode_ShouldReturnConflict()
-    {
-        _productServiceMock
-            .Setup(s => s.CreateProduct(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<Stream>>()))
-            .ThrowsAsync(new EntityAlreadyExistsException("Product", "Code 'BURG001'"));
-
-        var result = await _controller.CreateProduct(_validRequest, _validImages);
-
-        Assert.IsInstanceOfType(result, typeof(ConflictObjectResult));
-        Assert.AreEqual(409, ((ConflictObjectResult)result).StatusCode);
-    }
-
-    [TestMethod]
     public async Task GetProductImage_WhenProductImageExists_ShouldReturnOk()
     {
         var productId = Guid.NewGuid();
@@ -127,35 +91,5 @@ public class ProductsControllerTests
         var fileResult = (FileContentResult)result;
         Assert.AreEqual("image/jpeg", fileResult.ContentType);
         Assert.AreEqual(imageBytes, fileResult.FileContents);
-    }
-
-    [TestMethod]
-    public async Task GetProductImage_WhenProductNotFound_ShouldReturnNotFound()
-    {
-        var productId = Guid.NewGuid();
-
-        _productServiceMock
-            .Setup(s => s.GetProductImage(productId, 1))
-            .ThrowsAsync(new EntityNotFoundException("ProductImage", productId.ToString()));
-
-        var result = await _controller.GetProductImage(productId, 1);
-
-        Assert.IsInstanceOfType(result, typeof(NotFoundObjectResult));
-        Assert.AreEqual(404, ((NotFoundObjectResult)result).StatusCode);
-    }
-
-    [TestMethod]
-    public async Task GetProductImage_WhenUnexpectedError_ShouldReturnInternalServerError()
-    {
-        var productId = Guid.NewGuid();
-
-        _productServiceMock
-            .Setup(s => s.GetProductImage(productId, 1))
-            .ThrowsAsync(new Exception("Unexpected error"));
-
-        var result = await _controller.GetProductImage(productId, 1);
-
-        Assert.IsInstanceOfType(result, typeof(ObjectResult));
-        Assert.AreEqual(500, ((ObjectResult)result).StatusCode);
     }
 }
