@@ -82,7 +82,7 @@ public class ProductService(
     public Task<List<ProductResponse>> GetProducts(GetProductsRequest request)
     {
         var products = _productRepository.GetAll(BuildProductsFilter(request));
-        return Task.FromResult(products.Select(p => _mapper.Map<ProductResponse>(p)).ToList());
+        return Task.FromResult(products.Select(_mapper.Map<ProductResponse>).ToList());
     }
 
     private static Expression<Func<Product, bool>> BuildProductsFilter(GetProductsRequest request) => p =>
