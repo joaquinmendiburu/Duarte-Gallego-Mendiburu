@@ -702,4 +702,51 @@ public class UserServiceTests
 
         _userRepositoryMock.Verify(r => r.Update(It.IsAny<User>()), Times.Once);
     }
+
+    [TestMethod]
+    public void DeleteUser_WhenUserExists_ShouldMarkAsDeleted()
+    {
+        var id = Guid.NewGuid();
+        var user = new User { Id = id, IsDeleted = false };
+
+        _userRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(user);
+
+        User? capturedUser = null;
+        _userRepositoryMock
+            .Setup(r => r.Update(It.IsAny<User>()))
+            .Callback<User>(u => capturedUser = u);
+
+        _service.DeleteUser(id);
+
+        Assert.IsNotNull(capturedUser);
+        Assert.IsTrue(capturedUser!.IsDeleted);
+        _userRepositoryMock.Verify(r => r.Update(It.IsAny<User>()), Times.Once);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(EntityNotFoundException))]
+    public void DeleteUser_WhenUserNotFound_ShouldThrowEntityNotFoundException()
+    {
+        _userRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<User, bool>>>()))
+            .Throws(new EntityNotFoundException("Entity User not found"));
+
+        _service.DeleteUser(Guid.NewGuid());
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(EntityNotFoundException))]
+    public void DeleteUser_WhenUserAlreadyDeleted_ShouldThrowEntityNotFoundException()
+    {
+        var id = Guid.NewGuid();
+        var user = new User { Id = id, IsDeleted = true };
+
+        _userRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns(user);
+
+        _service.DeleteUser(id);
+    }
 }
