@@ -92,6 +92,11 @@ public class ProductService(
         (request.IsActive == null || p.IsActive == request.IsActive) &&
         (request.Code == null || p.Code == request.Code);
 
+    public Task<ProductResponse> UpdateProduct(Guid id, UpdateProductRequest request, IReadOnlyList<Stream>? imageStreams)
+    {
+        throw new NotImplementedException();
+    }
+
     public async Task<byte[]> GetProductImage(Guid productId, int index)
     {
         var image = _productImageRepository

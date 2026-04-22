@@ -52,6 +52,34 @@ public class ProductsController(IProductService productService) : ControllerBase
         }
     }
 
+    [HttpPatch("{id}")]
+    [ValidateProductImages]
+    public async Task<IActionResult> UpdateProduct(Guid id, [FromForm] UpdateProductRequest request, IReadOnlyList<IFormFile>? images)
+    {
+        try
+        {
+            var streams = images?.Select(i => i.OpenReadStream()).ToList();
+            var response = await _productService.UpdateProduct(id, request, streams);
+            return Ok(response);
+        }
+        catch (ValidationException ex)
+        {
+            return BadRequest(new { type = "VALIDATION_ERROR", message = ex.Message });
+        }
+        catch (EntityAlreadyExistsException ex)
+        {
+            return Conflict(new { type = "DUPLICATE_CODE", message = ex.Message });
+        }
+        catch (EntityNotFoundException ex)
+        {
+            return NotFound(new { type = "NOT_FOUND", message = ex.Message });
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, new { type = "INTERNAL_ERROR", message = "Ocurrió un error inesperado" });
+        }
+    }
+
     [HttpGet("{id}/images/{index}")]
     public async Task<IActionResult> GetProductImage(Guid id, int index)
     {

@@ -10,4 +10,6 @@ public interface IProductService
     Task<byte[]> GetProductImage(Guid productId, int index);
 
     Task<List<ProductResponse>> GetProducts(GetProductsRequest request);
+
+    Task<ProductResponse> UpdateProduct(Guid id, UpdateProductRequest request, IReadOnlyList<Stream>? imageStreams);
 }
