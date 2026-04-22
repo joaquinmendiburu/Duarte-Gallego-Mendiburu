@@ -84,7 +84,8 @@ public class ProductService(
             (request.ProductLine == null || p.ProductLine == request.ProductLine) &&
             (request.Name == null || p.Name.Contains(request.Name)) &&
             (request.Category == null || request.Category.Length == 0 || request.Category.Contains(p.Category)) &&
-            (request.IsActive == null || p.IsActive == request.IsActive));
+            (request.IsActive == null || p.IsActive == request.IsActive) &&
+            (request.Code == null || p.Code == request.Code));
         return Task.FromResult(products.Select(p => _mapper.Map<ProductResponse>(p)).ToList());
     }
 
