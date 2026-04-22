@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using DarkKitchen.ServerFactory;
+using DarkKitchen.WebAPI.Filters.Exception;
 
 namespace DarkKitchen.WebAPI.Extensions;
 
@@ -8,7 +9,10 @@ public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddWebApiServices(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddControllers();
+        services.AddControllers(options =>
+        {
+            options.Filters.Add<ExceptionFilter>();
+        });
         services.AddEndpointsApiExplorer();
         services.AddSwaggerGen();
         services.AddDarkKitchenServices(configuration.GetConnectionString("DefaultConnection")!);
