@@ -76,4 +76,22 @@ public class UsersController(IUserService userService) : ControllerBase
             return StatusCode(500, new { type = "INTERNAL_ERROR", message = "Ocurrió un error inesperado" });
         }
     }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteUser(Guid id)
+    {
+        try
+        {
+            await _userService.DeleteUser(id);
+            return NoContent();
+        }
+        catch(EntityNotFoundException)
+        {
+            return NotFound(new { type = "NOT_FOUND", message = "No se encontró el recurso solicitado" });
+        }
+        catch(Exception)
+        {
+            return StatusCode(500, new { type = "INTERNAL_ERROR", message = "Ocurrió un error inesperado. Intente nuevamente más tarde" });
+        }
+    }
 }

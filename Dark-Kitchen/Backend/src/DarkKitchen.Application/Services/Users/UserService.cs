@@ -133,4 +133,18 @@ public class UserService(
         _userRepository.Update(user);
         return Task.FromResult(_mapper.Map<UserResponse>(user));
     }
+
+    public Task DeleteUser(Guid id)
+    {
+        var user = _userRepository.Get(u => u.Id == id);
+
+        if(user.IsDeleted)
+        {
+            throw new EntityNotFoundException($"User with Id '{id}' not found");
+        }
+
+        user.IsDeleted = true;
+        _userRepository.Update(user);
+        return Task.CompletedTask;
+    }
 }
