@@ -262,4 +262,24 @@ public class ProductServiceTests
 
         Assert.AreEqual(2, result.Count);
     }
+
+    [TestMethod]
+    public async Task GetProducts_WhenIsActiveProvided_ShouldReturnOnlyMatchingProducts()
+    {
+        var active1 = new Product { Id = Guid.NewGuid(), IsActive = true };
+        var active2 = new Product { Id = Guid.NewGuid(), IsActive = true };
+        var inactive = new Product { Id = Guid.NewGuid(), IsActive = false };
+        var products = new List<Product> { active1, active2, inactive };
+
+        _productRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns((Expression<Func<Product, bool>> pred) => products.Where(pred.Compile()).ToList());
+
+        _mapperMock.Setup(m => m.Map<ProductResponse>(active1)).Returns(new ProductResponse { Id = active1.Id, IsActive = true });
+        _mapperMock.Setup(m => m.Map<ProductResponse>(active2)).Returns(new ProductResponse { Id = active2.Id, IsActive = true });
+
+        var result = await _service.GetProducts(new GetProductsRequest { IsActive = true });
+
+        Assert.AreEqual(2, result.Count);
+    }
 }
