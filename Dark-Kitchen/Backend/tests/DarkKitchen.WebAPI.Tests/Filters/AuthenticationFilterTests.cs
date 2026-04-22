@@ -33,7 +33,7 @@ public class AuthenticationFilterAttributeTests
 
         var httpContext = new DefaultHttpContext { RequestServices = serviceProvider };
 
-        if (authorizationHeader != null)
+        if(authorizationHeader != null)
         {
             httpContext.Request.Headers.Authorization = authorizationHeader;
         }

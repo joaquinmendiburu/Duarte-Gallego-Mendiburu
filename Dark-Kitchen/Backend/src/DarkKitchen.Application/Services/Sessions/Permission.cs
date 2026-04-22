@@ -1,0 +1,16 @@
+namespace DarkKitchen.Application.Services.Sessions;
+
+public static class Permission
+{
+    public const string CreateUser = "CreateUser";
+    public const string GetUsers = "GetUsers";
+    public const string EditUser = "EditUser";
+    public const string DeleteUser = "DeleteUser";
+
+    public const string CreateProduct = "CreateProduct";
+    public const string EditProduct = "EditProduct";
+    public const string GetProducts = "GetProducts";
+    public const string GetProductImage = "GetProductImage";
+
+    public const string Logout = "Logout";
+}

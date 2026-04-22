@@ -2,10 +2,11 @@ using DarkKitchen.Application.DTOs.Session.Request;
 using DarkKitchen.Application.DTOs.Session.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.Enums;
 using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
 
-namespace DarkKitchen.Application.Services;
+namespace DarkKitchen.Application.Services.Sessions;
 
 public sealed class SessionService(
     IRepository<Session> sessionRepository,
@@ -14,10 +15,33 @@ public sealed class SessionService(
     private readonly IRepository<Session> _sessionRepository = sessionRepository;
     private readonly IRepository<User> _userRepository = userRepository;
 
+    private static readonly Dictionary<Roles, List<string>> _rolePermissions = new()
+    {
+        [Roles.Admin] = [
+        Permission.CreateUser,
+        Permission.GetUsers,
+        Permission.EditUser,
+        Permission.DeleteUser,
+        Permission.CreateProduct,
+        Permission.EditProduct,
+        Permission.GetProducts,
+        Permission.GetProductImage,
+        Permission.Logout,
+    ],
+        [Roles.Dispatcher] = [
+        Permission.Logout,
+    ],
+        [Roles.Client] = [
+        Permission.GetProducts,
+        Permission.GetProductImage,
+        Permission.Logout,
+    ],
+    };
+
     public User? GetUserByToken(Guid token)
     {
         var session = _sessionRepository.GetAll().FirstOrDefault(s => s.Token == token);
-        if (session is null)
+        if(session is null)
         {
             return null;
         }
@@ -31,7 +55,7 @@ public sealed class SessionService(
             .GetAll()
             .FirstOrDefault(u => u.Email == request.Email && u.Password == request.Password && !u.IsDeleted);
 
-        if (user is null)
+        if(user is null)
         {
             throw new EntityNotFoundException("Credenciales inválidas");
         }
@@ -46,11 +70,14 @@ public sealed class SessionService(
     {
         var session = _sessionRepository.GetAll().FirstOrDefault(s => s.Token == token);
 
-        if (session is null)
+        if(session is null)
         {
             throw new EntityNotFoundException("Sesión no encontrada");
         }
 
         _sessionRepository.Delete(session);
     }
+
+    public bool HasPermission(Roles role, string permission) =>
+        _rolePermissions.TryGetValue(role, out var permissions) && permissions.Contains(permission);
 }
