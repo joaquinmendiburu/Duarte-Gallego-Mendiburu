@@ -274,4 +274,19 @@ public class ProductsControllerTests
         Assert.IsInstanceOfType(result, typeof(BadRequestObjectResult));
         Assert.AreEqual(400, ((BadRequestObjectResult)result).StatusCode);
     }
+
+    [TestMethod]
+    public async Task Patch_WhenUnexpectedError_ShouldReturnInternalServerError()
+    {
+        var productId = Guid.NewGuid();
+
+        _productServiceMock
+            .Setup(s => s.UpdateProduct(productId, It.IsAny<UpdateProductRequest>(), It.IsAny<IReadOnlyList<Stream>?>()))
+            .ThrowsAsync(new Exception("Unexpected error"));
+
+        var result = await _controller.UpdateProduct(productId, new UpdateProductRequest(), _validImages);
+
+        Assert.IsInstanceOfType(result, typeof(ObjectResult));
+        Assert.AreEqual(500, ((ObjectResult)result).StatusCode);
+    }
 }
