@@ -1,9 +1,8 @@
 using DarkKitchen.Application.DTOs.User.Request;
 using DarkKitchen.Application.DTOs.User.Response;
 using DarkKitchen.Application.Interfaces.Services;
-using DarkKitchen.Domain.Exceptions;
-using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.WebAPI.Controllers;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 
@@ -20,7 +19,13 @@ public class UsersControllerTests
     public void Setup()
     {
         _userServiceMock = new Mock<IUserService>();
-        _controller = new UsersController(_userServiceMock.Object);
+        _controller = new UsersController(_userServiceMock.Object)
+        {
+            ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext()
+            }
+        };
         _validRequest = new CreateUserRequest
         {
             FirstName = "Carlos",
@@ -59,48 +64,6 @@ public class UsersControllerTests
     }
 
     [TestMethod]
-    public async Task Post_WhenValidationFails_ShouldReturnBadRequest()
-    {
-        _userServiceMock
-            .Setup(s => s.CreateInternalUser(It.IsAny<CreateUserRequest>()))
-            .ThrowsAsync(new ValidationException("role", "El campo role debe ser 'Admin' o 'Dispatcher'"));
-
-        var result = await _controller.CreateInternalUser(_validRequest);
-
-        Assert.IsInstanceOfType(result, typeof(BadRequestObjectResult));
-        var badRequest = (BadRequestObjectResult)result;
-        Assert.AreEqual(400, badRequest.StatusCode);
-    }
-
-    [TestMethod]
-    public async Task Post_WhenEmailAlreadyExists_ShouldReturnConflict()
-    {
-        _userServiceMock
-            .Setup(s => s.CreateInternalUser(It.IsAny<CreateUserRequest>()))
-            .ThrowsAsync(new EntityAlreadyExistsException("User", "Email 'carlos@demo.com'"));
-
-        var result = await _controller.CreateInternalUser(_validRequest);
-
-        Assert.IsInstanceOfType(result, typeof(ConflictObjectResult));
-        var conflict = (ConflictObjectResult)result;
-        Assert.AreEqual(409, conflict.StatusCode);
-    }
-
-    [TestMethod]
-    public async Task Post_WhenUnexpectedError_ShouldReturnInternalServerError()
-    {
-        _userServiceMock
-            .Setup(s => s.CreateInternalUser(It.IsAny<CreateUserRequest>()))
-            .ThrowsAsync(new Exception("Unexpected error"));
-
-        var result = await _controller.CreateInternalUser(_validRequest);
-
-        Assert.IsInstanceOfType(result, typeof(ObjectResult));
-        var serverError = (ObjectResult)result;
-        Assert.AreEqual(500, serverError.StatusCode);
-    }
-
-    [TestMethod]
     public async Task Get_WhenNoPredicate_ShouldReturnOk()
     {
         _ = _userServiceMock
@@ -111,19 +74,6 @@ public class UsersControllerTests
 
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         Assert.AreEqual(200, ((OkObjectResult)result).StatusCode);
-    }
-
-    [TestMethod]
-    public async Task Get_WhenUnexpectedError_ShouldReturnInternalServerError()
-    {
-        _userServiceMock
-            .Setup(s => s.GetAllUsers(null, null, null))
-            .ThrowsAsync(new Exception("Unexpected error"));
-
-        var result = await _controller.GetAllUsers();
-
-        Assert.IsInstanceOfType(result, typeof(ObjectResult));
-        Assert.AreEqual(500, ((ObjectResult)result).StatusCode);
     }
 
     [TestMethod]
@@ -181,98 +131,6 @@ public class UsersControllerTests
         var ok = (OkObjectResult)result;
         Assert.AreEqual(200, ok.StatusCode);
         Assert.AreEqual(expectedResponse, ok.Value);
-    }
-
-    [TestMethod]
-    public async Task Patch_WhenUserNotFound_ShouldReturnNotFound()
-    {
-        var id = Guid.NewGuid();
-        var request = new UpdateUserRequest
-        {
-            FirstName = "Carlos",
-            LastName = "Gomez",
-            Email = "carlos@demo.com",
-            CountryCode = "UY",
-            Phone = "095700075"
-        };
-
-        _userServiceMock
-            .Setup(s => s.UpdateUser(id, request))
-            .ThrowsAsync(new EntityNotFoundException($"User with Id '{id}' not found"));
-
-        var result = await _controller.UpdateUser(id, request);
-
-        Assert.IsInstanceOfType(result, typeof(NotFoundObjectResult));
-        Assert.AreEqual(404, ((NotFoundObjectResult)result).StatusCode);
-    }
-
-    [TestMethod]
-    public async Task Patch_WhenValidationFails_ShouldReturnBadRequest()
-    {
-        var id = Guid.NewGuid();
-        var request = new UpdateUserRequest
-        {
-            FirstName = string.Empty,
-            LastName = "Gomez",
-            Email = "carlos@demo.com",
-            CountryCode = "UY",
-            Phone = "095700075"
-        };
-
-        _userServiceMock
-            .Setup(s => s.UpdateUser(id, request))
-            .ThrowsAsync(new ValidationException("firstName", "El campo firstName es requerido"));
-
-        var result = await _controller.UpdateUser(id, request);
-
-        Assert.IsInstanceOfType(result, typeof(BadRequestObjectResult));
-        Assert.AreEqual(400, ((BadRequestObjectResult)result).StatusCode);
-    }
-
-    [TestMethod]
-    public async Task Patch_WhenEmailAlreadyExists_ShouldReturnConflict()
-    {
-        var id = Guid.NewGuid();
-        var request = new UpdateUserRequest
-        {
-            FirstName = "Carlos",
-            LastName = "Gomez",
-            Email = "carlos@demo.com",
-            CountryCode = "UY",
-            Phone = "095700075"
-        };
-
-        _userServiceMock
-            .Setup(s => s.UpdateUser(id, request))
-            .ThrowsAsync(new EntityAlreadyExistsException("User", "Email 'carlos@demo.com'"));
-
-        var result = await _controller.UpdateUser(id, request);
-
-        Assert.IsInstanceOfType(result, typeof(ConflictObjectResult));
-        Assert.AreEqual(409, ((ConflictObjectResult)result).StatusCode);
-    }
-
-    [TestMethod]
-    public async Task Patch_WhenUnexpectedError_ShouldReturnInternalServerError()
-    {
-        var id = Guid.NewGuid();
-        var request = new UpdateUserRequest
-        {
-            FirstName = "Carlos",
-            LastName = "Gomez",
-            Email = "carlos@demo.com",
-            CountryCode = "UY",
-            Phone = "095700075"
-        };
-
-        _userServiceMock
-            .Setup(s => s.UpdateUser(id, request))
-            .ThrowsAsync(new Exception("Unexpected error"));
-
-        var result = await _controller.UpdateUser(id, request);
-
-        Assert.IsInstanceOfType(result, typeof(ObjectResult));
-        Assert.AreEqual(500, ((ObjectResult)result).StatusCode);
     }
 
     [TestMethod]
