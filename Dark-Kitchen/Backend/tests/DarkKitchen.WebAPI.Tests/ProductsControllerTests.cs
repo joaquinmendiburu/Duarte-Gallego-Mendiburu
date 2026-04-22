@@ -244,4 +244,19 @@ public class ProductsControllerTests
         Assert.IsInstanceOfType(result, typeof(NotFoundObjectResult));
         Assert.AreEqual(404, ((NotFoundObjectResult)result).StatusCode);
     }
+
+    [TestMethod]
+    public async Task Patch_WhenDuplicateCode_ShouldReturnConflict()
+    {
+        var productId = Guid.NewGuid();
+
+        _productServiceMock
+            .Setup(s => s.UpdateProduct(productId, It.IsAny<UpdateProductRequest>(), It.IsAny<IReadOnlyList<Stream>?>()))
+            .ThrowsAsync(new EntityAlreadyExistsException("Product", "Code 'BURG001'"));
+
+        var result = await _controller.UpdateProduct(productId, new UpdateProductRequest(), _validImages);
+
+        Assert.IsInstanceOfType(result, typeof(ConflictObjectResult));
+        Assert.AreEqual(409, ((ConflictObjectResult)result).StatusCode);
+    }
 }
