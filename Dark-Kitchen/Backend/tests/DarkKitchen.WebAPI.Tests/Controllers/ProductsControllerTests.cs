@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 
-namespace DarkKitchen.WebAPI.Tests;
+namespace DarkKitchen.WebAPI.Tests.Controllers;
 
 [TestClass]
 public class ProductsControllerTests

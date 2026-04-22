@@ -7,7 +7,7 @@ using DarkKitchen.WebAPI.Controllers;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 
-namespace DarkKitchen.WebAPI.Tests;
+namespace DarkKitchen.WebAPI.Tests.Controllers;
 
 [TestClass]
 public class ClientsControllerTests
