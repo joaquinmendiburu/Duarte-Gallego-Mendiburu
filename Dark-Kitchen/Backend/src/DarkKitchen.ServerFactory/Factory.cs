@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using DarkKitchen.Application.Automappers;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Interfaces.Validators;
+using DarkKitchen.Application.Services;
 using DarkKitchen.Application.Services.Products;
 using DarkKitchen.Application.Services.Users;
 using DarkKitchen.Domain.Entities;
@@ -31,10 +32,12 @@ public static class Factory
             cfg.AddProfile<ProductProfile>();
         });
 
+        services.AddScoped<IRepository<Session>, Repository<Session>>();
         services.AddScoped<IRepository<User>, Repository<User>>();
         services.AddScoped<IRepository<Product>, Repository<Product>>();
         services.AddScoped<IRepository<ProductImage>, Repository<ProductImage>>();
 
+        services.AddScoped<ISessionService, SessionService>();
         services.AddScoped<IUserValidator, UserValidator>();
         services.AddScoped<IUserService, UserService>();
 
