@@ -200,4 +200,25 @@ public class ProductServiceTests
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual(expectedResponse, result[0]);
     }
+
+    [TestMethod]
+    public async Task GetProducts_WhenProductLineProvided_ShouldReturnOnlyMatchingProducts()
+    {
+        var burger = new Product { Id = Guid.NewGuid(), ProductLine = "Burgers" };
+        var pizza = new Product { Id = Guid.NewGuid(), ProductLine = "Pizzas" };
+        var products = new List<Product> { burger, pizza };
+
+        _productRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns((Expression<Func<Product, bool>> pred) => products.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<ProductResponse>(burger))
+            .Returns(new ProductResponse { Id = burger.Id, ProductLine = "Burgers" });
+
+        var result = await _service.GetProducts(new GetProductsRequest { ProductLine = "Burgers" });
+
+        Assert.AreEqual(1, result.Count);
+        Assert.AreEqual("Burgers", result[0].ProductLine);
+    }
 }
