@@ -9,15 +9,15 @@ public sealed class ExceptionFilter : IExceptionFilter
 {
     private static readonly Dictionary<Type, (int StatusCode, string Type)> _errors = new()
     {
-        [typeof(ValidationException)] = (StatusCodes.Status400BadRequest,  "VALIDATION_ERROR"),
-        [typeof(EntityNotFoundException)] = (StatusCodes.Status404NotFound,    "NOT_FOUND"),
-        [typeof(EntityAlreadyExistsException)] = (StatusCodes.Status409Conflict,    "DUPLICATE_EMAIL"),
-        [typeof(ForbiddenException)] = (StatusCodes.Status403Forbidden,   "FORBIDDEN"),
+        [typeof(ValidationException)] = (StatusCodes.Status400BadRequest, "VALIDATION_ERROR"),
+        [typeof(EntityNotFoundException)] = (StatusCodes.Status404NotFound, "NOT_FOUND"),
+        [typeof(EntityAlreadyExistsException)] = (StatusCodes.Status409Conflict, "DUPLICATE_EMAIL"),
+        [typeof(ForbiddenException)] = (StatusCodes.Status403Forbidden, "FORBIDDEN"),
     };
 
     public void OnException(ExceptionContext context)
     {
-        if (!_errors.TryGetValue(context.Exception.GetType(), out var error))
+        if(!_errors.TryGetValue(context.Exception.GetType(), out var error))
         {
             context.Result = new ObjectResult(new
             {

@@ -30,11 +30,11 @@ public sealed class ExceptionFilterTests
 
     public static IEnumerable<object[]> ExceptionCases()
     {
-        yield return Case(new ValidationException("field", "invalid"),          400, "VALIDATION_ERROR");
-        yield return Case(new EntityNotFoundException("not found"),    404, "NOT_FOUND");
-        yield return Case(new EntityAlreadyExistsException("User", "email"),     409, "DUPLICATE_EMAIL");
-        yield return Case(new ForbiddenException("forbidden"),         403, "FORBIDDEN");
-        yield return Case(new Exception("unexpected"),                 500, "INTERNAL_ERROR");
+        yield return Case(new ValidationException("field", "invalid"), 400, "VALIDATION_ERROR");
+        yield return Case(new EntityNotFoundException("not found"), 404, "NOT_FOUND");
+        yield return Case(new EntityAlreadyExistsException("User", "email"), 409, "DUPLICATE_EMAIL");
+        yield return Case(new ForbiddenException("forbidden"), 403, "FORBIDDEN");
+        yield return Case(new Exception("unexpected"), 500, "INTERNAL_ERROR");
 
         static object[] Case(Exception ex, int status, string type) => [ex, status, type];
     }
