@@ -11,14 +11,14 @@ public sealed class AuthorizationFilterAttribute(string permission) : Attribute,
 {
     public void OnAuthorization(AuthorizationFilterContext context)
     {
-        if (context.Result != null)
+        if(context.Result != null)
         {
             return;
         }
 
         var userLogged = context.HttpContext.Items[Item.UserLogged];
 
-        if (userLogged is null)
+        if(userLogged is null)
         {
             context.Result = new ObjectResult(new
             {
@@ -34,7 +34,7 @@ public sealed class AuthorizationFilterAttribute(string permission) : Attribute,
         var user = (User)userLogged;
         var sessionService = context.HttpContext.RequestServices.GetRequiredService<ISessionService>();
 
-        if (!sessionService.HasPermission(user.Role, permission))
+        if(!sessionService.HasPermission(user.Role, permission))
         {
             context.Result = new ObjectResult(new
             {
