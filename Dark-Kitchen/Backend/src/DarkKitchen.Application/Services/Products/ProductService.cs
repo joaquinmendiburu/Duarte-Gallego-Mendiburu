@@ -81,7 +81,8 @@ public class ProductService(
     public Task<List<ProductResponse>> GetProducts(GetProductsRequest request)
     {
         var products = _productRepository.GetAll(p =>
-            (request.ProductLine == null || p.ProductLine == request.ProductLine));
+            (request.ProductLine == null || p.ProductLine == request.ProductLine) &&
+            (request.Name == null || p.Name.Contains(request.Name)));
         return Task.FromResult(products.Select(p => _mapper.Map<ProductResponse>(p)).ToList());
     }
 
