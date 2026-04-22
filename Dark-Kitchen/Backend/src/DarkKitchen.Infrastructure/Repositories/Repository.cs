@@ -43,4 +43,10 @@ public sealed class Repository<TEntity>(DbContext context) : IRepository<TEntity
         _entities.Update(entity);
         context.SaveChanges();
     }
+
+    public void Delete(TEntity entity)
+    {
+        _entities.Remove(entity);
+        context.SaveChanges();
+    }
 }
