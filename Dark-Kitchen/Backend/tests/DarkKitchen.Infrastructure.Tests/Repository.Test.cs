@@ -113,4 +113,15 @@ public class RepositoryTests
 
         Assert.AreEqual("modificado", _context.TestEntities.First().Name);
     }
+
+    [TestMethod]
+    public void Delete_WhenEntityExists_ShouldRemoveEntity()
+    {
+        var entity = new TestEntity { Name = "to delete" };
+        _repository.Add(entity);
+
+        _repository.Delete(entity);
+
+        Assert.AreEqual(0, _context.TestEntities.Count());
+    }
 }
