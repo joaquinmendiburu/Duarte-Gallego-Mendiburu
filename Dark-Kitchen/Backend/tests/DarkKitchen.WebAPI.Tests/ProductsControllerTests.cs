@@ -259,4 +259,19 @@ public class ProductsControllerTests
         Assert.IsInstanceOfType(result, typeof(ConflictObjectResult));
         Assert.AreEqual(409, ((ConflictObjectResult)result).StatusCode);
     }
+
+    [TestMethod]
+    public async Task Patch_WhenValidationFails_ShouldReturnBadRequest()
+    {
+        var productId = Guid.NewGuid();
+
+        _productServiceMock
+            .Setup(s => s.UpdateProduct(productId, It.IsAny<UpdateProductRequest>(), It.IsAny<IReadOnlyList<Stream>?>()))
+            .ThrowsAsync(new ValidationException("code", "El código es inválido"));
+
+        var result = await _controller.UpdateProduct(productId, new UpdateProductRequest(), _validImages);
+
+        Assert.IsInstanceOfType(result, typeof(BadRequestObjectResult));
+        Assert.AreEqual(400, ((BadRequestObjectResult)result).StatusCode);
+    }
 }
