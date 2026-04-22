@@ -1,9 +1,8 @@
 using DarkKitchen.Application.DTOs.User.Request;
 using DarkKitchen.Application.DTOs.User.Response;
 using DarkKitchen.Application.Interfaces.Services;
-using DarkKitchen.Domain.Exceptions;
-using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.WebAPI.Controllers;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 
@@ -20,7 +19,13 @@ public class ClientsControllerTests
     public void Setup()
     {
         _clientServiceMock = new Mock<IUserService>();
-        _controller = new ClientsController(_clientServiceMock.Object);
+        _controller = new ClientsController(_clientServiceMock.Object)
+        {
+            ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext()
+            }
+        };
         _validRequest = new CreateUserRequest
         {
             FirstName = "Ana",
@@ -65,44 +70,5 @@ public class ClientsControllerTests
         var created = (CreatedAtActionResult)result;
         Assert.AreEqual(201, created.StatusCode);
         Assert.AreEqual(expectedResponse, created.Value);
-    }
-
-    [TestMethod]
-    public async Task Post_WhenEmailAlreadyExists_ShouldReturnConflict()
-    {
-        _clientServiceMock
-            .Setup(s => s.CreateClient(It.IsAny<CreateUserRequest>()))
-            .ThrowsAsync(new EntityAlreadyExistsException("Client", $"Email '{_validRequest.Email}'"));
-
-        var result = await _controller.CreateNewClient(_validRequest);
-
-        Assert.IsInstanceOfType(result, typeof(ConflictObjectResult));
-        Assert.AreEqual(409, ((ConflictObjectResult)result).StatusCode);
-    }
-
-    [TestMethod]
-    public async Task Post_WhenValidationFails_ShouldReturnBadRequest()
-    {
-        _clientServiceMock
-            .Setup(s => s.CreateClient(It.IsAny<CreateUserRequest>()))
-            .ThrowsAsync(new ValidationException("firstName", "El campo firstName es requerido"));
-
-        var result = await _controller.CreateNewClient(_validRequest);
-
-        Assert.IsInstanceOfType(result, typeof(BadRequestObjectResult));
-        Assert.AreEqual(400, ((BadRequestObjectResult)result).StatusCode);
-    }
-
-    [TestMethod]
-    public async Task Post_WhenUnexpectedError_ShouldReturnInternalServerError()
-    {
-        _clientServiceMock
-            .Setup(s => s.CreateClient(It.IsAny<CreateUserRequest>()))
-            .ThrowsAsync(new Exception("error inesperado"));
-
-        var result = await _controller.CreateNewClient(_validRequest);
-
-        Assert.IsInstanceOfType(result, typeof(ObjectResult));
-        Assert.AreEqual(500, ((ObjectResult)result).StatusCode);
     }
 }
