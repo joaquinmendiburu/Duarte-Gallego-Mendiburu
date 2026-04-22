@@ -229,4 +229,19 @@ public class ProductsControllerTests
         Assert.AreEqual(200, ok.StatusCode);
         Assert.AreEqual(expectedResponse, ok.Value);
     }
+
+    [TestMethod]
+    public async Task Patch_WhenProductNotFound_ShouldReturnNotFound()
+    {
+        var productId = Guid.NewGuid();
+
+        _productServiceMock
+            .Setup(s => s.UpdateProduct(productId, It.IsAny<UpdateProductRequest>(), It.IsAny<IReadOnlyList<Stream>?>()))
+            .ThrowsAsync(new EntityNotFoundException("Product", productId.ToString()));
+
+        var result = await _controller.UpdateProduct(productId, new UpdateProductRequest(), _validImages);
+
+        Assert.IsInstanceOfType(result, typeof(NotFoundObjectResult));
+        Assert.AreEqual(404, ((NotFoundObjectResult)result).StatusCode);
+    }
 }
