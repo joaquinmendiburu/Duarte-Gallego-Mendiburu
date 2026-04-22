@@ -221,4 +221,25 @@ public class ProductServiceTests
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual("Burgers", result[0].ProductLine);
     }
+
+    [TestMethod]
+    public async Task GetProducts_WhenNameProvided_ShouldReturnOnlyMatchingProducts()
+    {
+        var burger = new Product { Id = Guid.NewGuid(), Name = "Combo Burger XL" };
+        var pizza = new Product { Id = Guid.NewGuid(), Name = "Pizza Napolitana" };
+        var products = new List<Product> { burger, pizza };
+
+        _productRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns((Expression<Func<Product, bool>> pred) => products.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<ProductResponse>(burger))
+            .Returns(new ProductResponse { Id = burger.Id, Name = "Combo Burger XL" });
+
+        var result = await _service.GetProducts(new GetProductsRequest { Name = "Burger" });
+
+        Assert.AreEqual(1, result.Count);
+        Assert.AreEqual("Combo Burger XL", result[0].Name);
+    }
 }
