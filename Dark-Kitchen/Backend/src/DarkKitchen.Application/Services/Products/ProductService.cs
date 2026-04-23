@@ -92,7 +92,7 @@ public class ProductService(
         (request.IsActive == null || p.IsActive == request.IsActive) &&
         (request.Code == null || p.Code == request.Code);
 
-    public Task<ProductResponse> UpdateProduct(Guid id, UpdateProductRequest request, IReadOnlyList<Stream>? imageStreams)
+    public async Task<ProductResponse> UpdateProduct(Guid id, UpdateProductRequest request, IReadOnlyList<Stream>? imageStreams)
     {
         var product = _productRepository.Get(p => p.Id == id);
 
@@ -109,9 +109,20 @@ public class ProductService(
         product.Price = request.Price;
         product.IsActive = request.IsActive;
 
+        if(imageStreams != null && imageStreams.Count > 0)
+        {
+            await _imageStorage.DeleteAll(id);
+
+            for(var i = 0; i < imageStreams.Count; i++)
+            {
+                var path = await _imageStorage.Save(id, i + 1, imageStreams[i]);
+                _productImageRepository.Add(new ProductImage { ProductId = id, Index = i + 1, FilePath = path });
+            }
+        }
+
         _productRepository.Update(product);
 
-        return Task.FromResult(_mapper.Map<ProductResponse>(product));
+        return _mapper.Map<ProductResponse>(product);
     }
 
     public async Task<byte[]> GetProductImage(Guid productId, int index)
