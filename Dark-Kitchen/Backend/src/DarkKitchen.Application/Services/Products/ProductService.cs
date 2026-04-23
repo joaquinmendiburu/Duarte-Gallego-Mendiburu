@@ -96,6 +96,11 @@ public class ProductService(
     {
         var product = _productRepository.Get(p => p.Id == id);
 
+        if(_productRepository.Exist(p => p.Code == request.Code && p.Id != id))
+        {
+            throw new EntityAlreadyExistsException("Product", $"Code '{request.Code}'");
+        }
+
         product.Code = request.Code;
         product.Name = request.Name;
         product.Description = request.Description;
