@@ -1,0 +1,83 @@
+using AutoMapper;
+using DarkKitchen.Application.DTOs.Promotion.Request;
+using DarkKitchen.Application.DTOs.Promotion.Response;
+using DarkKitchen.Application.Interfaces.Services;
+using DarkKitchen.Application.Interfaces.Validators;
+using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.Exceptions;
+using DarkKitchen.Domain.Interfaces;
+
+namespace DarkKitchen.Application.Services.Promotions;
+
+public class PromotionService(
+    IRepository<Promotion> promotionRepository,
+    IMapper mapper,
+    IPromotionValidator validator
+) : IPromotionService
+{
+    private readonly IRepository<Promotion> _promotionRepository = promotionRepository;
+    private readonly IMapper _mapper = mapper;
+    private readonly IPromotionValidator _validator = validator;
+
+    public async Task<PromotionResponse> CreatePromotion(CreatePromotionRequest request)
+    {
+        _validator.ValidateForCreation(request);
+
+        var promotion = new Promotion
+        {
+            Name = request.Name,
+            ValidFrom = DateOnly.ParseExact(request.ValidFrom, "yyyy-MM-dd", null),
+            ValidTo = DateOnly.ParseExact(request.ValidTo, "yyyy-MM-dd", null),
+            DiscountPercentage = request.DiscountPercentage,
+        };
+
+        var addedPromotion = _promotionRepository.Add(promotion);
+        return await Task.FromResult(_mapper.Map<PromotionResponse>(addedPromotion));
+    }
+
+    public async Task<PromotionResponse> UpdatePromotion(Guid id, UpdatePromotionRequest request)
+    {
+        _validator.ValidateForUpdate(request);
+
+        var promotion = _promotionRepository.Get(p => p.Id == id);
+
+        promotion.Name = request.Name;
+        promotion.ValidFrom = DateOnly.ParseExact(request.ValidFrom, "yyyy-MM-dd", null);
+        promotion.ValidTo = DateOnly.ParseExact(request.ValidTo, "yyyy-MM-dd", null);
+        promotion.DiscountPercentage = request.DiscountPercentage;
+
+        _promotionRepository.Update(promotion);
+        return await Task.FromResult(_mapper.Map<PromotionResponse>(promotion));
+    }
+
+    public Task<List<PromotionResponse>> GetPromotions(GetPromotionsRequest request, bool isAdmin)
+    {
+        var includeAll = isAdmin && request.IncludeAll;
+        var effectiveDate = ParseEffectiveDate(request.Date);
+        var promotions = _promotionRepository.GetAll(p =>
+            includeAll || (effectiveDate >= p.ValidFrom && effectiveDate <= p.ValidTo));
+        return Task.FromResult(promotions.Select(_mapper.Map<PromotionResponse>).ToList());
+    }
+
+    private static DateOnly ParseEffectiveDate(string? date)
+    {
+        if(string.IsNullOrEmpty(date))
+        {
+            return DateOnly.FromDateTime(DateTime.Today);
+        }
+
+        if(
+            !DateOnly.TryParseExact(
+                date,
+                "yyyy-MM-dd",
+                null,
+                System.Globalization.DateTimeStyles.None,
+                out var parsed)
+        )
+        {
+            throw new ValidationException("date", "El campo date debe tener el formato yyyy-MM-dd");
+        }
+
+        return parsed;
+    }
+}
