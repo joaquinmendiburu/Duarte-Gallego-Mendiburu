@@ -46,4 +46,15 @@ public class PromotionValidatorTests
 
         Assert.AreEqual("validFrom", ex.Field);
     }
+
+    [TestMethod]
+    public void Validate_WhenValidToIsInvalidFormat_ShouldThrowValidationException()
+    {
+        var request = _validRequest with { ValidTo = "not-a-date" };
+
+        var ex = Assert.ThrowsException<ValidationException>(
+            () => _validator.ValidateForCreation(request));
+
+        Assert.AreEqual("validTo", ex.Field);
+    }
 }
