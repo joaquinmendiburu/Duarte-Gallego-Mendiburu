@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using AutoMapper;
 using DarkKitchen.Application.DTOs.Promotion.Request;
 using DarkKitchen.Application.DTOs.Promotion.Response;
@@ -81,5 +82,47 @@ public class PromotionServiceTests
         );
 
         _promotionRepositoryMock.Verify(r => r.Add(It.IsAny<Promotion>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task UpdatePromotion_WhenValidRequest_ShouldReturnPromotionResponse()
+    {
+        var id = Guid.NewGuid();
+        var existingPromotion = new Promotion
+        {
+            Id = id,
+            Name = "Black Friday",
+            ValidFrom = new DateOnly(2026, 6, 1),
+            ValidTo = new DateOnly(2026, 8, 31),
+            DiscountPercentage = 15m,
+        };
+        var request = new UpdatePromotionRequest
+        {
+            Name = "Black Friday Updated",
+            ValidFrom = "2026-06-01",
+            ValidTo = "2026-09-30",
+            DiscountPercentage = 20m,
+        };
+        var expectedResponse = new PromotionResponse
+        {
+            Id = id,
+            Name = "Black Friday Updated",
+            ValidFrom = new DateOnly(2026, 6, 1),
+            ValidTo = new DateOnly(2026, 9, 30),
+            DiscountPercentage = 20m,
+        };
+
+        _promotionRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Promotion, bool>>>()))
+            .Returns(existingPromotion);
+
+        _mapperMock
+            .Setup(m => m.Map<PromotionResponse>(existingPromotion))
+            .Returns(expectedResponse);
+
+        var response = await _service.UpdatePromotion(id, request);
+
+        Assert.AreEqual(expectedResponse, response);
+        _promotionRepositoryMock.Verify(r => r.Update(existingPromotion), Times.Once);
     }
 }
