@@ -520,7 +520,7 @@ public class UserServiceTests
             .Setup(m => m.Map<UserResponse>(It.IsAny<User>()))
             .Returns(expectedResponse);
 
-        var result = await _service.UpdateUser(id, request);
+        var result = await _service.UpdateUser(id, request, Guid.NewGuid());
 
         Assert.AreEqual(expectedResponse, result);
     }
@@ -540,7 +540,7 @@ public class UserServiceTests
                 Email = "carlos@demo.com",
                 CountryCode = "UY",
                 Phone = "095700075"
-            }));
+            }, Guid.NewGuid()));
     }
 
     [TestMethod]
@@ -561,7 +561,7 @@ public class UserServiceTests
                 Email = "carlos@demo.com",
                 CountryCode = "UY",
                 Phone = "095700075"
-            }));
+            }, Guid.NewGuid()));
     }
 
     [TestMethod]
@@ -585,7 +585,7 @@ public class UserServiceTests
                 Email = "carlos@demo.com",
                 CountryCode = "UY",
                 Phone = "095700075"
-            }));
+            }, Guid.NewGuid()));
     }
 
     [TestMethod]
@@ -603,7 +603,7 @@ public class UserServiceTests
                 Email = "carlos@demo.com",
                 CountryCode = "UY",
                 Phone = "095700075"
-            }));
+            }, Guid.NewGuid()));
 
         _userRepositoryMock.Verify(r => r.Update(It.IsAny<User>()), Times.Never);
     }
@@ -637,7 +637,7 @@ public class UserServiceTests
             CountryCode = "UY",
             Phone = "095700075",
             Password = null
-        });
+        }, Guid.NewGuid());
 
         Assert.AreEqual(originalPassword, capturedUser!.Password);
     }
@@ -670,7 +670,7 @@ public class UserServiceTests
             CountryCode = "UY",
             Phone = "095700075",
             Password = "NewSecure@Pass1!"
-        });
+        }, Guid.NewGuid());
 
         Assert.AreEqual("NewSecure@Pass1!", capturedUser!.Password);
     }
@@ -698,7 +698,7 @@ public class UserServiceTests
             Email = "carlos@demo.com",
             CountryCode = "UY",
             Phone = "095700075"
-        });
+        }, Guid.NewGuid());
 
         _userRepositoryMock.Verify(r => r.Update(It.IsAny<User>()), Times.Once);
     }

@@ -37,7 +37,8 @@ public class UsersController(IUserService userService) : DarkKitchenControllerBa
     [AuthorizationFilter(Permission.EditUser)]
     public async Task<IActionResult> UpdateUser(Guid id, [FromBody] UpdateUserRequest request)
     {
-        var response = await _userService.UpdateUser(id, request);
+        var currentUserId = GetUserLogged().Id;
+        var response = await _userService.UpdateUser(id, request, currentUserId);
         return Ok(response);
     }
 

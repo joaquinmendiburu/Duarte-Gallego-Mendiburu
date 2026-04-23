@@ -1,6 +1,7 @@
 using DarkKitchen.Application.DTOs.User.Request;
 using DarkKitchen.Application.DTOs.User.Response;
 using DarkKitchen.Application.Interfaces.Services;
+using DarkKitchen.Domain.Entities;
 using DarkKitchen.WebAPI.Controllers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -106,6 +107,8 @@ public class UsersControllerTests
     public async Task Patch_WhenValidRequest_ShouldReturnOk()
     {
         var id = Guid.NewGuid();
+        var currentUser = new User { Id = Guid.NewGuid() };
+        _controller.HttpContext.Items["User"] = currentUser;
         var request = new UpdateUserRequest
         {
             FirstName = "Carlos",
@@ -122,7 +125,7 @@ public class UsersControllerTests
         };
 
         _userServiceMock
-            .Setup(s => s.UpdateUser(id, request))
+            .Setup(s => s.UpdateUser(id, request, currentUser.Id))
             .ReturnsAsync(expectedResponse);
 
         var result = await _controller.UpdateUser(id, request);

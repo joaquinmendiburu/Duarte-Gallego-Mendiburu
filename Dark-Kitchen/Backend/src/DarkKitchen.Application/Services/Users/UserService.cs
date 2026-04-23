@@ -5,6 +5,7 @@ using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Domain.Entities;
 using DarkKitchen.Domain.Enums;
+using DarkKitchen.Domain.Exceptions;
 using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
 
@@ -83,8 +84,13 @@ public class UserService(
         return await Task.FromResult(_mapper.Map<List<UserResponse>>(users));
     }
 
-    public Task<UserResponse> UpdateUser(Guid id, UpdateUserRequest request)
+    public Task<UserResponse> UpdateUser(Guid id, UpdateUserRequest request, Guid currentUserId)
     {
+        if(id == currentUserId)
+        {
+            throw new SelfModificationException();
+        }
+
         _validator.ValidateForUserUpdate(request);
 
         var user = _userRepository.Get(u => u.Id == id);
