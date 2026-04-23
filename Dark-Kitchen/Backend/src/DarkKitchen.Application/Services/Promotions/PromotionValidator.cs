@@ -20,7 +20,17 @@ public sealed class PromotionValidator : ValidatorBase, IPromotionValidator
             );
         }
 
-        if (request.DiscountPercentage <= 0)
+        ValidateDiscountPercentage(request.DiscountPercentage);
+    }
+
+    public void ValidateForUpdate(UpdatePromotionRequest request)
+    {
+        throw new NotImplementedException();
+    }
+
+    private static void ValidateDiscountPercentage(decimal value)
+    {
+        if (value <= 0)
         {
             throw new ValidationException(
                 "discountPercentage",
@@ -28,17 +38,12 @@ public sealed class PromotionValidator : ValidatorBase, IPromotionValidator
             );
         }
 
-        if (request.DiscountPercentage > 100)
+        if (value > 100)
         {
             throw new ValidationException(
                 "discountPercentage",
                 "El campo discountPercentage debe ser menor o igual a 100"
             );
         }
-    }
-
-    public void ValidateForUpdate(UpdatePromotionRequest request)
-    {
-        throw new NotImplementedException();
     }
 }

@@ -108,8 +108,9 @@ public class PromotionValidatorTests
     {
         var request = _validRequest with { DiscountPercentage = 101m };
 
-        var ex = Assert.ThrowsException<ValidationException>(
-            () => _validator.ValidateForCreation(request));
+        var ex = Assert.ThrowsException<ValidationException>(() =>
+            _validator.ValidateForCreation(request)
+        );
 
         Assert.AreEqual("discountPercentage", ex.Field);
     }
