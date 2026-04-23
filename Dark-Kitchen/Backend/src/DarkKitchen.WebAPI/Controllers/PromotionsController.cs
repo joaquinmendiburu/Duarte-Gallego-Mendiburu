@@ -35,10 +35,11 @@ public class PromotionsController(IPromotionService promotionService) : DarkKitc
     }
 
     [HttpGet]
+    [AuthorizationFilter(Permission.GetPromotions)]
     public async Task<IActionResult> GetPromotions([FromQuery] GetPromotionsRequest request)
     {
-        var u = GetUserLogged();
-        var r = await _promotionService.GetPromotions(request, u.Role == Roles.Admin);
-        return Ok(r);
+        var user = GetUserLogged();
+        var promotions = await _promotionService.GetPromotions(request, user.Role == Roles.Admin);
+        return Ok(promotions);
     }
 }
