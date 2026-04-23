@@ -78,4 +78,15 @@ public class PromotionValidatorTests
 
         _validator.ValidateForCreation(request);
     }
+
+    [TestMethod]
+    public void Validate_WhenDiscountPercentageIsZero_ShouldThrowValidationException()
+    {
+        var request = _validRequest with { DiscountPercentage = 0m };
+
+        var ex = Assert.ThrowsException<ValidationException>(
+            () => _validator.ValidateForCreation(request));
+
+        Assert.AreEqual("discountPercentage", ex.Field);
+    }
 }
