@@ -445,4 +445,23 @@ public class ProductServiceTests
         _imageStorageMock.Verify(s => s.DeleteAll(It.IsAny<Guid>()), Times.Never);
         _productImageRepositoryMock.Verify(r => r.Add(It.IsAny<ProductImage>()), Times.Never);
     }
+
+    [TestMethod]
+    public async Task UpdateProduct_WhenInvalidRequest_ShouldThrowValidationException()
+    {
+        var productId = Guid.NewGuid();
+
+        _productRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(new Product { Id = productId });
+
+        _validatorMock
+            .Setup(v => v.ValidateForUpdate(It.IsAny<UpdateProductRequest>()))
+            .Throws(new ValidationException("code", "El código es inválido"));
+
+        await Assert.ThrowsExceptionAsync<ValidationException>(
+            () => _service.UpdateProduct(productId, new UpdateProductRequest(), null));
+
+        _productRepositoryMock.Verify(r => r.Update(It.IsAny<Product>()), Times.Never);
+    }
 }
