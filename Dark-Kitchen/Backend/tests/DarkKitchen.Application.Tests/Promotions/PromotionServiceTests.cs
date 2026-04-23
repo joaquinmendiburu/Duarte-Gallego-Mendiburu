@@ -125,4 +125,20 @@ public class PromotionServiceTests
         Assert.AreEqual(expectedResponse, response);
         _promotionRepositoryMock.Verify(r => r.Update(existingPromotion), Times.Once);
     }
+
+    [TestMethod]
+    public async Task UpdatePromotion_WhenInvalidRequest_ShouldThrowValidationException()
+    {
+        var id = Guid.NewGuid();
+
+        _validatorMock
+            .Setup(v => v.ValidateForUpdate(It.IsAny<UpdatePromotionRequest>()))
+            .Throws(new ValidationException("name", "El campo name es requerido"));
+
+        await Assert.ThrowsExceptionAsync<ValidationException>(() =>
+            _service.UpdatePromotion(id, new UpdatePromotionRequest())
+        );
+
+        _promotionRepositoryMock.Verify(r => r.Update(It.IsAny<Promotion>()), Times.Never);
+    }
 }
