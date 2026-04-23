@@ -11,4 +11,5 @@ public class DarkKitchenDbContext(DbContextOptions<DarkKitchenDbContext> options
     public DbSet<User> Users => Set<User>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<ProductImage> ProductImages => Set<ProductImage>();
+    public DbSet<Promotion> Promotions => Set<Promotion>();
 }
