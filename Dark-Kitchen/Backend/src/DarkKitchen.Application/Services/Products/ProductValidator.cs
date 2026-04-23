@@ -17,6 +17,7 @@ public sealed class ProductValidator : ValidatorBase, IProductValidator
     public void ValidateForUpdate(UpdateProductRequest request)
     {
         ValidateNullOrEmpty(request.Code, "code");
+        ValidateLength(request.Code, "code", 5, 20);
     }
 
     private void ValidateRequiredFields(CreateProductRequest request)
