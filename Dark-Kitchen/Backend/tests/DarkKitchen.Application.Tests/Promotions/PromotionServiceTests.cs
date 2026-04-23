@@ -359,4 +359,14 @@ public class PromotionServiceTests
         Assert.AreEqual(1, response.Count);
         Assert.AreEqual(activeToday.Id, response[0].Id);
     }
+
+    [TestMethod]
+    public async Task GetPromotions_WhenInvalidDateFormat_ShouldThrowValidationException()
+    {
+        var request = new GetPromotionsRequest { Date = "not-a-date" };
+
+        await Assert.ThrowsExceptionAsync<ValidationException>(() =>
+            _service.GetPromotions(request, false)
+        );
+    }
 }
