@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using AutoMapper;
 using DarkKitchen.Application.DTOs.Product.Request;
 using DarkKitchen.Application.DTOs.Product.Response;
@@ -76,6 +77,54 @@ public class ProductService(
         var added = _productRepository.Add(product);
 
         return _mapper.Map<ProductResponse>(added);
+    }
+
+    public Task<List<ProductResponse>> GetProducts(GetProductsRequest request)
+    {
+        var products = _productRepository.GetAll(BuildProductsFilter(request));
+        return Task.FromResult(products.Select(_mapper.Map<ProductResponse>).ToList());
+    }
+
+    private static Expression<Func<Product, bool>> BuildProductsFilter(GetProductsRequest request) => p =>
+        (request.ProductLine == null || p.ProductLine == request.ProductLine) &&
+        (request.Name == null || p.Name.Contains(request.Name)) &&
+        (request.Category == null || request.Category.Length == 0 || request.Category.Contains(p.Category)) &&
+        (request.IsActive == null || p.IsActive == request.IsActive) &&
+        (request.Code == null || p.Code == request.Code);
+
+    public async Task<ProductResponse> UpdateProduct(Guid id, UpdateProductRequest request, IReadOnlyList<Stream>? imageStreams)
+    {
+        _validator.ValidateForUpdate(request);
+
+        var product = _productRepository.Get(p => p.Id == id);
+
+        if(_productRepository.Exist(p => p.Code == request.Code && p.Id != id))
+        {
+            throw new EntityAlreadyExistsException("Product", $"Code '{request.Code}'");
+        }
+
+        product.Code = request.Code;
+        product.Name = request.Name;
+        product.Description = request.Description;
+        product.ProductLine = request.ProductLine;
+        product.Category = request.Category;
+        product.Price = request.Price;
+        product.IsActive = request.IsActive;
+
+        if(imageStreams != null && imageStreams.Count > 0)
+        {
+            await _imageStorage.DeleteAll(id);
+
+            for(var i = 0; i < imageStreams.Count; i++)
+            {
+                var path = await _imageStorage.Save(id, i + 1, imageStreams[i]);
+                _productImageRepository.Add(new ProductImage { ProductId = id, Index = i + 1, FilePath = path });
+            }
+        }
+
+        _productRepository.Update(product);
+
+        return _mapper.Map<ProductResponse>(product);
     }
 
     public async Task<byte[]> GetProductImage(Guid productId, int index)

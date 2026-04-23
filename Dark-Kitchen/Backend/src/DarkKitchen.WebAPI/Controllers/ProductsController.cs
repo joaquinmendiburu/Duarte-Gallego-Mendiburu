@@ -26,6 +26,31 @@ public class ProductsController(IProductService productService) : DarkKitchenCon
         return CreatedAtAction(nameof(CreateProduct), new { id = response.Id }, response);
     }
 
+    [HttpGet]
+    [AuthorizationFilter(Permission.GetProducts)]
+    public async Task<IActionResult> GetProducts([FromQuery] GetProductsRequest request)
+    {
+        try
+        {
+            var products = await _productService.GetProducts(request);
+            return Ok(products);
+        }
+        catch(Exception)
+        {
+            return StatusCode(500, new { type = "INTERNAL_ERROR", message = "Ocurrió un error inesperado" });
+        }
+    }
+
+    [HttpPatch("{id}")]
+    [ValidateProductImages]
+    [AuthorizationFilter(Permission.EditProduct)]
+    public async Task<IActionResult> UpdateProduct(Guid id, [FromForm] UpdateProductRequest request, IReadOnlyList<IFormFile>? images)
+    {
+        var streams = images?.Select(i => i.OpenReadStream()).ToList();
+        var response = await _productService.UpdateProduct(id, request, streams);
+        return Ok(response);
+    }
+
     [HttpGet("{id}/images/{index}")]
     [AuthorizationFilter(Permission.GetProductImage)]
     public async Task<IActionResult> GetProductImage(Guid id, int index)

@@ -24,17 +24,13 @@ public sealed class Repository<TEntity>(DbContext context) : IRepository<TEntity
 
     public List<TEntity> GetAll(Expression<Func<TEntity, bool>>? predicate = null)
     {
-        if(predicate is null)
-        {
-            return _entities.ToList();
-        }
-
-        return _entities.Where(predicate).ToList();
+        var query = _entities.AsNoTracking();
+        return predicate is null ? query.ToList() : query.Where(predicate).ToList();
     }
 
     public TEntity Get(Expression<Func<TEntity, bool>> predicate)
     {
-        var entity = _entities.FirstOrDefault(predicate);
+        var entity = _entities.AsNoTracking().FirstOrDefault(predicate);
         return entity is null ? throw new EntityNotFoundException($"Entity {typeof(TEntity).Name} not found") : entity;
     }
 

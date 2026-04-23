@@ -14,6 +14,14 @@ public sealed class ProductValidator : ValidatorBase, IProductValidator
         ValidatePrice(request.Price);
     }
 
+    public void ValidateForUpdate(UpdateProductRequest request)
+    {
+        ValidateRequiredFieldsForUpdate(request);
+        ValidateLengthsForUpdate(request);
+        ValidateFormatsForUpdate(request);
+        ValidatePrice(request.Price);
+    }
+
     private void ValidateRequiredFields(CreateProductRequest request)
     {
         ValidateNullOrEmpty(request.Code, "code");
@@ -31,6 +39,27 @@ public sealed class ProductValidator : ValidatorBase, IProductValidator
     }
 
     private void ValidateFormats(CreateProductRequest request)
+    {
+        ValidateRegex(request.Code, "code", "^[a-zA-Z0-9]+$", "El campo code solo puede contener letras y números");
+    }
+
+    private void ValidateRequiredFieldsForUpdate(UpdateProductRequest request)
+    {
+        ValidateNullOrEmpty(request.Code, "code");
+        ValidateNullOrEmpty(request.Name, "name");
+        ValidateNullOrEmpty(request.Description, "description");
+        ValidateNullOrEmpty(request.ProductLine, "productLine");
+        ValidateNullOrEmpty(request.Category, "category");
+    }
+
+    private void ValidateLengthsForUpdate(UpdateProductRequest request)
+    {
+        ValidateLength(request.Code, "code", 5, 20);
+        ValidateLength(request.Name, "name", 10, 50);
+        ValidateLength(request.Description, "description", 20, 500);
+    }
+
+    private void ValidateFormatsForUpdate(UpdateProductRequest request)
     {
         ValidateRegex(request.Code, "code", "^[a-zA-Z0-9]+$", "El campo code solo puede contener letras y números");
     }

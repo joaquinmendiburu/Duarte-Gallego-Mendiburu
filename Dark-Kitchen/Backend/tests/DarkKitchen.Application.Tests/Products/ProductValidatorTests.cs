@@ -9,6 +9,7 @@ public class ProductValidatorTests
 {
     private ProductValidator _validator = null!;
     private CreateProductRequest _validRequest = null!;
+    private UpdateProductRequest _validUpdateRequest = null!;
 
     [TestInitialize]
     public void Setup()
@@ -16,6 +17,17 @@ public class ProductValidatorTests
         _validator = new ProductValidator();
 
         _validRequest = new CreateProductRequest
+        {
+            Code = "BURG1",
+            Name = "Combo Burger XL",
+            Description = "Hamburguesa doble con papas fritas y bebida a elección",
+            ProductLine = "Combo burgers",
+            Category = "Parrilla",
+            Price = 490.00m,
+            IsActive = true
+        };
+
+        _validUpdateRequest = new UpdateProductRequest
         {
             Code = "BURG1",
             Name = "Combo Burger XL",
@@ -171,5 +183,151 @@ public class ProductValidatorTests
     public void Validate_WhenValidRequest_ShouldNotThrow()
     {
         _validator.ValidateForCreation(_validRequest);
+    }
+
+    [TestMethod]
+    public void ValidateForUpdate_WhenCodeIsEmpty_ShouldThrowValidationException()
+    {
+        var request = _validUpdateRequest with { Code = string.Empty };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForUpdate(request));
+
+        Assert.AreEqual("code", ex.Field);
+    }
+
+    [TestMethod]
+    public void ValidateForUpdate_WhenCodeIsTooShort_ShouldThrowValidationException()
+    {
+        var request = _validUpdateRequest with { Code = "BUR" };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForUpdate(request));
+
+        Assert.AreEqual("code", ex.Field);
+    }
+
+    [TestMethod]
+    public void ValidateForUpdate_WhenCodeIsTooLong_ShouldThrowValidationException()
+    {
+        var request = _validUpdateRequest with { Code = "BURG001BURG001BURG001X" };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForUpdate(request));
+
+        Assert.AreEqual("code", ex.Field);
+    }
+
+    [TestMethod]
+    public void ValidateForUpdate_WhenCodeIsNotAlphanumeric_ShouldThrowValidationException()
+    {
+        var request = _validUpdateRequest with { Code = "BURG@01" };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForUpdate(request));
+
+        Assert.AreEqual("code", ex.Field);
+    }
+
+    [TestMethod]
+    public void ValidateForUpdate_WhenNameIsEmpty_ShouldThrowValidationException()
+    {
+        var request = _validUpdateRequest with { Name = string.Empty };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForUpdate(request));
+
+        Assert.AreEqual("name", ex.Field);
+    }
+
+    [TestMethod]
+    public void ValidateForUpdate_WhenNameIsTooShort_ShouldThrowValidationException()
+    {
+        var request = _validUpdateRequest with { Name = "Burger" };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForUpdate(request));
+
+        Assert.AreEqual("name", ex.Field);
+    }
+
+    [TestMethod]
+    public void ValidateForUpdate_WhenNameIsTooLong_ShouldThrowValidationException()
+    {
+        var request = _validUpdateRequest with { Name = new string('A', 51) };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForUpdate(request));
+
+        Assert.AreEqual("name", ex.Field);
+    }
+
+    [TestMethod]
+    public void ValidateForUpdate_WhenDescriptionIsEmpty_ShouldThrowValidationException()
+    {
+        var request = _validUpdateRequest with { Description = string.Empty };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForUpdate(request));
+
+        Assert.AreEqual("description", ex.Field);
+    }
+
+    [TestMethod]
+    public void ValidateForUpdate_WhenDescriptionIsTooShort_ShouldThrowValidationException()
+    {
+        var request = _validUpdateRequest with { Description = "Muy corta" };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForUpdate(request));
+
+        Assert.AreEqual("description", ex.Field);
+    }
+
+    [TestMethod]
+    public void ValidateForUpdate_WhenDescriptionIsTooLong_ShouldThrowValidationException()
+    {
+        var request = _validUpdateRequest with { Description = new string('A', 501) };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForUpdate(request));
+
+        Assert.AreEqual("description", ex.Field);
+    }
+
+    [TestMethod]
+    public void ValidateForUpdate_WhenProductLineIsEmpty_ShouldThrowValidationException()
+    {
+        var request = _validUpdateRequest with { ProductLine = string.Empty };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForUpdate(request));
+
+        Assert.AreEqual("productLine", ex.Field);
+    }
+
+    [TestMethod]
+    public void ValidateForUpdate_WhenCategoryIsEmpty_ShouldThrowValidationException()
+    {
+        var request = _validUpdateRequest with { Category = string.Empty };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForUpdate(request));
+
+        Assert.AreEqual("category", ex.Field);
+    }
+
+    [TestMethod]
+    public void ValidateForUpdate_WhenPriceIsZero_ShouldThrowValidationException()
+    {
+        var request = _validUpdateRequest with { Price = 0m };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForUpdate(request));
+
+        Assert.AreEqual("price", ex.Field);
+    }
+
+    [TestMethod]
+    public void ValidateForUpdate_WhenPriceIsNegative_ShouldThrowValidationException()
+    {
+        var request = _validUpdateRequest with { Price = -1m };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForUpdate(request));
+
+        Assert.AreEqual("price", ex.Field);
+    }
+
+    [TestMethod]
+    public void ValidateForUpdate_WhenValidRequest_ShouldNotThrow()
+    {
+        _validator.ValidateForUpdate(_validUpdateRequest);
     }
 }
