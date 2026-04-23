@@ -52,11 +52,11 @@ public class PromotionService(
     public Task<List<PromotionResponse>> GetPromotions(GetPromotionsRequest request, bool isAdmin)
     {
         var includeAll = isAdmin && request.IncludeAll;
-        var d = string.IsNullOrEmpty(request.Date)
+        var effectiveDate = string.IsNullOrEmpty(request.Date)
             ? DateOnly.FromDateTime(DateTime.Today)
             : DateOnly.ParseExact(request.Date, "yyyy-MM-dd", null);
         var promotions = _promotionRepository.GetAll(p =>
-            includeAll || (d >= p.ValidFrom && d <= p.ValidTo)
+            includeAll || (effectiveDate >= p.ValidFrom && effectiveDate <= p.ValidTo)
         );
         return Task.FromResult(promotions.Select(_mapper.Map<PromotionResponse>).ToList());
     }
