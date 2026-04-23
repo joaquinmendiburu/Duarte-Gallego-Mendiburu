@@ -304,4 +304,14 @@ public class ProductValidatorTests
 
         Assert.AreEqual("category", ex.Field);
     }
+
+    [TestMethod]
+    public void ValidateForUpdate_WhenPriceIsZero_ShouldThrowValidationException()
+    {
+        var request = _validUpdateRequest with { Price = 0m };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForUpdate(request));
+
+        Assert.AreEqual("price", ex.Field);
+    }
 }
