@@ -13,6 +13,7 @@ public sealed class ExceptionFilter : IExceptionFilter
         [typeof(EntityNotFoundException)] = (StatusCodes.Status404NotFound, "NOT_FOUND"),
         [typeof(EntityAlreadyExistsException)] = (StatusCodes.Status409Conflict, "DUPLICATE_EMAIL"),
         [typeof(SelfModificationException)] = (StatusCodes.Status403Forbidden, "SELF_MODIFICATION"),
+        [typeof(SelfDeletionException)] = (StatusCodes.Status403Forbidden, "SELF_DELETION")
     };
 
     public void OnException(ExceptionContext context)
