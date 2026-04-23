@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using AutoMapper;
 using DarkKitchen.Application.DTOs.User.Request;
 using DarkKitchen.Application.DTOs.User.Response;
@@ -74,13 +75,7 @@ public class UserService(
 
     public async Task<List<UserResponse>> GetAllUsers(string[]? roles = null, string? firstName = null, string? lastName = null)
     {
-        var users = _userRepository.GetAll()
-        .Where(u => !u.IsDeleted)
-        .Where(u => roles is not { Length: > 0 } || roles.Contains(u.Role.ToString()))
-        .Where(u => string.IsNullOrWhiteSpace(firstName) || u.FirstName.Contains(firstName, StringComparison.OrdinalIgnoreCase))
-        .Where(u => string.IsNullOrWhiteSpace(lastName) || u.LastName.Contains(lastName, StringComparison.OrdinalIgnoreCase))
-        .ToList();
-
+        var users = _userRepository.GetAll(BuildUsersFilter(roles, firstName, lastName));
         return await Task.FromResult(_mapper.Map<List<UserResponse>>(users));
     }
 
@@ -157,5 +152,14 @@ public class UserService(
         user.IsDeleted = true;
         _userRepository.Update(user);
         return Task.CompletedTask;
+    }
+
+    private static Expression<Func<User, bool>> BuildUsersFilter(string[]? roles, string? firstName, string? lastName)
+    {
+        return u =>
+        !u.IsDeleted &&
+        (roles == null || roles.Length == 0 || roles.Contains(u.Role.ToString())) &&
+        (string.IsNullOrWhiteSpace(firstName) || u.FirstName.ToUpper().Contains(firstName.ToUpper())) &&
+        (string.IsNullOrWhiteSpace(lastName) || u.LastName.ToUpper().Contains(lastName.ToUpper()));
     }
 }
