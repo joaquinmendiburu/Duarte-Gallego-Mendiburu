@@ -114,4 +114,12 @@ public class PromotionValidatorTests
 
         Assert.AreEqual("discountPercentage", ex.Field);
     }
+
+    [TestMethod]
+    public void Validate_WhenDiscountPercentageIs100_ShouldNotThrow()
+    {
+        var request = _validRequest with { DiscountPercentage = 100m };
+
+        _validator.ValidateForCreation(request);
+    }
 }
