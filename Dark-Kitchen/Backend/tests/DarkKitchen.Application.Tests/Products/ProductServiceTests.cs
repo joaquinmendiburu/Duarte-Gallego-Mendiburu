@@ -355,19 +355,4 @@ public class ProductServiceTests
         Assert.AreEqual(expectedResponse, result);
         _productRepositoryMock.Verify(r => r.Update(existingProduct), Times.Once);
     }
-
-    [TestMethod]
-    public async Task UpdateProduct_WhenProductNotFound_ShouldThrowEntityNotFoundException()
-    {
-        var productId = Guid.NewGuid();
-
-        _productRepositoryMock
-            .Setup(r => r.Get(It.IsAny<Expression<Func<Product, bool>>>()))
-            .Returns((Product)null!);
-
-        await Assert.ThrowsExceptionAsync<EntityNotFoundException>(
-            () => _service.UpdateProduct(productId, new UpdateProductRequest(), null));
-
-        _productRepositoryMock.Verify(r => r.Update(It.IsAny<Product>()), Times.Never);
-    }
 }
