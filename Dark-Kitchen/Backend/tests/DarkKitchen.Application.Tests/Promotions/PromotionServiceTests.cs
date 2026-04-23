@@ -5,6 +5,7 @@ using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Application.Services.Promotions;
 using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.Exceptions;
 using DarkKitchen.Domain.Interfaces;
 using Moq;
 
@@ -66,5 +67,19 @@ public class PromotionServiceTests
         Assert.AreEqual(_validRequest.Name, response.Name);
         Assert.AreEqual(_validRequest.DiscountPercentage, response.DiscountPercentage);
         _promotionRepositoryMock.Verify(r => r.Add(It.IsAny<Promotion>()), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task CreatePromotion_WhenInvalidRequest_ShouldThrowValidationException()
+    {
+        _validatorMock
+            .Setup(v => v.ValidateForCreation(It.IsAny<CreatePromotionRequest>()))
+            .Throws(new ValidationException("name", "El campo name es requerido"));
+
+        await Assert.ThrowsExceptionAsync<ValidationException>(() =>
+            _service.CreatePromotion(_validRequest)
+        );
+
+        _promotionRepositoryMock.Verify(r => r.Add(It.IsAny<Promotion>()), Times.Never);
     }
 }
