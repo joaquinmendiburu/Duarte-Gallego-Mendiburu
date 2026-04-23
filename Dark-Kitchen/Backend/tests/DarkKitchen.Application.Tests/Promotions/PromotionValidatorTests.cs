@@ -40,8 +40,9 @@ public class PromotionValidatorTests
     {
         var request = _validRequest with { ValidFrom = "not-a-date" };
 
-        var ex = Assert.ThrowsException<ValidationException>(
-            () => _validator.ValidateForCreation(request));
+        var ex = Assert.ThrowsException<ValidationException>(() =>
+            _validator.ValidateForCreation(request)
+        );
 
         Assert.AreEqual("validFrom", ex.Field);
     }
