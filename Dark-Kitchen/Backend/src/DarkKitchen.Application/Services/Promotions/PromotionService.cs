@@ -53,19 +53,33 @@ public class PromotionService(
     public Task<List<PromotionResponse>> GetPromotions(GetPromotionsRequest request, bool isAdmin)
     {
         var includeAll = isAdmin && request.IncludeAll;
-        DateOnly effectiveDate;
-        if (string.IsNullOrEmpty(request.Date))
-        {
-            effectiveDate = DateOnly.FromDateTime(DateTime.Today);
-        }
-        else if (!DateOnly.TryParseExact(request.Date, "yyyy-MM-dd", null, System.Globalization.DateTimeStyles.None, out effectiveDate))
-        {
-            throw new ValidationException("date", "El campo date debe tener el formato yyyy-MM-dd");
-        }
-
+        var effectiveDate = ParseEffectiveDate(request.Date);
         var promotions = _promotionRepository.GetAll(p =>
             includeAll || (effectiveDate >= p.ValidFrom && effectiveDate <= p.ValidTo)
         );
         return Task.FromResult(promotions.Select(_mapper.Map<PromotionResponse>).ToList());
+    }
+
+    private static DateOnly ParseEffectiveDate(string? date)
+    {
+        if (string.IsNullOrEmpty(date))
+        {
+            return DateOnly.FromDateTime(DateTime.Today);
+        }
+
+        if (
+            !DateOnly.TryParseExact(
+                date,
+                "yyyy-MM-dd",
+                null,
+                System.Globalization.DateTimeStyles.None,
+                out var parsed
+            )
+        )
+        {
+            throw new ValidationException("date", "El campo date debe tener el formato yyyy-MM-dd");
+        }
+
+        return parsed;
     }
 }
