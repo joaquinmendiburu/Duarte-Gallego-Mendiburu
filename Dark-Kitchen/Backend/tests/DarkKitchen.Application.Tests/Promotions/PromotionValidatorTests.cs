@@ -7,20 +7,30 @@ namespace DarkKitchen.Application.Tests.Promotions;
 [TestClass]
 public class PromotionValidatorTests
 {
+    private PromotionValidator _validator = null!;
+    private CreatePromotionRequest _validRequest = null!;
+
+    [TestInitialize]
+    public void Setup()
+    {
+        _validator = new PromotionValidator();
+        _validRequest = new CreatePromotionRequest
+        {
+            Name = "Black Friday",
+            ValidFrom = "2026-06-01",
+            ValidTo = "2026-08-31",
+            DiscountPercentage = 15m,
+        };
+    }
+
     [TestMethod]
     public void Validate_WhenNameIsEmpty_ShouldThrowValidationException()
     {
-        var validator = new PromotionValidator();
-        var request = new CreatePromotionRequest
-        {
-            Name = string.Empty,
-            ValidFrom = "2026-06-01",
-            ValidTo = "2026-08-31",
-            DiscountPercentage = 15m
-        };
+        var request = _validRequest with { Name = string.Empty };
 
-        var ex = Assert.ThrowsException<ValidationException>(
-            () => validator.ValidateForCreation(request));
+        var ex = Assert.ThrowsException<ValidationException>(() =>
+            _validator.ValidateForCreation(request)
+        );
 
         Assert.AreEqual("name", ex.Field);
     }
