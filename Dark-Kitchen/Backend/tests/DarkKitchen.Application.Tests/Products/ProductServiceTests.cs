@@ -451,10 +451,6 @@ public class ProductServiceTests
     {
         var productId = Guid.NewGuid();
 
-        _productRepositoryMock
-            .Setup(r => r.Get(It.IsAny<Expression<Func<Product, bool>>>()))
-            .Returns(new Product { Id = productId });
-
         _validatorMock
             .Setup(v => v.ValidateForUpdate(It.IsAny<UpdateProductRequest>()))
             .Throws(new ValidationException("code", "El código es inválido"));

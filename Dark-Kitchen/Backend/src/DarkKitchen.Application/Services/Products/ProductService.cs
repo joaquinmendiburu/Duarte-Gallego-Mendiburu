@@ -94,9 +94,9 @@ public class ProductService(
 
     public async Task<ProductResponse> UpdateProduct(Guid id, UpdateProductRequest request, IReadOnlyList<Stream>? imageStreams)
     {
-        var product = _productRepository.Get(p => p.Id == id);
-
         _validator.ValidateForUpdate(request);
+
+        var product = _productRepository.Get(p => p.Id == id);
 
         if(_productRepository.Exist(p => p.Code == request.Code && p.Id != id))
         {
