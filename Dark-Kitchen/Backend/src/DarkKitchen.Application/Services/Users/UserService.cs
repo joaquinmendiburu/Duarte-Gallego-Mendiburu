@@ -142,6 +142,11 @@ public class UserService(
 
     public Task DeleteUser(Guid id, Guid currentUserId)
     {
+        if(id == currentUserId)
+        {
+            throw new SelfDeletionException();
+        }
+
         var user = _userRepository.Get(u => u.Id == id);
 
         if(user.IsDeleted)
