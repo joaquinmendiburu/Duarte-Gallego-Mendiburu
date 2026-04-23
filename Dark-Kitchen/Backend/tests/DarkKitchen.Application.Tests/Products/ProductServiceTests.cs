@@ -370,4 +370,25 @@ public class ProductServiceTests
 
         _productRepositoryMock.Verify(r => r.Update(It.IsAny<Product>()), Times.Never);
     }
+
+    [TestMethod]
+    public async Task UpdateProduct_WhenCodeAlreadyExists_ShouldThrowEntityAlreadyExistsException()
+    {
+        var productId = Guid.NewGuid();
+        var existingProduct = new Product { Id = productId, Code = "BURG001" };
+        var updateRequest = new UpdateProductRequest { Code = "BURG002" };
+
+        _productRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(existingProduct);
+
+        _productRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(true);
+
+        await Assert.ThrowsExceptionAsync<EntityAlreadyExistsException>(
+            () => _service.UpdateProduct(productId, updateRequest, null));
+
+        _productRepositoryMock.Verify(r => r.Update(It.IsAny<Product>()), Times.Never);
+    }
 }
