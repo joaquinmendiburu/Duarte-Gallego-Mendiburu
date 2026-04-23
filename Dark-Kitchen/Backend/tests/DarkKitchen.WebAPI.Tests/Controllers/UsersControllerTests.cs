@@ -3,6 +3,7 @@ using DarkKitchen.Application.DTOs.User.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Domain.Entities;
 using DarkKitchen.WebAPI.Controllers;
+using DarkKitchen.WebAPI.Filters.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
@@ -108,7 +109,7 @@ public class UsersControllerTests
     {
         var id = Guid.NewGuid();
         var currentUser = new User { Id = Guid.NewGuid() };
-        _controller.HttpContext.Items["User"] = currentUser;
+        _controller.HttpContext.Items[Item.UserLogged] = currentUser;
         var request = new UpdateUserRequest
         {
             FirstName = "Carlos",
