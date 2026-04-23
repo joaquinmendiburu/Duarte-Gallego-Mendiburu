@@ -14,6 +14,11 @@ public sealed class ProductValidator : ValidatorBase, IProductValidator
         ValidatePrice(request.Price);
     }
 
+    public void ValidateForUpdate(UpdateProductRequest request)
+    {
+        ValidateNullOrEmpty(request.Code, "code");
+    }
+
     private void ValidateRequiredFields(CreateProductRequest request)
     {
         ValidateNullOrEmpty(request.Code, "code");
