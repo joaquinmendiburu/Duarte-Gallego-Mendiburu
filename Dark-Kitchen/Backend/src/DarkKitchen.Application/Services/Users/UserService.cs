@@ -140,7 +140,7 @@ public class UserService(
         return Task.FromResult(_mapper.Map<UserResponse>(user));
     }
 
-    public Task DeleteUser(Guid id)
+    public Task DeleteUser(Guid id, Guid currentUserId)
     {
         var user = _userRepository.Get(u => u.Id == id);
 

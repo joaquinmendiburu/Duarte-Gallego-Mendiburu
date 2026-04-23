@@ -141,15 +141,17 @@ public class UsersControllerTests
     public async Task Delete_WhenValidRequest_ShouldReturnNoContent()
     {
         var id = Guid.NewGuid();
+        var currentUser = new User { Id = Guid.NewGuid() };
+        _controller.HttpContext.Items[Item.UserLogged] = currentUser;
 
         _userServiceMock
-            .Setup(s => s.DeleteUser(id))
+            .Setup(s => s.DeleteUser(id, currentUser.Id))
             .Returns(Task.CompletedTask);
 
         var result = await _controller.DeleteUser(id);
 
         Assert.IsInstanceOfType<NoContentResult>(result);
         Assert.AreEqual(204, ((NoContentResult)result).StatusCode);
-        _userServiceMock.Verify(s => s.DeleteUser(id), Times.Once);
+        _userServiceMock.Verify(s => s.DeleteUser(id, currentUser.Id), Times.Once);
     }
 }

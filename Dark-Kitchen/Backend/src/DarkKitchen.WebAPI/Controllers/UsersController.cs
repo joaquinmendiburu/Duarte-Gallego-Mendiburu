@@ -46,7 +46,8 @@ public class UsersController(IUserService userService) : DarkKitchenControllerBa
     [AuthorizationFilter(Permission.DeleteUser)]
     public async Task<IActionResult> DeleteUser(Guid id)
     {
-        await _userService.DeleteUser(id);
+        var currentUserId = GetUserLogged().Id;
+        await _userService.DeleteUser(id, currentUserId);
         return NoContent();
     }
 }

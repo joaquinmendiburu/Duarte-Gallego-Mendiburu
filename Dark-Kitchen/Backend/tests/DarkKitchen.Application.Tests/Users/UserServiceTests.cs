@@ -718,7 +718,7 @@ public class UserServiceTests
             .Setup(r => r.Update(It.IsAny<User>()))
             .Callback<User>(u => capturedUser = u);
 
-        _service.DeleteUser(id);
+        _service.DeleteUser(id, Guid.NewGuid());
 
         Assert.IsNotNull(capturedUser);
         Assert.IsTrue(capturedUser!.IsDeleted);
@@ -733,7 +733,7 @@ public class UserServiceTests
             .Setup(r => r.Get(It.IsAny<Expression<Func<User, bool>>>()))
             .Throws(new EntityNotFoundException("Entity User not found"));
 
-        _service.DeleteUser(Guid.NewGuid());
+        _service.DeleteUser(Guid.NewGuid(), Guid.NewGuid());
     }
 
     [TestMethod]
@@ -747,7 +747,7 @@ public class UserServiceTests
             .Setup(r => r.Get(It.IsAny<Expression<Func<User, bool>>>()))
             .Returns(user);
 
-        _service.DeleteUser(id);
+        _service.DeleteUser(id, Guid.NewGuid());
     }
 
     [TestMethod]
