@@ -264,4 +264,14 @@ public class ProductValidatorTests
 
         Assert.AreEqual("description", ex.Field);
     }
+
+    [TestMethod]
+    public void ValidateForUpdate_WhenDescriptionIsTooShort_ShouldThrowValidationException()
+    {
+        var request = _validUpdateRequest with { Description = "Muy corta" };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForUpdate(request));
+
+        Assert.AreEqual("description", ex.Field);
+    }
 }
