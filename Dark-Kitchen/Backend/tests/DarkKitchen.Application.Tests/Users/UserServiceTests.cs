@@ -749,4 +749,14 @@ public class UserServiceTests
 
         _service.DeleteUser(id);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(SelfModificationException))]
+    public async Task UpdateUser_WhenTargetIsSameAsRequester_ShouldThrowSelfModificationException()
+    {
+        var userId = Guid.NewGuid();
+        var request = new UpdateUserRequest { FirstName = "Carlos" };
+
+        await _service.UpdateUser(userId, request, userId);
+    }
 }
