@@ -391,4 +391,34 @@ public class ProductServiceTests
 
         _productRepositoryMock.Verify(r => r.Update(It.IsAny<Product>()), Times.Never);
     }
+
+    [TestMethod]
+    public async Task UpdateProduct_WhenImagesProvided_ShouldReplaceImages()
+    {
+        var productId = Guid.NewGuid();
+        var existingProduct = new Product { Id = productId, Code = "BURG001" };
+        var newStream = new MemoryStream();
+        IReadOnlyList<Stream> newStreams = [newStream];
+
+        _productRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(existingProduct);
+
+        _productRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(false);
+
+        _imageStorageMock
+            .Setup(s => s.Save(productId, 1, newStream))
+            .ReturnsAsync($"products/{productId}/1.jpg");
+
+        _mapperMock
+            .Setup(m => m.Map<ProductResponse>(existingProduct))
+            .Returns(new ProductResponse { Id = productId });
+
+        await _service.UpdateProduct(productId, new UpdateProductRequest { Code = "BURG001" }, newStreams);
+
+        _imageStorageMock.Verify(s => s.DeleteAll(productId), Times.Once);
+        _productImageRepositoryMock.Verify(r => r.Add(It.Is<ProductImage>(i => i.ProductId == productId && i.Index == 1)), Times.Once);
+    }
 }
