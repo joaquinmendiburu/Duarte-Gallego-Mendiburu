@@ -51,6 +51,11 @@ public class PromotionService(
 
     public Task<List<PromotionResponse>> GetPromotions(GetPromotionsRequest request, bool isAdmin)
     {
-        throw new NotImplementedException();
+        var includeAll = isAdmin && request.IncludeAll;
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var promotions = _promotionRepository.GetAll(p =>
+            includeAll || (today >= p.ValidFrom && today <= p.ValidTo)
+        );
+        return Task.FromResult(promotions.Select(_mapper.Map<PromotionResponse>).ToList());
     }
 }
