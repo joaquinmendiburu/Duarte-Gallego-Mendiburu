@@ -36,6 +36,8 @@ public class PromotionService(
 
     public async Task<PromotionResponse> UpdatePromotion(Guid id, UpdatePromotionRequest request)
     {
+        _validator.ValidateForUpdate(request);
+
         var promotion = _promotionRepository.Get(p => p.Id == id);
 
         promotion.Name = request.Name;
