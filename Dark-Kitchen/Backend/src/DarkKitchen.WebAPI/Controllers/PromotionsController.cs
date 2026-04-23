@@ -21,4 +21,11 @@ public class PromotionsController(IPromotionService promotionService) : DarkKitc
         var response = await _promotionService.CreatePromotion(request);
         return CreatedAtAction(nameof(CreatePromotion), new { id = response.Id }, response);
     }
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> UpdatePromotion(Guid id, [FromBody] UpdatePromotionRequest request)
+    {
+        var r = await _promotionService.UpdatePromotion(id, request);
+        return Ok(r);
+    }
 }
