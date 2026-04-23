@@ -90,4 +90,15 @@ public class PromotionValidatorTests
 
         Assert.AreEqual("discountPercentage", ex.Field);
     }
+
+    [TestMethod]
+    public void Validate_WhenDiscountPercentageIsNegative_ShouldThrowValidationException()
+    {
+        var request = _validRequest with { DiscountPercentage = -1m };
+
+        var ex = Assert.ThrowsException<ValidationException>(
+            () => _validator.ValidateForCreation(request));
+
+        Assert.AreEqual("discountPercentage", ex.Field);
+    }
 }
