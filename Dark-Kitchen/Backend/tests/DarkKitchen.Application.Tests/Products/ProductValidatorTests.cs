@@ -204,4 +204,14 @@ public class ProductValidatorTests
 
         Assert.AreEqual("code", ex.Field);
     }
+
+    [TestMethod]
+    public void ValidateForUpdate_WhenCodeIsTooLong_ShouldThrowValidationException()
+    {
+        var request = _validUpdateRequest with { Code = "BURG001BURG001BURG001X" };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForUpdate(request));
+
+        Assert.AreEqual("code", ex.Field);
+    }
 }
