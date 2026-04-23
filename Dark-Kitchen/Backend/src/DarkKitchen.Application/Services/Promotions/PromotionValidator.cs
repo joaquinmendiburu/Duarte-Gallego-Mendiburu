@@ -22,7 +22,10 @@ public sealed class PromotionValidator : ValidatorBase, IPromotionValidator
 
         if (request.DiscountPercentage <= 0)
         {
-            throw new ValidationException("discountPercentage", "El campo discountPercentage debe ser mayor a 0");
+            throw new ValidationException(
+                "discountPercentage",
+                "El campo discountPercentage debe ser mayor a 0"
+            );
         }
     }
 
