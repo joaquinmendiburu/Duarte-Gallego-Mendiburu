@@ -1,0 +1,83 @@
+using DarkKitchen.Application.DTOs.Session.Request;
+using DarkKitchen.Application.DTOs.Session.Response;
+using DarkKitchen.Application.Interfaces.Services;
+using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.Enums;
+using DarkKitchen.Domain.Exceptions.Entities;
+using DarkKitchen.Domain.Interfaces;
+
+namespace DarkKitchen.Application.Services.Sessions;
+
+public sealed class SessionService(
+    IRepository<Session> sessionRepository,
+    IRepository<User> userRepository) : ISessionService
+{
+    private readonly IRepository<Session> _sessionRepository = sessionRepository;
+    private readonly IRepository<User> _userRepository = userRepository;
+
+    private static readonly Dictionary<Roles, List<string>> _rolePermissions = new()
+    {
+        [Roles.Admin] = [
+        Permission.CreateUser,
+        Permission.GetUsers,
+        Permission.EditUser,
+        Permission.DeleteUser,
+        Permission.CreateProduct,
+        Permission.EditProduct,
+        Permission.GetProducts,
+        Permission.GetProductImage,
+        Permission.Logout,
+    ],
+        [Roles.Dispatcher] = [
+        Permission.Logout,
+    ],
+        [Roles.Client] = [
+        Permission.GetProducts,
+        Permission.GetProductImage,
+        Permission.Logout,
+    ],
+    };
+
+    public User? GetUserByToken(Guid token)
+    {
+        var session = _sessionRepository.GetAll().FirstOrDefault(s => s.Token == token);
+        if(session is null)
+        {
+            return null;
+        }
+
+        return _userRepository.GetAll().FirstOrDefault(u => u.Id == session.UserId && !u.IsDeleted);
+    }
+
+    public LoginResponse Login(LoginRequest request)
+    {
+        var user = _userRepository
+            .GetAll()
+            .FirstOrDefault(u => u.Email == request.Email && u.Password == request.Password && !u.IsDeleted);
+
+        if(user is null)
+        {
+            throw new EntityNotFoundException("Invalid credentials");
+        }
+
+        var session = new Session { UserId = user.Id };
+        _sessionRepository.Add(session);
+
+        return new LoginResponse { Token = session.Token };
+    }
+
+    public void Logout(Guid token)
+    {
+        var session = _sessionRepository.GetAll().FirstOrDefault(s => s.Token == token);
+
+        if(session is null)
+        {
+            throw new EntityNotFoundException("Session not found");
+        }
+
+        _sessionRepository.Delete(session);
+    }
+
+    public bool HasPermission(Roles role, string permission) =>
+        _rolePermissions.TryGetValue(role, out var permissions) && permissions.Contains(permission);
+}

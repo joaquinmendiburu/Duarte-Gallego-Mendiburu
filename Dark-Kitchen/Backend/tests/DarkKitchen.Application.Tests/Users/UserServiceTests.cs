@@ -301,8 +301,8 @@ public class UserServiceTests
     };
 
         _userRepositoryMock
-            .Setup(r => r.GetAll(null))
-            .Returns(users);
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
+        .Returns((Expression<Func<User, bool>> pred) => users.Where(pred.Compile()).ToList());
 
         _mapperMock
             .Setup(m => m.Map<List<UserResponse>>(users))
@@ -317,7 +317,7 @@ public class UserServiceTests
     public async Task GetAllUsers_WhenEmpty_ShouldReturnEmptyList()
     {
         _userRepositoryMock
-            .Setup(r => r.GetAll(null))
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
             .Returns([]);
 
         _mapperMock
@@ -333,7 +333,7 @@ public class UserServiceTests
     public async Task GetAllUsers_ShouldCallRepositoryGetAllOnce()
     {
         _userRepositoryMock
-            .Setup(r => r.GetAll(null))
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
             .Returns([]);
 
         _mapperMock
@@ -342,7 +342,7 @@ public class UserServiceTests
 
         await _service.GetAllUsers();
 
-        _userRepositoryMock.Verify(r => r.GetAll(null), Times.Once);
+        _userRepositoryMock.Verify(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()), Times.Once);
     }
 
     [TestMethod]
@@ -355,8 +355,8 @@ public class UserServiceTests
     };
 
         _userRepositoryMock
-            .Setup(r => r.GetAll(null))
-            .Returns(users);
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns((Expression<Func<User, bool>> pred) => users.Where(pred.Compile()).ToList());
 
         _mapperMock
             .Setup(m => m.Map<List<UserResponse>>(It.IsAny<List<User>>()))
@@ -379,8 +379,8 @@ public class UserServiceTests
     };
 
         _userRepositoryMock
-            .Setup(r => r.GetAll(null))
-            .Returns(users);
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns((Expression<Func<User, bool>> pred) => users.Where(pred.Compile()).ToList());
 
         _mapperMock
             .Setup(m => m.Map<List<UserResponse>>(It.IsAny<List<User>>()))
@@ -402,8 +402,8 @@ public class UserServiceTests
     };
 
         _userRepositoryMock
-            .Setup(r => r.GetAll(null))
-            .Returns(users);
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns((Expression<Func<User, bool>> pred) => users.Where(pred.Compile()).ToList());
 
         _mapperMock
             .Setup(m => m.Map<List<UserResponse>>(It.IsAny<List<User>>()))
@@ -425,8 +425,8 @@ public class UserServiceTests
     };
 
         _userRepositoryMock
-            .Setup(r => r.GetAll(null))
-            .Returns(users);
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns((Expression<Func<User, bool>> pred) => users.Where(pred.Compile()).ToList());
 
         _mapperMock
             .Setup(m => m.Map<List<UserResponse>>(It.IsAny<List<User>>()))
@@ -449,8 +449,8 @@ public class UserServiceTests
     };
 
         _userRepositoryMock
-            .Setup(r => r.GetAll(null))
-            .Returns(users);
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns((Expression<Func<User, bool>> pred) => users.Where(pred.Compile()).ToList());
 
         _mapperMock
             .Setup(m => m.Map<List<UserResponse>>(It.IsAny<List<User>>()))
@@ -472,8 +472,8 @@ public class UserServiceTests
     };
 
         _userRepositoryMock
-            .Setup(r => r.GetAll(null))
-            .Returns(users);
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns((Expression<Func<User, bool>> pred) => users.Where(pred.Compile()).ToList());
 
         _mapperMock
             .Setup(m => m.Map<List<UserResponse>>(It.IsAny<List<User>>()))
@@ -520,7 +520,7 @@ public class UserServiceTests
             .Setup(m => m.Map<UserResponse>(It.IsAny<User>()))
             .Returns(expectedResponse);
 
-        var result = await _service.UpdateUser(id, request);
+        var result = await _service.UpdateUser(id, request, Guid.NewGuid());
 
         Assert.AreEqual(expectedResponse, result);
     }
@@ -540,7 +540,7 @@ public class UserServiceTests
                 Email = "carlos@demo.com",
                 CountryCode = "UY",
                 Phone = "095700075"
-            }));
+            }, Guid.NewGuid()));
     }
 
     [TestMethod]
@@ -551,7 +551,7 @@ public class UserServiceTests
 
         _userRepositoryMock
             .Setup(r => r.Get(It.IsAny<Expression<Func<User, bool>>>()))
-            .Returns(deletedUser);
+            .Throws(new EntityNotFoundException($"Entity User not found"));
 
         await Assert.ThrowsExceptionAsync<EntityNotFoundException>(
             () => _service.UpdateUser(id, new UpdateUserRequest
@@ -561,7 +561,7 @@ public class UserServiceTests
                 Email = "carlos@demo.com",
                 CountryCode = "UY",
                 Phone = "095700075"
-            }));
+            }, Guid.NewGuid()));
     }
 
     [TestMethod]
@@ -585,7 +585,7 @@ public class UserServiceTests
                 Email = "carlos@demo.com",
                 CountryCode = "UY",
                 Phone = "095700075"
-            }));
+            }, Guid.NewGuid()));
     }
 
     [TestMethod]
@@ -603,7 +603,7 @@ public class UserServiceTests
                 Email = "carlos@demo.com",
                 CountryCode = "UY",
                 Phone = "095700075"
-            }));
+            }, Guid.NewGuid()));
 
         _userRepositoryMock.Verify(r => r.Update(It.IsAny<User>()), Times.Never);
     }
@@ -637,7 +637,7 @@ public class UserServiceTests
             CountryCode = "UY",
             Phone = "095700075",
             Password = null
-        });
+        }, Guid.NewGuid());
 
         Assert.AreEqual(originalPassword, capturedUser!.Password);
     }
@@ -670,7 +670,7 @@ public class UserServiceTests
             CountryCode = "UY",
             Phone = "095700075",
             Password = "NewSecure@Pass1!"
-        });
+        }, Guid.NewGuid());
 
         Assert.AreEqual("NewSecure@Pass1!", capturedUser!.Password);
     }
@@ -698,7 +698,7 @@ public class UserServiceTests
             Email = "carlos@demo.com",
             CountryCode = "UY",
             Phone = "095700075"
-        });
+        }, Guid.NewGuid());
 
         _userRepositoryMock.Verify(r => r.Update(It.IsAny<User>()), Times.Once);
     }
@@ -718,7 +718,7 @@ public class UserServiceTests
             .Setup(r => r.Update(It.IsAny<User>()))
             .Callback<User>(u => capturedUser = u);
 
-        _service.DeleteUser(id);
+        _service.DeleteUser(id, Guid.NewGuid());
 
         Assert.IsNotNull(capturedUser);
         Assert.IsTrue(capturedUser!.IsDeleted);
@@ -727,26 +727,42 @@ public class UserServiceTests
 
     [TestMethod]
     [ExpectedException(typeof(EntityNotFoundException))]
-    public void DeleteUser_WhenUserNotFound_ShouldThrowEntityNotFoundException()
+    public async Task DeleteUser_WhenUserNotFound_ShouldThrowEntityNotFoundException()
     {
         _userRepositoryMock
             .Setup(r => r.Get(It.IsAny<Expression<Func<User, bool>>>()))
             .Throws(new EntityNotFoundException("Entity User not found"));
 
-        _service.DeleteUser(Guid.NewGuid());
+        await _service.DeleteUser(Guid.NewGuid(), Guid.NewGuid());
     }
 
     [TestMethod]
     [ExpectedException(typeof(EntityNotFoundException))]
-    public void DeleteUser_WhenUserAlreadyDeleted_ShouldThrowEntityNotFoundException()
+    public async Task DeleteUser_WhenUserAlreadyDeleted_ShouldThrowEntityNotFoundException()
     {
-        var id = Guid.NewGuid();
-        var user = new User { Id = id, IsDeleted = true };
-
         _userRepositoryMock
             .Setup(r => r.Get(It.IsAny<Expression<Func<User, bool>>>()))
-            .Returns(user);
+            .Throws(new EntityNotFoundException("Entity User not found"));
 
-        _service.DeleteUser(id);
+        await _service.DeleteUser(Guid.NewGuid(), Guid.NewGuid());
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(SelfModificationException))]
+    public async Task UpdateUser_WhenTargetIsSameAsRequester_ShouldThrowSelfModificationException()
+    {
+        var userId = Guid.NewGuid();
+        var request = new UpdateUserRequest { FirstName = "Carlos" };
+
+        await _service.UpdateUser(userId, request, userId);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(SelfDeletionException))]
+    public async Task DeleteUser_WhenTargetIsSameAsRequester_ShouldThrowSelfDeletionException()
+    {
+        var userId = Guid.NewGuid();
+
+        await _service.DeleteUser(userId, userId);
     }
 }

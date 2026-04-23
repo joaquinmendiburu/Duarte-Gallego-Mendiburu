@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using AutoMapper;
 using DarkKitchen.Application.DTOs.User.Request;
 using DarkKitchen.Application.DTOs.User.Response;
@@ -5,6 +6,7 @@ using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Domain.Entities;
 using DarkKitchen.Domain.Enums;
+using DarkKitchen.Domain.Exceptions;
 using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
 
@@ -73,26 +75,20 @@ public class UserService(
 
     public async Task<List<UserResponse>> GetAllUsers(string[]? roles = null, string? firstName = null, string? lastName = null)
     {
-        var users = _userRepository.GetAll()
-        .Where(u => !u.IsDeleted)
-        .Where(u => roles is not { Length: > 0 } || roles.Contains(u.Role.ToString()))
-        .Where(u => string.IsNullOrWhiteSpace(firstName) || u.FirstName.Contains(firstName, StringComparison.OrdinalIgnoreCase))
-        .Where(u => string.IsNullOrWhiteSpace(lastName) || u.LastName.Contains(lastName, StringComparison.OrdinalIgnoreCase))
-        .ToList();
-
+        var users = _userRepository.GetAll(BuildUsersFilter(roles, firstName, lastName));
         return await Task.FromResult(_mapper.Map<List<UserResponse>>(users));
     }
 
-    public Task<UserResponse> UpdateUser(Guid id, UpdateUserRequest request)
+    public async Task<UserResponse> UpdateUser(Guid id, UpdateUserRequest request, Guid currentUserId)
     {
-        _validator.ValidateForUserUpdate(request);
-
-        var user = _userRepository.Get(u => u.Id == id);
-
-        if(user.IsDeleted)
+        if(id == currentUserId)
         {
-            throw new EntityNotFoundException($"User with Id '{id}' not found");
+            throw new SelfModificationException();
         }
+
+        var user = _userRepository.Get(u => u.Id == id && !u.IsDeleted);
+
+        _validator.ValidateForUserUpdate(request);
 
         if(!string.IsNullOrEmpty(request.Email) &&
             _userRepository.Exist(u => u.Email == request.Email && u.Id != id))
@@ -100,6 +96,37 @@ public class UserService(
             throw new EntityAlreadyExistsException("User", $"Email '{request.Email}'");
         }
 
+        ApplyUpdates(user, request);
+
+        _userRepository.Update(user);
+        return await Task.FromResult(_mapper.Map<UserResponse>(user));
+    }
+
+    public async Task DeleteUser(Guid id, Guid currentUserId)
+    {
+        if(id == currentUserId)
+        {
+            throw new SelfDeletionException();
+        }
+
+        var user = _userRepository.Get(u => u.Id == id && !u.IsDeleted);
+
+        user.IsDeleted = true;
+        _userRepository.Update(user);
+        await Task.CompletedTask;
+    }
+
+    private static Expression<Func<User, bool>> BuildUsersFilter(string[]? roles, string? firstName, string? lastName)
+    {
+        return u =>
+        !u.IsDeleted &&
+        (roles == null || roles.Length == 0 || roles.Contains(u.Role.ToString())) &&
+        (string.IsNullOrWhiteSpace(firstName) || u.FirstName.ToUpper().Contains(firstName.ToUpper())) &&
+        (string.IsNullOrWhiteSpace(lastName) || u.LastName.ToUpper().Contains(lastName.ToUpper()));
+    }
+
+    private static void ApplyUpdates(User user, UpdateUserRequest request)
+    {
         if(!string.IsNullOrEmpty(request.FirstName))
         {
             user.FirstName = request.FirstName;
@@ -129,22 +156,5 @@ public class UserService(
         {
             user.Password = request.Password;
         }
-
-        _userRepository.Update(user);
-        return Task.FromResult(_mapper.Map<UserResponse>(user));
-    }
-
-    public Task DeleteUser(Guid id)
-    {
-        var user = _userRepository.Get(u => u.Id == id);
-
-        if(user.IsDeleted)
-        {
-            throw new EntityNotFoundException($"User with Id '{id}' not found");
-        }
-
-        user.IsDeleted = true;
-        _userRepository.Update(user);
-        return Task.CompletedTask;
     }
 }

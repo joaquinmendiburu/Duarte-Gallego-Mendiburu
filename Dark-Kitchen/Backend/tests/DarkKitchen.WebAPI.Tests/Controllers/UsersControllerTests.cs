@@ -1,0 +1,157 @@
+using DarkKitchen.Application.DTOs.User.Request;
+using DarkKitchen.Application.DTOs.User.Response;
+using DarkKitchen.Application.Interfaces.Services;
+using DarkKitchen.Domain.Entities;
+using DarkKitchen.WebAPI.Controllers;
+using DarkKitchen.WebAPI.Filters.Authentication;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Moq;
+
+namespace DarkKitchen.WebAPI.Tests.Controllers;
+
+[TestClass]
+public class UsersControllerTests
+{
+    private Mock<IUserService> _userServiceMock = null!;
+    private UsersController _controller = null!;
+    private CreateUserRequest _validRequest = null!;
+
+    [TestInitialize]
+    public void Setup()
+    {
+        _userServiceMock = new Mock<IUserService>();
+        _controller = new UsersController(_userServiceMock.Object)
+        {
+            ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext()
+            }
+        };
+        _validRequest = new CreateUserRequest
+        {
+            FirstName = "Carlos",
+            LastName = "Gomez",
+            Email = "carlos@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075",
+            Password = "Secure@Password1!",
+            Role = "Admin"
+        };
+    }
+
+    [TestMethod]
+    public async Task Post_WhenValidRequest_ShouldReturnCreated()
+    {
+        var expectedResponse = new UserResponse
+        {
+            FirstName = "Carlos",
+            LastName = "Gomez",
+            Email = "carlos@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075",
+            Role = "Admin"
+        };
+
+        _userServiceMock
+            .Setup(s => s.CreateInternalUser(It.IsAny<CreateUserRequest>()))
+            .ReturnsAsync(expectedResponse);
+
+        var result = await _controller.CreateInternalUser(_validRequest);
+
+        Assert.IsInstanceOfType(result, typeof(CreatedAtActionResult));
+        var created = (CreatedAtActionResult)result;
+        Assert.AreEqual(201, created.StatusCode);
+        Assert.AreEqual(expectedResponse, created.Value);
+    }
+
+    [TestMethod]
+    public async Task Get_WhenNoPredicate_ShouldReturnOk()
+    {
+        _ = _userServiceMock
+            .Setup(static s => s.GetAllUsers(null, null, null))
+            .ReturnsAsync([]);
+
+        var result = await _controller.GetAllUsers();
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        Assert.AreEqual(200, ((OkObjectResult)result).StatusCode);
+    }
+
+    [TestMethod]
+    public async Task GetAllUsers_WhenRoleFilterProvided_ShouldPassToService()
+    {
+        _userServiceMock
+            .Setup(s => s.GetAllUsers(new[] { "Admin" }, null, null))
+            .ReturnsAsync([]);
+
+        var result = await _controller.GetAllUsers(["Admin"], null, null);
+
+        _userServiceMock.Verify(s => s.GetAllUsers(new[] { "Admin" }, null, null), Times.Once);
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+    }
+
+    [TestMethod]
+    public async Task GetAllUsers_WhenNameFiltersProvided_ShouldPassToService()
+    {
+        _userServiceMock
+            .Setup(s => s.GetAllUsers(null, "Carlos", "Gomez"))
+            .ReturnsAsync([]);
+
+        var result = await _controller.GetAllUsers(null, "Carlos", "Gomez");
+
+        _userServiceMock.Verify(s => s.GetAllUsers(null, "Carlos", "Gomez"), Times.Once);
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+    }
+
+    [TestMethod]
+    public async Task Patch_WhenValidRequest_ShouldReturnOk()
+    {
+        var id = Guid.NewGuid();
+        var currentUser = new User { Id = Guid.NewGuid() };
+        _controller.HttpContext.Items[Item.UserLogged] = currentUser;
+        var request = new UpdateUserRequest
+        {
+            FirstName = "Carlos",
+            LastName = "Gomez",
+            Email = "carlos@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075"
+        };
+        var expectedResponse = new UserResponse
+        {
+            FirstName = "Carlos",
+            LastName = "Gomez",
+            Email = "carlos@demo.com"
+        };
+
+        _userServiceMock
+            .Setup(s => s.UpdateUser(id, request, currentUser.Id))
+            .ReturnsAsync(expectedResponse);
+
+        var result = await _controller.UpdateUser(id, request);
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var ok = (OkObjectResult)result;
+        Assert.AreEqual(200, ok.StatusCode);
+        Assert.AreEqual(expectedResponse, ok.Value);
+    }
+
+    [TestMethod]
+    public async Task Delete_WhenValidRequest_ShouldReturnNoContent()
+    {
+        var id = Guid.NewGuid();
+        var currentUser = new User { Id = Guid.NewGuid() };
+        _controller.HttpContext.Items[Item.UserLogged] = currentUser;
+
+        _userServiceMock
+            .Setup(s => s.DeleteUser(id, currentUser.Id))
+            .Returns(Task.CompletedTask);
+
+        var result = await _controller.DeleteUser(id);
+
+        Assert.IsInstanceOfType<NoContentResult>(result);
+        Assert.AreEqual(204, ((NoContentResult)result).StatusCode);
+        _userServiceMock.Verify(s => s.DeleteUser(id, currentUser.Id), Times.Once);
+    }
+}
