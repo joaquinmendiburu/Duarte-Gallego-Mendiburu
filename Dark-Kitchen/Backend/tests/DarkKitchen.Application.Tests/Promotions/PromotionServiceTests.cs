@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using AutoMapper;
 using DarkKitchen.Application.DTOs.Promotion.Request;
 using DarkKitchen.Application.DTOs.Promotion.Response;
@@ -14,30 +13,41 @@ namespace DarkKitchen.Application.Tests.Promotions;
 [TestClass]
 public class PromotionServiceTests
 {
-    [TestMethod]
-    public async Task CreatePromotion_WhenValidRequest_ShouldReturnPromotionResponse()
+    private Mock<IRepository<Promotion>> _promotionRepositoryMock = null!;
+    private Mock<IMapper> _mapperMock = null!;
+    private Mock<IPromotionValidator> _validatorMock = null!;
+    private IPromotionService _service = null!;
+    private CreatePromotionRequest _validRequest = null!;
+
+    [TestInitialize]
+    public void Setup()
     {
-        var promotionRepositoryMock = new Mock<IRepository<Promotion>>();
-        var mapperMock = new Mock<IMapper>();
-        var validatorMock = new Mock<IPromotionValidator>();
-        var service = new PromotionService(
-            promotionRepositoryMock.Object,
-            mapperMock.Object,
-            validatorMock.Object
+        _promotionRepositoryMock = new Mock<IRepository<Promotion>>();
+        _mapperMock = new Mock<IMapper>();
+        _validatorMock = new Mock<IPromotionValidator>();
+        _service = new PromotionService(
+            _promotionRepositoryMock.Object,
+            _mapperMock.Object,
+            _validatorMock.Object
         );
-        var request = new CreatePromotionRequest
+
+        _promotionRepositoryMock
+            .Setup(r => r.Add(It.IsAny<Promotion>()))
+            .Returns((Promotion p) => p);
+
+        _validRequest = new CreatePromotionRequest
         {
             Name = "Black Friday",
             ValidFrom = "2026-06-01",
             ValidTo = "2026-08-31",
             DiscountPercentage = 15m,
         };
+    }
 
-        promotionRepositoryMock
-            .Setup(r => r.Add(It.IsAny<Promotion>()))
-            .Returns((Promotion p) => p);
-
-        mapperMock
+    [TestMethod]
+    public async Task CreatePromotion_WhenValidRequest_ShouldReturnPromotionResponse()
+    {
+        _mapperMock
             .Setup(m => m.Map<PromotionResponse>(It.IsAny<Promotion>()))
             .Returns(
                 (Promotion p) =>
@@ -51,10 +61,10 @@ public class PromotionServiceTests
                     }
             );
 
-        var response = await service.CreatePromotion(request);
+        var response = await _service.CreatePromotion(_validRequest);
 
-        Assert.AreEqual(request.Name, response.Name);
-        Assert.AreEqual(request.DiscountPercentage, response.DiscountPercentage);
-        promotionRepositoryMock.Verify(r => r.Add(It.IsAny<Promotion>()), Times.Once);
+        Assert.AreEqual(_validRequest.Name, response.Name);
+        Assert.AreEqual(_validRequest.DiscountPercentage, response.DiscountPercentage);
+        _promotionRepositoryMock.Verify(r => r.Add(It.IsAny<Promotion>()), Times.Once);
     }
 }

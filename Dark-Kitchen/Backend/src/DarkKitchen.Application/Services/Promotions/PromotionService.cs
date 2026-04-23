@@ -22,7 +22,7 @@ public class PromotionService(
     {
         _validator.ValidateForCreation(request);
 
-        var p = new Promotion
+        var promotion = new Promotion
         {
             Name = request.Name,
             ValidFrom = DateOnly.ParseExact(request.ValidFrom, "yyyy-MM-dd", null),
@@ -30,8 +30,8 @@ public class PromotionService(
             DiscountPercentage = request.DiscountPercentage,
         };
 
-        var added = _promotionRepository.Add(p);
-        return await Task.FromResult(_mapper.Map<PromotionResponse>(added));
+        var addedPromotion = _promotionRepository.Add(promotion);
+        return await Task.FromResult(_mapper.Map<PromotionResponse>(addedPromotion));
     }
 
     public Task<PromotionResponse> UpdatePromotion(Guid id, UpdatePromotionRequest request)
