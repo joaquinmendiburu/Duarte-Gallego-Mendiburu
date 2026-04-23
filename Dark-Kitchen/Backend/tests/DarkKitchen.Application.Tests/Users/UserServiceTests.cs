@@ -759,4 +759,13 @@ public class UserServiceTests
 
         await _service.UpdateUser(userId, request, userId);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(SelfDeletionException))]
+    public async Task DeleteUser_WhenTargetIsSameAsRequester_ShouldThrowSelfDeletionException()
+    {
+        var userId = Guid.NewGuid();
+
+        await _service.DeleteUser(userId, userId);
+    }
 }
