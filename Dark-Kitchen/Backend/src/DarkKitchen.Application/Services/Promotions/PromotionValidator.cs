@@ -9,12 +9,15 @@ public sealed class PromotionValidator : ValidatorBase, IPromotionValidator
     public void ValidateForCreation(CreatePromotionRequest request)
     {
         ValidateNullOrEmpty(request.Name, "name");
-        var vf = ValidateDateFormat(request.ValidFrom, "validFrom");
-        var vt = ValidateDateFormat(request.ValidTo, "validTo");
+        var validFrom = ValidateDateFormat(request.ValidFrom, "validFrom");
+        var validTo = ValidateDateFormat(request.ValidTo, "validTo");
 
-        if (vt < vf)
+        if (validTo < validFrom)
         {
-            throw new ValidationException("validTo", "El campo validTo debe ser mayor o igual a validFrom");
+            throw new ValidationException(
+                "validTo",
+                "El campo validTo debe ser mayor o igual a validFrom"
+            );
         }
     }
 
