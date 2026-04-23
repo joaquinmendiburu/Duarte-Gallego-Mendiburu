@@ -12,5 +12,7 @@ public static class Permission
     public const string GetProducts = "GetProducts";
     public const string GetProductImage = "GetProductImage";
 
+    public const string CreatePromotion = "CreatePromotion";
+
     public const string Logout = "Logout";
 }

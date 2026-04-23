@@ -2,6 +2,7 @@ using DarkKitchen.Application.DTOs.Promotion.Request;
 using DarkKitchen.Application.DTOs.Promotion.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.WebAPI.Controllers;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 
@@ -10,19 +11,30 @@ namespace DarkKitchen.WebAPI.Tests.Controllers;
 [TestClass]
 public class PromotionsControllerTests
 {
-    [TestMethod]
-    public async Task Post_WhenValidRequest_ShouldReturnCreated()
+    private Mock<IPromotionService> _promotionServiceMock = null!;
+    private PromotionsController _controller = null!;
+    private CreatePromotionRequest _validRequest = null!;
+
+    [TestInitialize]
+    public void Setup()
     {
-        var promotionServiceMock = new Mock<IPromotionService>();
-        var controller = new PromotionsController(promotionServiceMock.Object);
-        var request = new CreatePromotionRequest
+        _promotionServiceMock = new Mock<IPromotionService>();
+        _controller = new PromotionsController(_promotionServiceMock.Object)
+        {
+            ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
+        };
+        _validRequest = new CreatePromotionRequest
         {
             Name = "Black Friday",
             ValidFrom = "2026-06-01",
             ValidTo = "2026-08-31",
             DiscountPercentage = 15m,
         };
+    }
 
+    [TestMethod]
+    public async Task Post_WhenValidRequest_ShouldReturnCreated()
+    {
         var expectedResponse = new PromotionResponse
         {
             Id = Guid.NewGuid(),
@@ -32,11 +44,11 @@ public class PromotionsControllerTests
             DiscountPercentage = 15m,
         };
 
-        promotionServiceMock
+        _promotionServiceMock
             .Setup(s => s.CreatePromotion(It.IsAny<CreatePromotionRequest>()))
             .ReturnsAsync(expectedResponse);
 
-        var result = await controller.CreatePromotion(request);
+        var result = await _controller.CreatePromotion(_validRequest);
 
         Assert.IsInstanceOfType(result, typeof(CreatedAtActionResult));
         var created = (CreatedAtActionResult)result;

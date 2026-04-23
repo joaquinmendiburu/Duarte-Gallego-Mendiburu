@@ -1,19 +1,24 @@
 using DarkKitchen.Application.DTOs.Promotion.Request;
 using DarkKitchen.Application.Interfaces.Services;
+using DarkKitchen.Application.Services.Sessions;
+using DarkKitchen.WebAPI.Filters.Authentication;
+using DarkKitchen.WebAPI.Filters.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DarkKitchen.WebAPI.Controllers;
 
 [ApiController]
 [Route("api/v1/promotions")]
-public class PromotionsController(IPromotionService promotionService) : ControllerBase
+[AuthenticationFilter]
+public class PromotionsController(IPromotionService promotionService) : DarkKitchenControllerBase
 {
     private readonly IPromotionService _promotionService = promotionService;
 
     [HttpPost]
+    [AuthorizationFilter(Permission.CreatePromotion)]
     public async Task<IActionResult> CreatePromotion([FromBody] CreatePromotionRequest request)
     {
-        var r = await _promotionService.CreatePromotion(request);
-        return CreatedAtAction("CreatePromotion", new { id = r.Id }, r);
+        var response = await _promotionService.CreatePromotion(request);
+        return CreatedAtAction(nameof(CreatePromotion), new { id = response.Id }, response);
     }
 }
