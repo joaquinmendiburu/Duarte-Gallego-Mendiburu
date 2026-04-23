@@ -7,6 +7,7 @@ using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Application.Services.Promotions;
 using DarkKitchen.Domain.Entities;
 using DarkKitchen.Domain.Exceptions;
+using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
 using Moq;
 
@@ -136,6 +137,22 @@ public class PromotionServiceTests
             .Throws(new ValidationException("name", "El campo name es requerido"));
 
         await Assert.ThrowsExceptionAsync<ValidationException>(() =>
+            _service.UpdatePromotion(id, new UpdatePromotionRequest())
+        );
+
+        _promotionRepositoryMock.Verify(r => r.Update(It.IsAny<Promotion>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task UpdatePromotion_WhenPromotionNotFound_ShouldThrowEntityNotFoundException()
+    {
+        var id = Guid.NewGuid();
+
+        _promotionRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Promotion, bool>>>()))
+            .Throws(new EntityNotFoundException("Promotion", id.ToString()));
+
+        await Assert.ThrowsExceptionAsync<EntityNotFoundException>(() =>
             _service.UpdatePromotion(id, new UpdatePromotionRequest())
         );
 
