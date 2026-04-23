@@ -34,9 +34,17 @@ public class PromotionService(
         return await Task.FromResult(_mapper.Map<PromotionResponse>(addedPromotion));
     }
 
-    public Task<PromotionResponse> UpdatePromotion(Guid id, UpdatePromotionRequest request)
+    public async Task<PromotionResponse> UpdatePromotion(Guid id, UpdatePromotionRequest request)
     {
-        throw new NotImplementedException();
+        var p = _promotionRepository.Get(prom => prom.Id == id);
+
+        p.Name = request.Name;
+        p.ValidFrom = DateOnly.ParseExact(request.ValidFrom, "yyyy-MM-dd", null);
+        p.ValidTo = DateOnly.ParseExact(request.ValidTo, "yyyy-MM-dd", null);
+        p.DiscountPercentage = request.DiscountPercentage;
+
+        _promotionRepository.Update(p);
+        return await Task.FromResult(_mapper.Map<PromotionResponse>(p));
     }
 
     public Task<List<PromotionResponse>> GetPromotions(GetPromotionsRequest request, bool isAdmin)
