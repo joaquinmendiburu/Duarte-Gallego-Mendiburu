@@ -8,28 +8,36 @@ public sealed class PromotionValidator : ValidatorBase, IPromotionValidator
 {
     public void ValidateForCreation(CreatePromotionRequest request)
     {
-        ValidateNullOrEmpty(request.Name, "name");
-        var validFrom = ValidateDateFormat(request.ValidFrom, "validFrom");
-        var validTo = ValidateDateFormat(request.ValidTo, "validTo");
-
-        if (validTo < validFrom)
-        {
-            throw new ValidationException(
-                "validTo",
-                "El campo validTo debe ser mayor o igual a validFrom"
-            );
-        }
-
-        ValidateDiscountPercentage(request.DiscountPercentage);
+        ValidateCommonFields(
+            request.Name,
+            request.ValidFrom,
+            request.ValidTo,
+            request.DiscountPercentage
+        );
     }
 
     public void ValidateForUpdate(UpdatePromotionRequest request)
     {
-        ValidateNullOrEmpty(request.Name, "name");
-        var validFrom = ValidateDateFormat(request.ValidFrom, "validFrom");
-        var validTo = ValidateDateFormat(request.ValidTo, "validTo");
+        ValidateCommonFields(
+            request.Name,
+            request.ValidFrom,
+            request.ValidTo,
+            request.DiscountPercentage
+        );
+    }
 
-        if (validTo < validFrom)
+    private void ValidateCommonFields(
+        string name,
+        string validFrom,
+        string validTo,
+        decimal discountPercentage
+    )
+    {
+        ValidateNullOrEmpty(name, "name");
+        var parsedValidFrom = ValidateDateFormat(validFrom, "validFrom");
+        var parsedValidTo = ValidateDateFormat(validTo, "validTo");
+
+        if (parsedValidTo < parsedValidFrom)
         {
             throw new ValidationException(
                 "validTo",
@@ -37,7 +45,7 @@ public sealed class PromotionValidator : ValidatorBase, IPromotionValidator
             );
         }
 
-        ValidateDiscountPercentage(request.DiscountPercentage);
+        ValidateDiscountPercentage(discountPercentage);
     }
 
     private static void ValidateDiscountPercentage(decimal value)
