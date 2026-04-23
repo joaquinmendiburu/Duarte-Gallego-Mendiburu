@@ -319,4 +319,44 @@ public class PromotionServiceTests
         Assert.AreEqual(1, response.Count);
         Assert.AreEqual(junePromotion.Id, response[0].Id);
     }
+
+    [TestMethod]
+    public async Task GetPromotions_WhenNoDateProvided_ShouldUseCurrentDate()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var activeToday = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Active Today",
+            ValidFrom = today.AddDays(-5),
+            ValidTo = today.AddDays(5),
+            DiscountPercentage = 10m,
+        };
+        var expiredYesterday = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Expired",
+            ValidFrom = today.AddDays(-10),
+            ValidTo = today.AddDays(-1),
+            DiscountPercentage = 20m,
+        };
+        var promotions = new List<Promotion> { activeToday, expiredYesterday };
+        var request = new GetPromotionsRequest();
+
+        _promotionRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>()))
+            .Returns(
+                (Expression<Func<Promotion, bool>> pred) =>
+                    promotions.Where(pred.Compile()).ToList()
+            );
+
+        _mapperMock
+            .Setup(m => m.Map<PromotionResponse>(activeToday))
+            .Returns(new PromotionResponse { Id = activeToday.Id, Name = activeToday.Name });
+
+        var response = await _service.GetPromotions(request, false);
+
+        Assert.AreEqual(1, response.Count);
+        Assert.AreEqual(activeToday.Id, response[0].Id);
+    }
 }
