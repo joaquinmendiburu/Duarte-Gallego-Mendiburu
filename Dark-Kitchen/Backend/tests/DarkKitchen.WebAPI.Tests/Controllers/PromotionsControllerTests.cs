@@ -65,7 +65,7 @@ public class PromotionsControllerTests
             Name = "Black Friday Updated",
             ValidFrom = "2026-06-01",
             ValidTo = "2026-09-30",
-            DiscountPercentage = 20m
+            DiscountPercentage = 20m,
         };
         var expectedResponse = new PromotionResponse
         {
@@ -73,7 +73,7 @@ public class PromotionsControllerTests
             Name = "Black Friday Updated",
             ValidFrom = new DateOnly(2026, 6, 1),
             ValidTo = new DateOnly(2026, 9, 30),
-            DiscountPercentage = 20m
+            DiscountPercentage = 20m,
         };
 
         _promotionServiceMock

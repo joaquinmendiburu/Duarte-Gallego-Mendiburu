@@ -23,9 +23,13 @@ public class PromotionsController(IPromotionService promotionService) : DarkKitc
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> UpdatePromotion(Guid id, [FromBody] UpdatePromotionRequest request)
+    [AuthorizationFilter(Permission.EditPromotion)]
+    public async Task<IActionResult> UpdatePromotion(
+        Guid id,
+        [FromBody] UpdatePromotionRequest request
+    )
     {
-        var r = await _promotionService.UpdatePromotion(id, request);
-        return Ok(r);
+        var response = await _promotionService.UpdatePromotion(id, request);
+        return Ok(response);
     }
 }
