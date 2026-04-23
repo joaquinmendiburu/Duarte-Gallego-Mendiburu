@@ -94,8 +94,7 @@ public class ProductService(
 
     public Task<ProductResponse> UpdateProduct(Guid id, UpdateProductRequest request, IReadOnlyList<Stream>? imageStreams)
     {
-        var product = _productRepository.Get(p => p.Id == id)
-            ?? throw new EntityNotFoundException("Product", id.ToString());
+        var product = _productRepository.Get(p => p.Id == id);
 
         product.Code = request.Code;
         product.Name = request.Name;
