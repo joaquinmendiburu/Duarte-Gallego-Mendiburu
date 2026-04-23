@@ -158,4 +158,46 @@ public class PromotionServiceTests
 
         _promotionRepositoryMock.Verify(r => r.Update(It.IsAny<Promotion>()), Times.Never);
     }
+
+    [TestMethod]
+    public async Task GetPromotions_WhenAdminAndIncludeAll_ShouldReturnAllPromotions()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var active = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Active",
+            ValidFrom = today.AddDays(-5),
+            ValidTo = today.AddDays(5),
+            DiscountPercentage = 10m,
+        };
+        var expired = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Expired",
+            ValidFrom = today.AddDays(-10),
+            ValidTo = today.AddDays(-1),
+            DiscountPercentage = 20m,
+        };
+        var promotions = new List<Promotion> { active, expired };
+        var request = new GetPromotionsRequest { IncludeAll = true };
+
+        _promotionRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>()))
+            .Returns(
+                (Expression<Func<Promotion, bool>> pred) =>
+                    promotions.Where(pred.Compile()).ToList()
+            );
+
+        _mapperMock
+            .Setup(m => m.Map<PromotionResponse>(active))
+            .Returns(new PromotionResponse { Id = active.Id, Name = active.Name });
+        _mapperMock
+            .Setup(m => m.Map<PromotionResponse>(expired))
+            .Returns(new PromotionResponse { Id = expired.Id, Name = expired.Name });
+
+        var response = await _service.GetPromotions(request, true);
+
+        Assert.AreEqual(2, response.Count);
+    }
 }
