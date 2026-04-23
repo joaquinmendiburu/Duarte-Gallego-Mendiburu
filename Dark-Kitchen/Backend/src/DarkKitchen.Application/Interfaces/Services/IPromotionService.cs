@@ -1,0 +1,9 @@
+using DarkKitchen.Application.DTOs.Promotion.Request;
+using DarkKitchen.Application.DTOs.Promotion.Response;
+
+namespace DarkKitchen.Application.Interfaces.Services;
+
+public interface IPromotionService
+{
+    Task<PromotionResponse> CreatePromotion(CreatePromotionRequest request);
+}
