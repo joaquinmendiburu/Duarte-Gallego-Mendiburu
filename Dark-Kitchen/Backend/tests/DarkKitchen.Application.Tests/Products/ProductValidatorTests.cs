@@ -224,4 +224,14 @@ public class ProductValidatorTests
 
         Assert.AreEqual("code", ex.Field);
     }
+
+    [TestMethod]
+    public void ValidateForUpdate_WhenNameIsEmpty_ShouldThrowValidationException()
+    {
+        var request = _validUpdateRequest with { Name = string.Empty };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForUpdate(request));
+
+        Assert.AreEqual("name", ex.Field);
+    }
 }
