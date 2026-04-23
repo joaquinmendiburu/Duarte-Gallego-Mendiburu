@@ -189,4 +189,104 @@ public class ProductsControllerTests
         Assert.IsInstanceOfType(result, typeof(ObjectResult));
         Assert.AreEqual(500, ((ObjectResult)result).StatusCode);
     }
+
+    [TestMethod]
+    public async Task Patch_WhenValidRequest_ShouldReturnOk()
+    {
+        var productId = Guid.NewGuid();
+        var expectedResponse = new ProductResponse
+        {
+            Id = productId,
+            Code = "BURG001",
+            Name = "Combo Burger XL",
+            Description = "Hamburguesa doble con papas fritas y bebida a elección",
+            ProductLine = "Combo burgers",
+            Category = "Parrilla",
+            Price = 490.00m,
+            IsActive = true,
+            ImageUrls = ["/api/v1/products/some-id/images/1"]
+        };
+
+        var updateRequest = new UpdateProductRequest
+        {
+            Code = "BURG001",
+            Name = "Combo Burger XL",
+            Description = "Hamburguesa doble con papas fritas y bebida a elección",
+            ProductLine = "Combo burgers",
+            Category = "Parrilla",
+            Price = 490.00m,
+            IsActive = true
+        };
+
+        _productServiceMock
+            .Setup(s => s.UpdateProduct(productId, It.IsAny<UpdateProductRequest>(), It.IsAny<IReadOnlyList<Stream>?>()))
+            .ReturnsAsync(expectedResponse);
+
+        var result = await _controller.UpdateProduct(productId, updateRequest, _validImages);
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var ok = (OkObjectResult)result;
+        Assert.AreEqual(200, ok.StatusCode);
+        Assert.AreEqual(expectedResponse, ok.Value);
+    }
+
+    [TestMethod]
+    public async Task Patch_WhenProductNotFound_ShouldReturnNotFound()
+    {
+        var productId = Guid.NewGuid();
+
+        _productServiceMock
+            .Setup(s => s.UpdateProduct(productId, It.IsAny<UpdateProductRequest>(), It.IsAny<IReadOnlyList<Stream>?>()))
+            .ThrowsAsync(new EntityNotFoundException("Product", productId.ToString()));
+
+        var result = await _controller.UpdateProduct(productId, new UpdateProductRequest(), _validImages);
+
+        Assert.IsInstanceOfType(result, typeof(NotFoundObjectResult));
+        Assert.AreEqual(404, ((NotFoundObjectResult)result).StatusCode);
+    }
+
+    [TestMethod]
+    public async Task Patch_WhenDuplicateCode_ShouldReturnConflict()
+    {
+        var productId = Guid.NewGuid();
+
+        _productServiceMock
+            .Setup(s => s.UpdateProduct(productId, It.IsAny<UpdateProductRequest>(), It.IsAny<IReadOnlyList<Stream>?>()))
+            .ThrowsAsync(new EntityAlreadyExistsException("Product", "Code 'BURG001'"));
+
+        var result = await _controller.UpdateProduct(productId, new UpdateProductRequest(), _validImages);
+
+        Assert.IsInstanceOfType(result, typeof(ConflictObjectResult));
+        Assert.AreEqual(409, ((ConflictObjectResult)result).StatusCode);
+    }
+
+    [TestMethod]
+    public async Task Patch_WhenValidationFails_ShouldReturnBadRequest()
+    {
+        var productId = Guid.NewGuid();
+
+        _productServiceMock
+            .Setup(s => s.UpdateProduct(productId, It.IsAny<UpdateProductRequest>(), It.IsAny<IReadOnlyList<Stream>?>()))
+            .ThrowsAsync(new ValidationException("code", "El código es inválido"));
+
+        var result = await _controller.UpdateProduct(productId, new UpdateProductRequest(), _validImages);
+
+        Assert.IsInstanceOfType(result, typeof(BadRequestObjectResult));
+        Assert.AreEqual(400, ((BadRequestObjectResult)result).StatusCode);
+    }
+
+    [TestMethod]
+    public async Task Patch_WhenUnexpectedError_ShouldReturnInternalServerError()
+    {
+        var productId = Guid.NewGuid();
+
+        _productServiceMock
+            .Setup(s => s.UpdateProduct(productId, It.IsAny<UpdateProductRequest>(), It.IsAny<IReadOnlyList<Stream>?>()))
+            .ThrowsAsync(new Exception("Unexpected error"));
+
+        var result = await _controller.UpdateProduct(productId, new UpdateProductRequest(), _validImages);
+
+        Assert.IsInstanceOfType(result, typeof(ObjectResult));
+        Assert.AreEqual(500, ((ObjectResult)result).StatusCode);
+    }
 }

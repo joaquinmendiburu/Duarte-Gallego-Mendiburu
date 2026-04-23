@@ -303,4 +303,161 @@ public class ProductServiceTests
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual("BURG001", result[0].Code);
     }
+
+    [TestMethod]
+    public async Task UpdateProduct_WhenProductExists_ShouldUpdateAndReturnResponse()
+    {
+        var productId = Guid.NewGuid();
+        var existingProduct = new Product
+        {
+            Id = productId,
+            Code = "BURG001",
+            Name = "Combo Burger XL",
+            Description = "Hamburguesa doble con papas fritas y bebida a elección",
+            ProductLine = "Combo burgers",
+            Category = "Parrilla",
+            Price = 490.00m,
+            IsActive = true
+        };
+
+        var updateRequest = new UpdateProductRequest
+        {
+            Code = "BURG002",
+            Name = "Combo Burger XXL",
+            Description = "Hamburguesa triple con papas fritas y bebida a elección",
+            ProductLine = "Combo burgers",
+            Category = "Parrilla",
+            Price = 590.00m,
+            IsActive = true
+        };
+
+        var expectedResponse = new ProductResponse
+        {
+            Id = productId,
+            Code = "BURG002",
+            Name = "Combo Burger XXL"
+        };
+
+        _productRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(existingProduct);
+
+        _productRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(false);
+
+        _mapperMock
+            .Setup(m => m.Map<ProductResponse>(existingProduct))
+            .Returns(expectedResponse);
+
+        var result = await _service.UpdateProduct(productId, updateRequest, null);
+
+        Assert.AreEqual(expectedResponse, result);
+        _productRepositoryMock.Verify(r => r.Update(existingProduct), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task UpdateProduct_WhenProductNotFound_ShouldThrowEntityNotFoundException()
+    {
+        var productId = Guid.NewGuid();
+
+        _productRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Throws(new EntityNotFoundException("Product", productId.ToString()));
+
+        await Assert.ThrowsExceptionAsync<EntityNotFoundException>(
+            () => _service.UpdateProduct(productId, new UpdateProductRequest(), null));
+
+        _productRepositoryMock.Verify(r => r.Update(It.IsAny<Product>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task UpdateProduct_WhenCodeAlreadyExists_ShouldThrowEntityAlreadyExistsException()
+    {
+        var productId = Guid.NewGuid();
+        var existingProduct = new Product { Id = productId, Code = "BURG001" };
+        var updateRequest = new UpdateProductRequest { Code = "BURG002" };
+
+        _productRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(existingProduct);
+
+        _productRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(true);
+
+        await Assert.ThrowsExceptionAsync<EntityAlreadyExistsException>(
+            () => _service.UpdateProduct(productId, updateRequest, null));
+
+        _productRepositoryMock.Verify(r => r.Update(It.IsAny<Product>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task UpdateProduct_WhenImagesProvided_ShouldReplaceImages()
+    {
+        var productId = Guid.NewGuid();
+        var existingProduct = new Product { Id = productId, Code = "BURG001" };
+        var newStream = new MemoryStream();
+        IReadOnlyList<Stream> newStreams = [newStream];
+
+        _productRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(existingProduct);
+
+        _productRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(false);
+
+        _imageStorageMock
+            .Setup(s => s.Save(productId, 1, newStream))
+            .ReturnsAsync($"products/{productId}/1.jpg");
+
+        _mapperMock
+            .Setup(m => m.Map<ProductResponse>(existingProduct))
+            .Returns(new ProductResponse { Id = productId });
+
+        await _service.UpdateProduct(productId, new UpdateProductRequest { Code = "BURG001" }, newStreams);
+
+        _imageStorageMock.Verify(s => s.DeleteAll(productId), Times.Once);
+        _productImageRepositoryMock.Verify(r => r.Add(It.Is<ProductImage>(i => i.ProductId == productId && i.Index == 1)), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task UpdateProduct_WhenNoImagesProvided_ShouldNotReplaceImages()
+    {
+        var productId = Guid.NewGuid();
+        var existingProduct = new Product { Id = productId, Code = "BURG001" };
+
+        _productRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(existingProduct);
+
+        _productRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(false);
+
+        _mapperMock
+            .Setup(m => m.Map<ProductResponse>(existingProduct))
+            .Returns(new ProductResponse { Id = productId });
+
+        await _service.UpdateProduct(productId, new UpdateProductRequest { Code = "BURG001" }, null);
+
+        _imageStorageMock.Verify(s => s.DeleteAll(It.IsAny<Guid>()), Times.Never);
+        _productImageRepositoryMock.Verify(r => r.Add(It.IsAny<ProductImage>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task UpdateProduct_WhenInvalidRequest_ShouldThrowValidationException()
+    {
+        var productId = Guid.NewGuid();
+
+        _validatorMock
+            .Setup(v => v.ValidateForUpdate(It.IsAny<UpdateProductRequest>()))
+            .Throws(new ValidationException("code", "El código es inválido"));
+
+        await Assert.ThrowsExceptionAsync<ValidationException>(
+            () => _service.UpdateProduct(productId, new UpdateProductRequest(), null));
+
+        _productRepositoryMock.Verify(r => r.Update(It.IsAny<Product>()), Times.Never);
+    }
 }
