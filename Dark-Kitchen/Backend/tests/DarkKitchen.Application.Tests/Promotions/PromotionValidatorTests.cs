@@ -128,4 +128,18 @@ public class PromotionValidatorTests
     {
         _validator.ValidateForCreation(_validRequest);
     }
+
+    [TestMethod]
+    public void ValidateForUpdate_WhenValidRequest_ShouldNotThrow()
+    {
+        var request = new UpdatePromotionRequest
+        {
+            Name = "Black Friday",
+            ValidFrom = "2026-06-01",
+            ValidTo = "2026-08-31",
+            DiscountPercentage = 15m
+        };
+
+        _validator.ValidateForUpdate(request);
+    }
 }
