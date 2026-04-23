@@ -57,7 +57,7 @@ public sealed class SessionService(
 
         if(user is null)
         {
-            throw new EntityNotFoundException("Credenciales inválidas");
+            throw new EntityNotFoundException("Invalid credentials");
         }
 
         var session = new Session { UserId = user.Id };
@@ -72,7 +72,7 @@ public sealed class SessionService(
 
         if(session is null)
         {
-            throw new EntityNotFoundException("Sesión no encontrada");
+            throw new EntityNotFoundException("Session not found");
         }
 
         _sessionRepository.Delete(session);
