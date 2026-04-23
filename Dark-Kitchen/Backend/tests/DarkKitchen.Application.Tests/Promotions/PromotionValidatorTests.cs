@@ -137,7 +137,7 @@ public class PromotionValidatorTests
             Name = "Black Friday",
             ValidFrom = "2026-06-01",
             ValidTo = "2026-08-31",
-            DiscountPercentage = 15m
+            DiscountPercentage = 15m,
         };
 
         _validator.ValidateForUpdate(request);

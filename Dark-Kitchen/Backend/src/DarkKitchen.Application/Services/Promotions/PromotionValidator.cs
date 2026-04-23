@@ -25,7 +25,19 @@ public sealed class PromotionValidator : ValidatorBase, IPromotionValidator
 
     public void ValidateForUpdate(UpdatePromotionRequest request)
     {
-        throw new NotImplementedException();
+        ValidateNullOrEmpty(request.Name, "name");
+        var validFrom = ValidateDateFormat(request.ValidFrom, "validFrom");
+        var validTo = ValidateDateFormat(request.ValidTo, "validTo");
+
+        if (validTo < validFrom)
+        {
+            throw new ValidationException(
+                "validTo",
+                "El campo validTo debe ser mayor o igual a validFrom"
+            );
+        }
+
+        ValidateDiscountPercentage(request.DiscountPercentage);
     }
 
     private static void ValidateDiscountPercentage(decimal value)
