@@ -122,4 +122,10 @@ public class PromotionValidatorTests
 
         _validator.ValidateForCreation(request);
     }
+
+    [TestMethod]
+    public void Validate_WhenValidRequest_ShouldNotThrow()
+    {
+        _validator.ValidateForCreation(_validRequest);
+    }
 }
