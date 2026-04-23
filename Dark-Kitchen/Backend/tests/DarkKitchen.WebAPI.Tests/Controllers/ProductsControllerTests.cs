@@ -111,7 +111,7 @@ public class ProductsControllerTests
         Assert.AreEqual(200, ((OkObjectResult)result).StatusCode);
     }
 
-        [TestMethod]
+    [TestMethod]
     public async Task Patch_WhenValidRequest_ShouldReturnOk()
     {
         var productId = Guid.NewGuid();
