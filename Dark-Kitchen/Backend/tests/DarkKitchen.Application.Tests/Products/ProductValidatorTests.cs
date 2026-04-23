@@ -324,4 +324,10 @@ public class ProductValidatorTests
 
         Assert.AreEqual("price", ex.Field);
     }
+
+    [TestMethod]
+    public void ValidateForUpdate_WhenValidRequest_ShouldNotThrow()
+    {
+        _validator.ValidateForUpdate(_validUpdateRequest);
+    }
 }
