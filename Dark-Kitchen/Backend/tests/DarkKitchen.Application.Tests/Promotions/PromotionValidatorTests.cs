@@ -29,8 +29,7 @@ public class PromotionValidatorTests
         var request = _validRequest with { Name = string.Empty };
 
         var ex = Assert.ThrowsException<ValidationException>(() =>
-            _validator.ValidateForCreation(request)
-        );
+            _validator.ValidateForCreation(request));
 
         Assert.AreEqual("name", ex.Field);
     }
@@ -41,8 +40,7 @@ public class PromotionValidatorTests
         var request = _validRequest with { ValidFrom = "not-a-date" };
 
         var ex = Assert.ThrowsException<ValidationException>(() =>
-            _validator.ValidateForCreation(request)
-        );
+            _validator.ValidateForCreation(request));
 
         Assert.AreEqual("validFrom", ex.Field);
     }
@@ -53,8 +51,7 @@ public class PromotionValidatorTests
         var request = _validRequest with { ValidTo = "not-a-date" };
 
         var ex = Assert.ThrowsException<ValidationException>(() =>
-            _validator.ValidateForCreation(request)
-        );
+            _validator.ValidateForCreation(request));
 
         Assert.AreEqual("validTo", ex.Field);
     }
@@ -65,8 +62,7 @@ public class PromotionValidatorTests
         var request = _validRequest with { ValidFrom = "2026-08-31", ValidTo = "2026-06-01" };
 
         var ex = Assert.ThrowsException<ValidationException>(() =>
-            _validator.ValidateForCreation(request)
-        );
+            _validator.ValidateForCreation(request));
 
         Assert.AreEqual("validTo", ex.Field);
     }
@@ -85,8 +81,7 @@ public class PromotionValidatorTests
         var request = _validRequest with { DiscountPercentage = 0m };
 
         var ex = Assert.ThrowsException<ValidationException>(() =>
-            _validator.ValidateForCreation(request)
-        );
+            _validator.ValidateForCreation(request));
 
         Assert.AreEqual("discountPercentage", ex.Field);
     }
@@ -97,8 +92,7 @@ public class PromotionValidatorTests
         var request = _validRequest with { DiscountPercentage = -1m };
 
         var ex = Assert.ThrowsException<ValidationException>(() =>
-            _validator.ValidateForCreation(request)
-        );
+            _validator.ValidateForCreation(request));
 
         Assert.AreEqual("discountPercentage", ex.Field);
     }
@@ -109,8 +103,7 @@ public class PromotionValidatorTests
         var request = _validRequest with { DiscountPercentage = 101m };
 
         var ex = Assert.ThrowsException<ValidationException>(() =>
-            _validator.ValidateForCreation(request)
-        );
+            _validator.ValidateForCreation(request));
 
         Assert.AreEqual("discountPercentage", ex.Field);
     }

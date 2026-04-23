@@ -27,8 +27,7 @@ public class PromotionsController(IPromotionService promotionService) : DarkKitc
     [AuthorizationFilter(Permission.EditPromotion)]
     public async Task<IActionResult> UpdatePromotion(
         Guid id,
-        [FromBody] UpdatePromotionRequest request
-    )
+        [FromBody] UpdatePromotionRequest request)
     {
         var response = await _promotionService.UpdatePromotion(id, request);
         return Ok(response);

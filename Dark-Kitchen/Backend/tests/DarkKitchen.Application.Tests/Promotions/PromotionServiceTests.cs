@@ -31,8 +31,7 @@ public class PromotionServiceTests
         _service = new PromotionService(
             _promotionRepositoryMock.Object,
             _mapperMock.Object,
-            _validatorMock.Object
-        );
+            _validatorMock.Object);
 
         _promotionRepositoryMock
             .Setup(r => r.Add(It.IsAny<Promotion>()))
@@ -61,8 +60,7 @@ public class PromotionServiceTests
                         ValidFrom = p.ValidFrom,
                         ValidTo = p.ValidTo,
                         DiscountPercentage = p.DiscountPercentage,
-                    }
-            );
+                    });
 
         var response = await _service.CreatePromotion(_validRequest);
 
@@ -79,8 +77,7 @@ public class PromotionServiceTests
             .Throws(new ValidationException("name", "El campo name es requerido"));
 
         await Assert.ThrowsExceptionAsync<ValidationException>(() =>
-            _service.CreatePromotion(_validRequest)
-        );
+            _service.CreatePromotion(_validRequest));
 
         _promotionRepositoryMock.Verify(r => r.Add(It.IsAny<Promotion>()), Times.Never);
     }
@@ -137,8 +134,7 @@ public class PromotionServiceTests
             .Throws(new ValidationException("name", "El campo name es requerido"));
 
         await Assert.ThrowsExceptionAsync<ValidationException>(() =>
-            _service.UpdatePromotion(id, new UpdatePromotionRequest())
-        );
+            _service.UpdatePromotion(id, new UpdatePromotionRequest()));
 
         _promotionRepositoryMock.Verify(r => r.Update(It.IsAny<Promotion>()), Times.Never);
     }
@@ -153,8 +149,7 @@ public class PromotionServiceTests
             .Throws(new EntityNotFoundException("Promotion", id.ToString()));
 
         await Assert.ThrowsExceptionAsync<EntityNotFoundException>(() =>
-            _service.UpdatePromotion(id, new UpdatePromotionRequest())
-        );
+            _service.UpdatePromotion(id, new UpdatePromotionRequest()));
 
         _promotionRepositoryMock.Verify(r => r.Update(It.IsAny<Promotion>()), Times.Never);
     }
@@ -186,8 +181,7 @@ public class PromotionServiceTests
             .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>()))
             .Returns(
                 (Expression<Func<Promotion, bool>> pred) =>
-                    promotions.Where(pred.Compile()).ToList()
-            );
+                    promotions.Where(pred.Compile()).ToList());
 
         _mapperMock
             .Setup(m => m.Map<PromotionResponse>(active))
@@ -228,8 +222,7 @@ public class PromotionServiceTests
             .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>()))
             .Returns(
                 (Expression<Func<Promotion, bool>> pred) =>
-                    promotions.Where(pred.Compile()).ToList()
-            );
+                    promotions.Where(pred.Compile()).ToList());
 
         _mapperMock
             .Setup(m => m.Map<PromotionResponse>(active))
@@ -268,8 +261,7 @@ public class PromotionServiceTests
             .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>()))
             .Returns(
                 (Expression<Func<Promotion, bool>> pred) =>
-                    promotions.Where(pred.Compile()).ToList()
-            );
+                    promotions.Where(pred.Compile()).ToList());
 
         _mapperMock
             .Setup(m => m.Map<PromotionResponse>(active))
@@ -307,8 +299,7 @@ public class PromotionServiceTests
             .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>()))
             .Returns(
                 (Expression<Func<Promotion, bool>> pred) =>
-                    promotions.Where(pred.Compile()).ToList()
-            );
+                    promotions.Where(pred.Compile()).ToList());
 
         _mapperMock
             .Setup(m => m.Map<PromotionResponse>(junePromotion))
@@ -347,8 +338,7 @@ public class PromotionServiceTests
             .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>()))
             .Returns(
                 (Expression<Func<Promotion, bool>> pred) =>
-                    promotions.Where(pred.Compile()).ToList()
-            );
+                    promotions.Where(pred.Compile()).ToList());
 
         _mapperMock
             .Setup(m => m.Map<PromotionResponse>(activeToday))
@@ -366,7 +356,6 @@ public class PromotionServiceTests
         var request = new GetPromotionsRequest { Date = "not-a-date" };
 
         await Assert.ThrowsExceptionAsync<ValidationException>(() =>
-            _service.GetPromotions(request, false)
-        );
+            _service.GetPromotions(request, false));
     }
 }

@@ -55,26 +55,24 @@ public class PromotionService(
         var includeAll = isAdmin && request.IncludeAll;
         var effectiveDate = ParseEffectiveDate(request.Date);
         var promotions = _promotionRepository.GetAll(p =>
-            includeAll || (effectiveDate >= p.ValidFrom && effectiveDate <= p.ValidTo)
-        );
+            includeAll || (effectiveDate >= p.ValidFrom && effectiveDate <= p.ValidTo));
         return Task.FromResult(promotions.Select(_mapper.Map<PromotionResponse>).ToList());
     }
 
     private static DateOnly ParseEffectiveDate(string? date)
     {
-        if (string.IsNullOrEmpty(date))
+        if(string.IsNullOrEmpty(date))
         {
             return DateOnly.FromDateTime(DateTime.Today);
         }
 
-        if (
+        if(
             !DateOnly.TryParseExact(
                 date,
                 "yyyy-MM-dd",
                 null,
                 System.Globalization.DateTimeStyles.None,
-                out var parsed
-            )
+                out var parsed)
         )
         {
             throw new ValidationException("date", "El campo date debe tener el formato yyyy-MM-dd");
