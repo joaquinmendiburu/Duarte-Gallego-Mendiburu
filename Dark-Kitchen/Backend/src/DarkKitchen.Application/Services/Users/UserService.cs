@@ -79,21 +79,16 @@ public class UserService(
         return await Task.FromResult(_mapper.Map<List<UserResponse>>(users));
     }
 
-    public Task<UserResponse> UpdateUser(Guid id, UpdateUserRequest request, Guid currentUserId)
+    public async Task<UserResponse> UpdateUser(Guid id, UpdateUserRequest request, Guid currentUserId)
     {
         if(id == currentUserId)
         {
             throw new SelfModificationException();
         }
 
+        var user = _userRepository.Get(u => u.Id == id && !u.IsDeleted);
+
         _validator.ValidateForUserUpdate(request);
-
-        var user = _userRepository.Get(u => u.Id == id);
-
-        if(user.IsDeleted)
-        {
-            throw new EntityNotFoundException($"User with Id '{id}' not found");
-        }
 
         if(!string.IsNullOrEmpty(request.Email) &&
             _userRepository.Exist(u => u.Email == request.Email && u.Id != id))
@@ -101,6 +96,37 @@ public class UserService(
             throw new EntityAlreadyExistsException("User", $"Email '{request.Email}'");
         }
 
+        ApplyUpdates(user, request);
+
+        _userRepository.Update(user);
+        return await Task.FromResult(_mapper.Map<UserResponse>(user));
+    }
+
+    public async Task DeleteUser(Guid id, Guid currentUserId)
+    {
+        if(id == currentUserId)
+        {
+            throw new SelfDeletionException();
+        }
+
+        var user = _userRepository.Get(u => u.Id == id && !u.IsDeleted);
+
+        user.IsDeleted = true;
+        _userRepository.Update(user);
+        await Task.CompletedTask;
+    }
+
+    private static Expression<Func<User, bool>> BuildUsersFilter(string[]? roles, string? firstName, string? lastName)
+    {
+        return u =>
+        !u.IsDeleted &&
+        (roles == null || roles.Length == 0 || roles.Contains(u.Role.ToString())) &&
+        (string.IsNullOrWhiteSpace(firstName) || u.FirstName.ToUpper().Contains(firstName.ToUpper())) &&
+        (string.IsNullOrWhiteSpace(lastName) || u.LastName.ToUpper().Contains(lastName.ToUpper()));
+    }
+
+    private static void ApplyUpdates(User user, UpdateUserRequest request)
+    {
         if(!string.IsNullOrEmpty(request.FirstName))
         {
             user.FirstName = request.FirstName;
@@ -130,36 +156,5 @@ public class UserService(
         {
             user.Password = request.Password;
         }
-
-        _userRepository.Update(user);
-        return Task.FromResult(_mapper.Map<UserResponse>(user));
-    }
-
-    public Task DeleteUser(Guid id, Guid currentUserId)
-    {
-        if(id == currentUserId)
-        {
-            throw new SelfDeletionException();
-        }
-
-        var user = _userRepository.Get(u => u.Id == id);
-
-        if(user.IsDeleted)
-        {
-            throw new EntityNotFoundException($"User with Id '{id}' not found");
-        }
-
-        user.IsDeleted = true;
-        _userRepository.Update(user);
-        return Task.CompletedTask;
-    }
-
-    private static Expression<Func<User, bool>> BuildUsersFilter(string[]? roles, string? firstName, string? lastName)
-    {
-        return u =>
-        !u.IsDeleted &&
-        (roles == null || roles.Length == 0 || roles.Contains(u.Role.ToString())) &&
-        (string.IsNullOrWhiteSpace(firstName) || u.FirstName.ToUpper().Contains(firstName.ToUpper())) &&
-        (string.IsNullOrWhiteSpace(lastName) || u.LastName.ToUpper().Contains(lastName.ToUpper()));
     }
 }

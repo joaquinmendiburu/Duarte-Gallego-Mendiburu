@@ -551,7 +551,7 @@ public class UserServiceTests
 
         _userRepositoryMock
             .Setup(r => r.Get(It.IsAny<Expression<Func<User, bool>>>()))
-            .Returns(deletedUser);
+            .Throws(new EntityNotFoundException($"Entity User not found"));
 
         await Assert.ThrowsExceptionAsync<EntityNotFoundException>(
             () => _service.UpdateUser(id, new UpdateUserRequest
@@ -727,27 +727,24 @@ public class UserServiceTests
 
     [TestMethod]
     [ExpectedException(typeof(EntityNotFoundException))]
-    public void DeleteUser_WhenUserNotFound_ShouldThrowEntityNotFoundException()
+    public async Task DeleteUser_WhenUserNotFound_ShouldThrowEntityNotFoundException()
     {
         _userRepositoryMock
             .Setup(r => r.Get(It.IsAny<Expression<Func<User, bool>>>()))
             .Throws(new EntityNotFoundException("Entity User not found"));
 
-        _service.DeleteUser(Guid.NewGuid(), Guid.NewGuid());
+        await _service.DeleteUser(Guid.NewGuid(), Guid.NewGuid());
     }
 
     [TestMethod]
     [ExpectedException(typeof(EntityNotFoundException))]
-    public void DeleteUser_WhenUserAlreadyDeleted_ShouldThrowEntityNotFoundException()
+    public async Task DeleteUser_WhenUserAlreadyDeleted_ShouldThrowEntityNotFoundException()
     {
-        var id = Guid.NewGuid();
-        var user = new User { Id = id, IsDeleted = true };
-
         _userRepositoryMock
             .Setup(r => r.Get(It.IsAny<Expression<Func<User, bool>>>()))
-            .Returns(user);
+            .Throws(new EntityNotFoundException("Entity User not found"));
 
-        _service.DeleteUser(id, Guid.NewGuid());
+        await _service.DeleteUser(Guid.NewGuid(), Guid.NewGuid());
     }
 
     [TestMethod]
