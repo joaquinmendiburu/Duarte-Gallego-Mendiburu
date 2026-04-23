@@ -1,7 +1,10 @@
 using DarkKitchen.Application.DTOs.Promotion.Request;
 using DarkKitchen.Application.DTOs.Promotion.Response;
 using DarkKitchen.Application.Interfaces.Services;
+using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.Enums;
 using DarkKitchen.WebAPI.Controllers;
+using DarkKitchen.WebAPI.Filters.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
@@ -81,6 +84,37 @@ public class PromotionsControllerTests
             .ReturnsAsync(expectedResponse);
 
         var result = await _controller.UpdatePromotion(id, request);
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var ok = (OkObjectResult)result;
+        Assert.AreEqual(200, ok.StatusCode);
+        Assert.AreEqual(expectedResponse, ok.Value);
+    }
+
+    [TestMethod]
+    public async Task Get_WhenValidRequest_ShouldReturnOk()
+    {
+        _controller.ControllerContext.HttpContext.Items[Item.UserLogged] = new User
+        {
+            Role = Roles.Admin,
+        };
+        var expectedResponse = new List<PromotionResponse>
+        {
+            new()
+            {
+                Id = Guid.NewGuid(),
+                Name = "Black Friday",
+                ValidFrom = new DateOnly(2026, 6, 1),
+                ValidTo = new DateOnly(2026, 8, 31),
+                DiscountPercentage = 15m,
+            },
+        };
+
+        _promotionServiceMock
+            .Setup(s => s.GetPromotions(It.IsAny<GetPromotionsRequest>(), true))
+            .ReturnsAsync(expectedResponse);
+
+        var result = await _controller.GetPromotions(new GetPromotionsRequest());
 
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         var ok = (OkObjectResult)result;
