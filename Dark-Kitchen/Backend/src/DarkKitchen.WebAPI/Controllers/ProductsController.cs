@@ -62,19 +62,19 @@ public class ProductsController(IProductService productService) : ControllerBase
             var response = await _productService.UpdateProduct(id, request, streams);
             return Ok(response);
         }
-        catch (ValidationException ex)
+        catch(ValidationException ex)
         {
             return BadRequest(new { type = "VALIDATION_ERROR", message = ex.Message });
         }
-        catch (EntityAlreadyExistsException ex)
+        catch(EntityAlreadyExistsException ex)
         {
             return Conflict(new { type = "DUPLICATE_CODE", message = ex.Message });
         }
-        catch (EntityNotFoundException ex)
+        catch(EntityNotFoundException ex)
         {
             return NotFound(new { type = "NOT_FOUND", message = ex.Message });
         }
-        catch (Exception)
+        catch(Exception)
         {
             return StatusCode(500, new { type = "INTERNAL_ERROR", message = "Ocurrió un error inesperado" });
         }
