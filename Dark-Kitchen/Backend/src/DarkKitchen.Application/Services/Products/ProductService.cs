@@ -94,7 +94,19 @@ public class ProductService(
 
     public Task<ProductResponse> UpdateProduct(Guid id, UpdateProductRequest request, IReadOnlyList<Stream>? imageStreams)
     {
-        throw new NotImplementedException();
+        var product = _productRepository.Get(p => p.Id == id);
+
+        product.Code = request.Code;
+        product.Name = request.Name;
+        product.Description = request.Description;
+        product.ProductLine = request.ProductLine;
+        product.Category = request.Category;
+        product.Price = request.Price;
+        product.IsActive = request.IsActive;
+
+        _productRepository.Update(product);
+
+        return Task.FromResult(_mapper.Map<ProductResponse>(product));
     }
 
     public async Task<byte[]> GetProductImage(Guid productId, int index)
