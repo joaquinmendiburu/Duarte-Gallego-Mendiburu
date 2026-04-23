@@ -36,15 +36,15 @@ public class PromotionService(
 
     public async Task<PromotionResponse> UpdatePromotion(Guid id, UpdatePromotionRequest request)
     {
-        var p = _promotionRepository.Get(prom => prom.Id == id);
+        var promotion = _promotionRepository.Get(p => p.Id == id);
 
-        p.Name = request.Name;
-        p.ValidFrom = DateOnly.ParseExact(request.ValidFrom, "yyyy-MM-dd", null);
-        p.ValidTo = DateOnly.ParseExact(request.ValidTo, "yyyy-MM-dd", null);
-        p.DiscountPercentage = request.DiscountPercentage;
+        promotion.Name = request.Name;
+        promotion.ValidFrom = DateOnly.ParseExact(request.ValidFrom, "yyyy-MM-dd", null);
+        promotion.ValidTo = DateOnly.ParseExact(request.ValidTo, "yyyy-MM-dd", null);
+        promotion.DiscountPercentage = request.DiscountPercentage;
 
-        _promotionRepository.Update(p);
-        return await Task.FromResult(_mapper.Map<PromotionResponse>(p));
+        _promotionRepository.Update(promotion);
+        return await Task.FromResult(_mapper.Map<PromotionResponse>(promotion));
     }
 
     public Task<List<PromotionResponse>> GetPromotions(GetPromotionsRequest request, bool isAdmin)
