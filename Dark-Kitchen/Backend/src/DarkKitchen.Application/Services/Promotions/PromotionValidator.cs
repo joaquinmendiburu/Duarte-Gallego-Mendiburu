@@ -27,6 +27,14 @@ public sealed class PromotionValidator : ValidatorBase, IPromotionValidator
                 "El campo discountPercentage debe ser mayor a 0"
             );
         }
+
+        if (request.DiscountPercentage > 100)
+        {
+            throw new ValidationException(
+                "discountPercentage",
+                "El campo discountPercentage debe ser menor o igual a 100"
+            );
+        }
     }
 
     public void ValidateForUpdate(UpdatePromotionRequest request)
