@@ -200,4 +200,44 @@ public class PromotionServiceTests
 
         Assert.AreEqual(2, response.Count);
     }
+
+    [TestMethod]
+    public async Task GetPromotions_WhenAdminWithoutIncludeAll_ShouldReturnOnlyActivePromotions()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var active = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Active",
+            ValidFrom = today.AddDays(-5),
+            ValidTo = today.AddDays(5),
+            DiscountPercentage = 10m,
+        };
+        var expired = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Expired",
+            ValidFrom = today.AddDays(-10),
+            ValidTo = today.AddDays(-1),
+            DiscountPercentage = 20m,
+        };
+        var promotions = new List<Promotion> { active, expired };
+        var request = new GetPromotionsRequest { IncludeAll = false };
+
+        _promotionRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>()))
+            .Returns(
+                (Expression<Func<Promotion, bool>> pred) =>
+                    promotions.Where(pred.Compile()).ToList()
+            );
+
+        _mapperMock
+            .Setup(m => m.Map<PromotionResponse>(active))
+            .Returns(new PromotionResponse { Id = active.Id, Name = active.Name });
+
+        var response = await _service.GetPromotions(request, true);
+
+        Assert.AreEqual(1, response.Count);
+        Assert.AreEqual(active.Id, response[0].Id);
+    }
 }
