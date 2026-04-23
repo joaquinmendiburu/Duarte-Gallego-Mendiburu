@@ -70,4 +70,12 @@ public class PromotionValidatorTests
 
         Assert.AreEqual("validTo", ex.Field);
     }
+
+    [TestMethod]
+    public void Validate_WhenValidToEqualsValidFrom_ShouldNotThrow()
+    {
+        var request = _validRequest with { ValidFrom = "2026-06-01", ValidTo = "2026-06-01" };
+
+        _validator.ValidateForCreation(request);
+    }
 }
