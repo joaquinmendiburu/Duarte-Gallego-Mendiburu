@@ -172,4 +172,22 @@ public class ProductValidatorTests
     {
         _validator.ValidateForCreation(_validRequest);
     }
+
+    [TestMethod]
+    public void ValidateForUpdate_WhenCodeIsEmpty_ShouldThrowValidationException()
+    {
+        var request = new UpdateProductRequest
+        {
+            Code = string.Empty,
+            Name = "Combo Burger XL",
+            Description = "Hamburguesa doble con papas fritas y bebida a elección",
+            ProductLine = "Combo burgers",
+            Category = "Parrilla",
+            Price = 490.00m
+        };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForUpdate(request));
+
+        Assert.AreEqual("code", ex.Field);
+    }
 }
