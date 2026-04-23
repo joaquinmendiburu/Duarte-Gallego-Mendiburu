@@ -55,4 +55,36 @@ public class PromotionsControllerTests
         Assert.AreEqual(201, created.StatusCode);
         Assert.AreEqual(expectedResponse, created.Value);
     }
+
+    [TestMethod]
+    public async Task Put_WhenValidRequest_ShouldReturnOk()
+    {
+        var id = Guid.NewGuid();
+        var request = new UpdatePromotionRequest
+        {
+            Name = "Black Friday Updated",
+            ValidFrom = "2026-06-01",
+            ValidTo = "2026-09-30",
+            DiscountPercentage = 20m
+        };
+        var expectedResponse = new PromotionResponse
+        {
+            Id = id,
+            Name = "Black Friday Updated",
+            ValidFrom = new DateOnly(2026, 6, 1),
+            ValidTo = new DateOnly(2026, 9, 30),
+            DiscountPercentage = 20m
+        };
+
+        _promotionServiceMock
+            .Setup(s => s.UpdatePromotion(id, It.IsAny<UpdatePromotionRequest>()))
+            .ReturnsAsync(expectedResponse);
+
+        var result = await _controller.UpdatePromotion(id, request);
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var ok = (OkObjectResult)result;
+        Assert.AreEqual(200, ok.StatusCode);
+        Assert.AreEqual(expectedResponse, ok.Value);
+    }
 }
