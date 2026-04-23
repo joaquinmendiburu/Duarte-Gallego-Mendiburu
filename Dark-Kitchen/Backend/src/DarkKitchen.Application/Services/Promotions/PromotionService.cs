@@ -4,6 +4,7 @@ using DarkKitchen.Application.DTOs.Promotion.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.Exceptions;
 using DarkKitchen.Domain.Interfaces;
 
 namespace DarkKitchen.Application.Services.Promotions;
@@ -52,9 +53,16 @@ public class PromotionService(
     public Task<List<PromotionResponse>> GetPromotions(GetPromotionsRequest request, bool isAdmin)
     {
         var includeAll = isAdmin && request.IncludeAll;
-        var effectiveDate = string.IsNullOrEmpty(request.Date)
-            ? DateOnly.FromDateTime(DateTime.Today)
-            : DateOnly.ParseExact(request.Date, "yyyy-MM-dd", null);
+        DateOnly effectiveDate;
+        if (string.IsNullOrEmpty(request.Date))
+        {
+            effectiveDate = DateOnly.FromDateTime(DateTime.Today);
+        }
+        else if (!DateOnly.TryParseExact(request.Date, "yyyy-MM-dd", null, System.Globalization.DateTimeStyles.None, out effectiveDate))
+        {
+            throw new ValidationException("date", "El campo date debe tener el formato yyyy-MM-dd");
+        }
+
         var promotions = _promotionRepository.GetAll(p =>
             includeAll || (effectiveDate >= p.ValidFrom && effectiveDate <= p.ValidTo)
         );
