@@ -280,4 +280,43 @@ public class PromotionServiceTests
         Assert.AreEqual(1, response.Count);
         Assert.AreEqual(active.Id, response[0].Id);
     }
+
+    [TestMethod]
+    public async Task GetPromotions_WhenDateProvided_ShouldFilterByProvidedDate()
+    {
+        var junePromotion = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Promo Junio",
+            ValidFrom = new DateOnly(2026, 6, 1),
+            ValidTo = new DateOnly(2026, 6, 30),
+            DiscountPercentage = 15m,
+        };
+        var aprilPromotion = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Promo Abril",
+            ValidFrom = new DateOnly(2026, 4, 1),
+            ValidTo = new DateOnly(2026, 4, 30),
+            DiscountPercentage = 10m,
+        };
+        var promotions = new List<Promotion> { junePromotion, aprilPromotion };
+        var request = new GetPromotionsRequest { Date = "2026-06-15" };
+
+        _promotionRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>()))
+            .Returns(
+                (Expression<Func<Promotion, bool>> pred) =>
+                    promotions.Where(pred.Compile()).ToList()
+            );
+
+        _mapperMock
+            .Setup(m => m.Map<PromotionResponse>(junePromotion))
+            .Returns(new PromotionResponse { Id = junePromotion.Id, Name = junePromotion.Name });
+
+        var response = await _service.GetPromotions(request, false);
+
+        Assert.AreEqual(1, response.Count);
+        Assert.AreEqual(junePromotion.Id, response[0].Id);
+    }
 }
