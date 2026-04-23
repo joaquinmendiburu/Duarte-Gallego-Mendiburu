@@ -9,6 +9,7 @@ public class ProductValidatorTests
 {
     private ProductValidator _validator = null!;
     private CreateProductRequest _validRequest = null!;
+    private UpdateProductRequest _validUpdateRequest = null!;
 
     [TestInitialize]
     public void Setup()
@@ -16,6 +17,17 @@ public class ProductValidatorTests
         _validator = new ProductValidator();
 
         _validRequest = new CreateProductRequest
+        {
+            Code = "BURG1",
+            Name = "Combo Burger XL",
+            Description = "Hamburguesa doble con papas fritas y bebida a elección",
+            ProductLine = "Combo burgers",
+            Category = "Parrilla",
+            Price = 490.00m,
+            IsActive = true
+        };
+
+        _validUpdateRequest = new UpdateProductRequest
         {
             Code = "BURG1",
             Name = "Combo Burger XL",
@@ -176,15 +188,17 @@ public class ProductValidatorTests
     [TestMethod]
     public void ValidateForUpdate_WhenCodeIsEmpty_ShouldThrowValidationException()
     {
-        var request = new UpdateProductRequest
-        {
-            Code = string.Empty,
-            Name = "Combo Burger XL",
-            Description = "Hamburguesa doble con papas fritas y bebida a elección",
-            ProductLine = "Combo burgers",
-            Category = "Parrilla",
-            Price = 490.00m
-        };
+        var request = _validUpdateRequest with { Code = string.Empty };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForUpdate(request));
+
+        Assert.AreEqual("code", ex.Field);
+    }
+
+    [TestMethod]
+    public void ValidateForUpdate_WhenCodeIsTooShort_ShouldThrowValidationException()
+    {
+        var request = _validUpdateRequest with { Code = "BUR" };
 
         var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForUpdate(request));
 
