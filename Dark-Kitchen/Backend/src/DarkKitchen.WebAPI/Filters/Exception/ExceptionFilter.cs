@@ -12,7 +12,7 @@ public sealed class ExceptionFilter : IExceptionFilter
         [typeof(ValidationException)] = (StatusCodes.Status400BadRequest, "VALIDATION_ERROR"),
         [typeof(EntityNotFoundException)] = (StatusCodes.Status404NotFound, "NOT_FOUND"),
         [typeof(EntityAlreadyExistsException)] = (StatusCodes.Status409Conflict, "DUPLICATE_EMAIL"),
-        [typeof(SelfModificationException)] = (StatusCodes.Status403Forbidden, "FORBIDDEN"),
+        [typeof(SelfModificationException)] = (StatusCodes.Status403Forbidden, "SELF_MODIFICATION"),
     };
 
     public void OnException(ExceptionContext context)
