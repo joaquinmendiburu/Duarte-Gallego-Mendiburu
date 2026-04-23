@@ -9,6 +9,7 @@ public sealed class PromotionValidator : ValidatorBase, IPromotionValidator
     {
         ValidateNullOrEmpty(request.Name, "name");
         ValidateDateFormat(request.ValidFrom, "validFrom");
+        ValidateDateFormat(request.ValidTo, "validTo");
     }
 
     public void ValidateForUpdate(UpdatePromotionRequest request)
