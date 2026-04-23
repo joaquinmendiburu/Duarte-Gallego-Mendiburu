@@ -30,15 +30,8 @@ public class ProductsController(IProductService productService) : DarkKitchenCon
     [AuthorizationFilter(Permission.GetProducts)]
     public async Task<IActionResult> GetProducts([FromQuery] GetProductsRequest request)
     {
-        try
-        {
-            var products = await _productService.GetProducts(request);
-            return Ok(products);
-        }
-        catch(Exception)
-        {
-            return StatusCode(500, new { type = "INTERNAL_ERROR", message = "Ocurrió un error inesperado" });
-        }
+        var products = await _productService.GetProducts(request);
+        return Ok(products);
     }
 
     [HttpPatch("{id}")]
