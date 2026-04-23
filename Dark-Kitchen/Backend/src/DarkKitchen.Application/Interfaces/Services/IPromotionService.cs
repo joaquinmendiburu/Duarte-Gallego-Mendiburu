@@ -7,4 +7,5 @@ public interface IPromotionService
 {
     Task<PromotionResponse> CreatePromotion(CreatePromotionRequest request);
     Task<PromotionResponse> UpdatePromotion(Guid id, UpdatePromotionRequest request);
+    Task<List<PromotionResponse>> GetPromotions(GetPromotionsRequest request, bool isAdmin);
 }

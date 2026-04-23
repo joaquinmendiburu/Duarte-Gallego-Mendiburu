@@ -1,6 +1,7 @@
 using DarkKitchen.Application.DTOs.Promotion.Request;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Services.Sessions;
+using DarkKitchen.Domain.Enums;
 using DarkKitchen.WebAPI.Filters.Authentication;
 using DarkKitchen.WebAPI.Filters.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -31,5 +32,13 @@ public class PromotionsController(IPromotionService promotionService) : DarkKitc
     {
         var response = await _promotionService.UpdatePromotion(id, request);
         return Ok(response);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> GetPromotions([FromQuery] GetPromotionsRequest request)
+    {
+        var u = GetUserLogged();
+        var r = await _promotionService.GetPromotions(request, u.Role == Roles.Admin);
+        return Ok(r);
     }
 }
