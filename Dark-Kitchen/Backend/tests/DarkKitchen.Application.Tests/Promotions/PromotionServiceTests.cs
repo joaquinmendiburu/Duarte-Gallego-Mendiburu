@@ -411,4 +411,26 @@ public class PromotionServiceTests
 
         _promotionRepositoryMock.Verify(r => r.Update(It.IsAny<Promotion>()), Times.Never);
     }
+
+    [TestMethod]
+    public async Task AssociateProduct_WhenProductNotFound_ShouldThrowEntityNotFoundException()
+    {
+        var promotionId = Guid.NewGuid();
+        var productId = Guid.NewGuid();
+        var request = new AssociateProductRequest { ProductId = productId };
+        var promotion = new Promotion { Id = promotionId };
+
+        _promotionRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Promotion, bool>>>()))
+            .Returns(promotion);
+
+        _productRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Throws(new EntityNotFoundException("Product", productId.ToString()));
+
+        await Assert.ThrowsExceptionAsync<EntityNotFoundException>(() =>
+            _service.AssociateProduct(promotionId, request));
+
+        _promotionRepositoryMock.Verify(r => r.Update(It.IsAny<Promotion>()), Times.Never);
+    }
 }
