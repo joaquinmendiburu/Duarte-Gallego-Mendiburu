@@ -11,5 +11,6 @@ public class PromotionProfile : Profile
     public PromotionProfile()
     {
         CreateMap<Promotion, PromotionResponse>();
+        CreateMap<Promotion, PromotionWithProductsResponse>();
     }
 }

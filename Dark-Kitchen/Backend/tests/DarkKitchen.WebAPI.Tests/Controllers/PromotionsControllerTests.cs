@@ -1,8 +1,10 @@
+using DarkKitchen.Application.DTOs.Product.Response;
 using DarkKitchen.Application.DTOs.Promotion.Request;
 using DarkKitchen.Application.DTOs.Promotion.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Domain.Entities;
 using DarkKitchen.Domain.Enums;
+using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.WebAPI.Controllers;
 using DarkKitchen.WebAPI.Filters.Authentication;
 using Microsoft.AspNetCore.Http;
@@ -89,6 +91,61 @@ public class PromotionsControllerTests
         var ok = (OkObjectResult)result;
         Assert.AreEqual(200, ok.StatusCode);
         Assert.AreEqual(expectedResponse, ok.Value);
+    }
+
+    [TestMethod]
+    public async Task PostProducts_WhenValidRequest_ShouldReturnOk()
+    {
+        var promotionId = Guid.NewGuid();
+        var request = new AssociateProductRequest { ProductId = Guid.NewGuid() };
+        var expectedResponse = new PromotionWithProductsResponse
+        {
+            Id = promotionId,
+            Name = "Black Friday",
+            DiscountPercentage = 15m,
+            ValidFrom = new DateOnly(2026, 6, 1),
+            ValidTo = new DateOnly(2026, 8, 31),
+            Products = [new ProductResponse { Id = request.ProductId, Code = "BURG001", Name = "Combo Burger XL" }],
+        };
+
+        _promotionServiceMock
+            .Setup(s => s.AssociateProduct(promotionId, request))
+            .ReturnsAsync(expectedResponse);
+
+        var result = await _controller.AssociateProduct(promotionId, request);
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var ok = (OkObjectResult)result;
+        Assert.AreEqual(200, ok.StatusCode);
+        Assert.AreEqual(expectedResponse, ok.Value);
+    }
+
+    [TestMethod]
+    public async Task PostProducts_WhenPromotionOrProductNotFound_ShouldThrowEntityNotFoundException()
+    {
+        var promotionId = Guid.NewGuid();
+        var request = new AssociateProductRequest { ProductId = Guid.NewGuid() };
+
+        _promotionServiceMock
+            .Setup(s => s.AssociateProduct(promotionId, request))
+            .ThrowsAsync(new EntityNotFoundException("No se encontró la promoción o el producto solicitado"));
+
+        await Assert.ThrowsExceptionAsync<EntityNotFoundException>(() =>
+            _controller.AssociateProduct(promotionId, request));
+    }
+
+    [TestMethod]
+    public async Task PostProducts_WhenProductAlreadyAssociated_ShouldThrowEntityAlreadyAssociatedException()
+    {
+        var promotionId = Guid.NewGuid();
+        var request = new AssociateProductRequest { ProductId = Guid.NewGuid() };
+
+        _promotionServiceMock
+            .Setup(s => s.AssociateProduct(promotionId, request))
+            .ThrowsAsync(new EntityAlreadyAssociatedException("BURG001"));
+
+        await Assert.ThrowsExceptionAsync<EntityAlreadyAssociatedException>(() =>
+            _controller.AssociateProduct(promotionId, request));
     }
 
     [TestMethod]

@@ -7,4 +7,5 @@ public sealed class Promotion
     public DateOnly ValidFrom { get; set; }
     public DateOnly ValidTo { get; set; }
     public decimal DiscountPercentage { get; set; }
+    public IList<Product> Products { get; set; } = [];
 }

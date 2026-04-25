@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using AutoMapper;
+using DarkKitchen.Application.DTOs.Product.Response;
 using DarkKitchen.Application.DTOs.Promotion.Request;
 using DarkKitchen.Application.DTOs.Promotion.Response;
 using DarkKitchen.Application.Interfaces.Services;
@@ -17,6 +18,7 @@ namespace DarkKitchen.Application.Tests.Promotions;
 public class PromotionServiceTests
 {
     private Mock<IRepository<Promotion>> _promotionRepositoryMock = null!;
+    private Mock<IRepository<Product>> _productRepositoryMock = null!;
     private Mock<IMapper> _mapperMock = null!;
     private Mock<IPromotionValidator> _validatorMock = null!;
     private IPromotionService _service = null!;
@@ -26,10 +28,12 @@ public class PromotionServiceTests
     public void Setup()
     {
         _promotionRepositoryMock = new Mock<IRepository<Promotion>>();
+        _productRepositoryMock = new Mock<IRepository<Product>>();
         _mapperMock = new Mock<IMapper>();
         _validatorMock = new Mock<IPromotionValidator>();
         _service = new PromotionService(
             _promotionRepositoryMock.Object,
+            _productRepositoryMock.Object,
             _mapperMock.Object,
             _validatorMock.Object);
 
@@ -357,5 +361,99 @@ public class PromotionServiceTests
 
         await Assert.ThrowsExceptionAsync<ValidationException>(() =>
             _service.GetPromotions(request, false));
+    }
+
+    [TestMethod]
+    public async Task AssociateProduct_WhenValidRequest_ShouldReturnPromotionWithProducts()
+    {
+        var promotionId = Guid.NewGuid();
+        var productId = Guid.NewGuid();
+        var promotion = new Promotion { Id = promotionId, Name = "Black Friday", DiscountPercentage = 15m };
+        var product = new Product { Id = productId, Code = "BURG001", Name = "Combo Burger XL" };
+        var request = new AssociateProductRequest { ProductId = productId };
+        var expectedResponse = new PromotionWithProductsResponse
+        {
+            Id = promotionId,
+            Name = "Black Friday",
+            Products = [new ProductResponse { Id = productId, Code = "BURG001", Name = "Combo Burger XL" }],
+        };
+
+        _promotionRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
+            .Returns(promotion);
+
+        _productRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(product);
+
+        _mapperMock
+            .Setup(m => m.Map<PromotionWithProductsResponse>(promotion))
+            .Returns(expectedResponse);
+
+        var response = await _service.AssociateProduct(promotionId, request);
+
+        Assert.AreEqual(expectedResponse, response);
+        _promotionRepositoryMock.Verify(r => r.Update(promotion), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task AssociateProduct_WhenPromotionNotFound_ShouldThrowEntityNotFoundException()
+    {
+        var promotionId = Guid.NewGuid();
+        var request = new AssociateProductRequest { ProductId = Guid.NewGuid() };
+
+        _promotionRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
+            .Throws(new EntityNotFoundException("Promotion", promotionId.ToString()));
+
+        await Assert.ThrowsExceptionAsync<EntityNotFoundException>(() =>
+            _service.AssociateProduct(promotionId, request));
+
+        _promotionRepositoryMock.Verify(r => r.Update(It.IsAny<Promotion>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task AssociateProduct_WhenProductNotFound_ShouldThrowEntityNotFoundException()
+    {
+        var promotionId = Guid.NewGuid();
+        var productId = Guid.NewGuid();
+        var request = new AssociateProductRequest { ProductId = productId };
+        var promotion = new Promotion { Id = promotionId };
+
+        _promotionRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
+            .Returns(promotion);
+
+        _productRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Throws(new EntityNotFoundException("Product", productId.ToString()));
+
+        await Assert.ThrowsExceptionAsync<EntityNotFoundException>(() =>
+            _service.AssociateProduct(promotionId, request));
+
+        _promotionRepositoryMock.Verify(r => r.Update(It.IsAny<Promotion>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task AssociateProduct_WhenProductAlreadyAssociated_ShouldThrowEntityAlreadyAssociatedException()
+    {
+        var promotionId = Guid.NewGuid();
+        var productId = Guid.NewGuid();
+        var product = new Product { Id = productId, Code = "BURG001" };
+        var promotion = new Promotion { Id = promotionId, Products = [product] };
+        var request = new AssociateProductRequest { ProductId = productId };
+
+        _promotionRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
+            .Returns(promotion);
+
+        _productRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(product);
+
+        await Assert.ThrowsExceptionAsync<EntityAlreadyAssociatedException>(() =>
+            _service.AssociateProduct(promotionId, request));
+
+        _promotionRepositoryMock.Verify(r => r.Update(It.IsAny<Promotion>()), Times.Never);
     }
 }

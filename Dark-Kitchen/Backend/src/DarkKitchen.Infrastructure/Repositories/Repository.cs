@@ -28,9 +28,10 @@ public sealed class Repository<TEntity>(DbContext context) : IRepository<TEntity
         return predicate is null ? query.ToList() : query.Where(predicate).ToList();
     }
 
-    public TEntity Get(Expression<Func<TEntity, bool>> predicate)
+    public TEntity Get(Expression<Func<TEntity, bool>> predicate, params Expression<Func<TEntity, object>>[] includes)
     {
-        var entity = _entities.AsNoTracking().FirstOrDefault(predicate);
+        var query = includes.Aggregate(_entities.AsQueryable(), (current, include) => current.Include(include));
+        var entity = query.FirstOrDefault(predicate);
         return entity is null ? throw new EntityNotFoundException($"Entity {typeof(TEntity).Name} not found") : entity;
     }
 

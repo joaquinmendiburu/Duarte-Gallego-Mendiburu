@@ -26,6 +26,10 @@ public sealed class SessionService(
         Permission.EditProduct,
         Permission.GetProducts,
         Permission.GetProductImage,
+        Permission.CreatePromotion,
+        Permission.EditPromotion,
+        Permission.GetPromotions,
+        Permission.AssociateProductToPromotion,
         Permission.Logout,
     ],
         [Roles.Dispatcher] = [
