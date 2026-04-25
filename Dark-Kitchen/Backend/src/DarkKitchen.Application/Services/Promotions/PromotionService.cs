@@ -1,4 +1,5 @@
 using AutoMapper;
+using DarkKitchen.Application.DTOs.Product.Response;
 using DarkKitchen.Application.DTOs.Promotion.Request;
 using DarkKitchen.Application.DTOs.Promotion.Response;
 using DarkKitchen.Application.Interfaces.Services;
@@ -57,6 +58,11 @@ public class PromotionService(
         var promotions = _promotionRepository.GetAll(p =>
             includeAll || (effectiveDate >= p.ValidFrom && effectiveDate <= p.ValidTo));
         return Task.FromResult(promotions.Select(_mapper.Map<PromotionResponse>).ToList());
+    }
+
+    public Task<PromotionWithProductsResponse> AssociateProduct(Guid promotionId, AssociateProductRequest request)
+    {
+        throw new NotImplementedException();
     }
 
     private static DateOnly ParseEffectiveDate(string? date)

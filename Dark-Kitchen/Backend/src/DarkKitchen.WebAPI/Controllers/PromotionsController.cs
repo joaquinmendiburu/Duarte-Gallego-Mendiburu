@@ -1,4 +1,5 @@
 using DarkKitchen.Application.DTOs.Promotion.Request;
+using DarkKitchen.Application.DTOs.Promotion.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Services.Sessions;
 using DarkKitchen.Domain.Enums;
@@ -30,6 +31,13 @@ public class PromotionsController(IPromotionService promotionService) : DarkKitc
         [FromBody] UpdatePromotionRequest request)
     {
         var response = await _promotionService.UpdatePromotion(id, request);
+        return Ok(response);
+    }
+
+    [HttpPost("{id}/products")]
+    public async Task<IActionResult> AssociateProduct(Guid id, [FromBody] AssociateProductRequest request)
+    {
+        var response = await _promotionService.AssociateProduct(id, request);
         return Ok(response);
     }
 
