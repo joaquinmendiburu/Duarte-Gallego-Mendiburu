@@ -78,6 +78,11 @@ public class PromotionService(
         return Task.FromResult(_mapper.Map<PromotionWithProductsResponse>(promotion));
     }
 
+    public Task DisassociateProduct(Guid promotionId, Guid productId)
+    {
+        throw new NotImplementedException();
+    }
+
     private static DateOnly ParseEffectiveDate(string? date)
     {
         if(string.IsNullOrEmpty(date))
