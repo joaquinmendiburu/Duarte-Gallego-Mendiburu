@@ -135,6 +135,20 @@ public class PromotionsControllerTests
     }
 
     [TestMethod]
+    public async Task PostProducts_WhenProductAlreadyAssociated_ShouldThrowEntityAlreadyAssociatedException()
+    {
+        var promotionId = Guid.NewGuid();
+        var request = new AssociateProductRequest { ProductId = Guid.NewGuid() };
+
+        _promotionServiceMock
+            .Setup(s => s.AssociateProduct(promotionId, request))
+            .ThrowsAsync(new EntityAlreadyAssociatedException("BURG001"));
+
+        await Assert.ThrowsExceptionAsync<EntityAlreadyAssociatedException>(() =>
+            _controller.AssociateProduct(promotionId, request));
+    }
+
+    [TestMethod]
     public async Task Get_WhenValidRequest_ShouldReturnOk()
     {
         _controller.ControllerContext.HttpContext.Items[Item.UserLogged] = new User
