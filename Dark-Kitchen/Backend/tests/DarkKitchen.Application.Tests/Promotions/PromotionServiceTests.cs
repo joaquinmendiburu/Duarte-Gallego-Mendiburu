@@ -379,7 +379,7 @@ public class PromotionServiceTests
         };
 
         _promotionRepositoryMock
-            .Setup(r => r.Get(It.IsAny<Expression<Func<Promotion, bool>>>()))
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
             .Returns(promotion);
 
         _productRepositoryMock
@@ -403,7 +403,7 @@ public class PromotionServiceTests
         var request = new AssociateProductRequest { ProductId = Guid.NewGuid() };
 
         _promotionRepositoryMock
-            .Setup(r => r.Get(It.IsAny<Expression<Func<Promotion, bool>>>()))
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
             .Throws(new EntityNotFoundException("Promotion", promotionId.ToString()));
 
         await Assert.ThrowsExceptionAsync<EntityNotFoundException>(() =>
@@ -421,7 +421,7 @@ public class PromotionServiceTests
         var promotion = new Promotion { Id = promotionId };
 
         _promotionRepositoryMock
-            .Setup(r => r.Get(It.IsAny<Expression<Func<Promotion, bool>>>()))
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
             .Returns(promotion);
 
         _productRepositoryMock
@@ -444,7 +444,7 @@ public class PromotionServiceTests
         var request = new AssociateProductRequest { ProductId = productId };
 
         _promotionRepositoryMock
-            .Setup(r => r.Get(It.IsAny<Expression<Func<Promotion, bool>>>()))
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
             .Returns(promotion);
 
         _productRepositoryMock

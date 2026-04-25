@@ -64,7 +64,7 @@ public class PromotionService(
 
     public Task<PromotionWithProductsResponse> AssociateProduct(Guid promotionId, AssociateProductRequest request)
     {
-        var promotion = _promotionRepository.Get(p => p.Id == promotionId);
+        var promotion = _promotionRepository.Get(p => p.Id == promotionId, p => p.Products);
         var product = _productRepository.Get(p => p.Id == request.ProductId);
 
         if(promotion.Products.Any(p => p.Id == product.Id))
