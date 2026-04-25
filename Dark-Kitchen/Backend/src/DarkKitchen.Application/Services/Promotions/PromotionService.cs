@@ -1,5 +1,4 @@
 using AutoMapper;
-using DarkKitchen.Application.DTOs.Product.Response;
 using DarkKitchen.Application.DTOs.Promotion.Request;
 using DarkKitchen.Application.DTOs.Promotion.Response;
 using DarkKitchen.Application.Interfaces.Services;
@@ -68,7 +67,7 @@ public class PromotionService(
         var promotion = _promotionRepository.Get(p => p.Id == promotionId);
         var product = _productRepository.Get(p => p.Id == request.ProductId);
 
-        if (promotion.Products.Any(p => p.Id == product.Id))
+        if(promotion.Products.Any(p => p.Id == product.Id))
         {
             throw new EntityAlreadyAssociatedException(product.Code);
         }

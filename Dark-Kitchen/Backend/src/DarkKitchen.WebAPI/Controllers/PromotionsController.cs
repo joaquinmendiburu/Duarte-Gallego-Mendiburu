@@ -1,5 +1,4 @@
 using DarkKitchen.Application.DTOs.Promotion.Request;
-using DarkKitchen.Application.DTOs.Promotion.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Services.Sessions;
 using DarkKitchen.Domain.Enums;
