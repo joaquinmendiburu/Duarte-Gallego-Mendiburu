@@ -4,6 +4,7 @@ using DarkKitchen.Application.DTOs.Promotion.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Domain.Entities;
 using DarkKitchen.Domain.Enums;
+using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.WebAPI.Controllers;
 using DarkKitchen.WebAPI.Filters.Authentication;
 using Microsoft.AspNetCore.Http;
@@ -117,6 +118,20 @@ public class PromotionsControllerTests
         var ok = (OkObjectResult)result;
         Assert.AreEqual(200, ok.StatusCode);
         Assert.AreEqual(expectedResponse, ok.Value);
+    }
+
+    [TestMethod]
+    public async Task PostProducts_WhenPromotionOrProductNotFound_ShouldThrowEntityNotFoundException()
+    {
+        var promotionId = Guid.NewGuid();
+        var request = new AssociateProductRequest { ProductId = Guid.NewGuid() };
+
+        _promotionServiceMock
+            .Setup(s => s.AssociateProduct(promotionId, request))
+            .ThrowsAsync(new EntityNotFoundException("No se encontró la promoción o el producto solicitado"));
+
+        await Assert.ThrowsExceptionAsync<EntityNotFoundException>(() =>
+            _controller.AssociateProduct(promotionId, request));
     }
 
     [TestMethod]
