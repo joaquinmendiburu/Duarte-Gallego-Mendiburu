@@ -456,4 +456,22 @@ public class PromotionServiceTests
 
         _promotionRepositoryMock.Verify(r => r.Update(It.IsAny<Promotion>()), Times.Never);
     }
+
+    [TestMethod]
+    public async Task DisassociateProduct_WhenValidRequest_ShouldRemoveProductFromPromotion()
+    {
+        var promotionId = Guid.NewGuid();
+        var productId = Guid.NewGuid();
+        var product = new Product { Id = productId, Code = "BURG001" };
+        var promotion = new Promotion { Id = promotionId, Products = [product] };
+
+        _promotionRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
+            .Returns(promotion);
+
+        await _service.DisassociateProduct(promotionId, productId);
+
+        Assert.AreEqual(0, promotion.Products.Count);
+        _promotionRepositoryMock.Verify(r => r.Update(promotion), Times.Once);
+    }
 }
