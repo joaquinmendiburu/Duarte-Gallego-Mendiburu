@@ -149,6 +149,21 @@ public class PromotionsControllerTests
     }
 
     [TestMethod]
+    public async Task DeleteProduct_WhenValidRequest_ShouldReturnNoContent()
+    {
+        var promotionId = Guid.NewGuid();
+        var productId = Guid.NewGuid();
+
+        _promotionServiceMock
+            .Setup(s => s.DisassociateProduct(promotionId, productId))
+            .Returns(Task.CompletedTask);
+
+        var result = await _controller.DisassociateProduct(promotionId, productId);
+
+        Assert.IsInstanceOfType(result, typeof(NoContentResult));
+    }
+
+    [TestMethod]
     public async Task Get_WhenValidRequest_ShouldReturnOk()
     {
         _controller.ControllerContext.HttpContext.Items[Item.UserLogged] = new User
