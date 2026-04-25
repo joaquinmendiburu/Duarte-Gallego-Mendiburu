@@ -164,6 +164,20 @@ public class PromotionsControllerTests
     }
 
     [TestMethod]
+    public async Task DeleteProduct_WhenRelationNotFound_ShouldThrowRelationNotFoundException()
+    {
+        var promotionId = Guid.NewGuid();
+        var productId = Guid.NewGuid();
+
+        _promotionServiceMock
+            .Setup(s => s.DisassociateProduct(promotionId, productId))
+            .ThrowsAsync(new RelationNotFoundException("No se encontró la promoción, el producto, o el producto no está asociado a esa promoción"));
+
+        await Assert.ThrowsExceptionAsync<RelationNotFoundException>(() =>
+            _controller.DisassociateProduct(promotionId, productId));
+    }
+
+    [TestMethod]
     public async Task Get_WhenValidRequest_ShouldReturnOk()
     {
         _controller.ControllerContext.HttpContext.Items[Item.UserLogged] = new User
