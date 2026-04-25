@@ -167,11 +167,41 @@ namespace DarkKitchen.Infrastructure.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("PromotionProducts", b =>
+                {
+                    b.Property<Guid>("ProductsId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("PromotionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("ProductsId", "PromotionId");
+
+                    b.HasIndex("PromotionId");
+
+                    b.ToTable("PromotionProducts");
+                });
+
             modelBuilder.Entity("DarkKitchen.Domain.Entities.ProductImage", b =>
                 {
                     b.HasOne("DarkKitchen.Domain.Entities.Product", null)
                         .WithMany("Images")
                         .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PromotionProducts", b =>
+                {
+                    b.HasOne("DarkKitchen.Domain.Entities.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DarkKitchen.Domain.Entities.Promotion", null)
+                        .WithMany()
+                        .HasForeignKey("PromotionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
