@@ -395,4 +395,20 @@ public class PromotionServiceTests
         Assert.AreEqual(expectedResponse, response);
         _promotionRepositoryMock.Verify(r => r.Update(promotion), Times.Once);
     }
+
+    [TestMethod]
+    public async Task AssociateProduct_WhenPromotionNotFound_ShouldThrowEntityNotFoundException()
+    {
+        var promotionId = Guid.NewGuid();
+        var request = new AssociateProductRequest { ProductId = Guid.NewGuid() };
+
+        _promotionRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Promotion, bool>>>()))
+            .Throws(new EntityNotFoundException("Promotion", promotionId.ToString()));
+
+        await Assert.ThrowsExceptionAsync<EntityNotFoundException>(() =>
+            _service.AssociateProduct(promotionId, request));
+
+        _promotionRepositoryMock.Verify(r => r.Update(It.IsAny<Promotion>()), Times.Never);
+    }
 }
