@@ -433,4 +433,27 @@ public class PromotionServiceTests
 
         _promotionRepositoryMock.Verify(r => r.Update(It.IsAny<Promotion>()), Times.Never);
     }
+
+    [TestMethod]
+    public async Task AssociateProduct_WhenProductAlreadyAssociated_ShouldThrowEntityAlreadyAssociatedException()
+    {
+        var promotionId = Guid.NewGuid();
+        var productId = Guid.NewGuid();
+        var product = new Product { Id = productId, Code = "BURG001" };
+        var promotion = new Promotion { Id = promotionId, Products = [product] };
+        var request = new AssociateProductRequest { ProductId = productId };
+
+        _promotionRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Promotion, bool>>>()))
+            .Returns(promotion);
+
+        _productRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(product);
+
+        await Assert.ThrowsExceptionAsync<EntityAlreadyAssociatedException>(() =>
+            _service.AssociateProduct(promotionId, request));
+
+        _promotionRepositoryMock.Verify(r => r.Update(It.IsAny<Promotion>()), Times.Never);
+    }
 }
