@@ -35,6 +35,7 @@ public class PromotionsController(IPromotionService promotionService) : DarkKitc
     }
 
     [HttpPost("{id}/products")]
+    [AuthorizationFilter(Permission.AssociateProductToPromotion)]
     public async Task<IActionResult> AssociateProduct(Guid id, [FromBody] AssociateProductRequest request)
     {
         var response = await _promotionService.AssociateProduct(id, request);
