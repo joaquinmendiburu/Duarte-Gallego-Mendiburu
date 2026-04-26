@@ -9,7 +9,7 @@ public sealed class Order
     public string DeliveryType { get; set; } = string.Empty;
     public OrderAddress Address { get; set; } = new();
     public OrderStatus Status { get; set; } = OrderStatus.Pending;
-    public IList<OrderItem> Items { get; set; } = [];
+    public List<OrderItem> Items { get; set; } = [];
     public decimal Subtotal { get; set; }
     public decimal Discount { get; set; }
     public decimal SubtotalAfterDiscount { get; set; }
