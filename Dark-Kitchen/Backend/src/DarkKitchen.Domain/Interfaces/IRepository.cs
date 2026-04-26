@@ -7,7 +7,7 @@ public interface IRepository<TEntity>
 {
     bool Exist(Expression<Func<TEntity, bool>> expression);
     TEntity Add(TEntity entity);
-    List<TEntity> GetAll(Expression<Func<TEntity, bool>>? predicate = null);
+    List<TEntity> GetAll(Expression<Func<TEntity, bool>>? predicate = null, params Expression<Func<TEntity, object>>[] includes);
     TEntity Get(Expression<Func<TEntity, bool>> predicate, params Expression<Func<TEntity, object>>[] includes);
     void Update(TEntity entity);
     void Delete(TEntity entity);

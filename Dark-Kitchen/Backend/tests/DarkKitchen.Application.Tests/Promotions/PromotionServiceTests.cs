@@ -182,9 +182,9 @@ public class PromotionServiceTests
         var request = new GetPromotionsRequest { IncludeAll = true };
 
         _promotionRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>()))
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
             .Returns(
-                (Expression<Func<Promotion, bool>> pred) =>
+                (Expression<Func<Promotion, bool>> pred, Expression<Func<Promotion, object>>[] _) =>
                     promotions.Where(pred.Compile()).ToList());
 
         _mapperMock
@@ -223,9 +223,9 @@ public class PromotionServiceTests
         var request = new GetPromotionsRequest { IncludeAll = false };
 
         _promotionRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>()))
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
             .Returns(
-                (Expression<Func<Promotion, bool>> pred) =>
+                (Expression<Func<Promotion, bool>> pred, Expression<Func<Promotion, object>>[] _) =>
                     promotions.Where(pred.Compile()).ToList());
 
         _mapperMock
@@ -262,9 +262,9 @@ public class PromotionServiceTests
         var request = new GetPromotionsRequest { IncludeAll = true };
 
         _promotionRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>()))
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
             .Returns(
-                (Expression<Func<Promotion, bool>> pred) =>
+                (Expression<Func<Promotion, bool>> pred, Expression<Func<Promotion, object>>[] _) =>
                     promotions.Where(pred.Compile()).ToList());
 
         _mapperMock
@@ -300,9 +300,9 @@ public class PromotionServiceTests
         var request = new GetPromotionsRequest { Date = "2026-06-15" };
 
         _promotionRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>()))
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
             .Returns(
-                (Expression<Func<Promotion, bool>> pred) =>
+                (Expression<Func<Promotion, bool>> pred, Expression<Func<Promotion, object>>[] _) =>
                     promotions.Where(pred.Compile()).ToList());
 
         _mapperMock
@@ -339,9 +339,9 @@ public class PromotionServiceTests
         var request = new GetPromotionsRequest();
 
         _promotionRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>()))
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
             .Returns(
-                (Expression<Func<Promotion, bool>> pred) =>
+                (Expression<Func<Promotion, bool>> pred, Expression<Func<Promotion, object>>[] _) =>
                     promotions.Where(pred.Compile()).ToList());
 
         _mapperMock
@@ -508,7 +508,7 @@ public class PromotionServiceTests
         var request = new GetPromotionsRequest();
 
         _promotionRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>()))
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
             .Returns([promotion]);
 
         _mapperMock
