@@ -16,6 +16,7 @@ public static class Permission
     public const string EditPromotion = "EditPromotion";
     public const string GetPromotions = "GetPromotions";
     public const string AssociateProductToPromotion = "AssociateProductToPromotion";
+    public const string DisassociateProductFromPromotion = "DisassociateProductFromPromotion";
 
     public const string Logout = "Logout";
 }
