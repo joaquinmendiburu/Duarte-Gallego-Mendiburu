@@ -80,7 +80,15 @@ public class PromotionService(
 
     public Task DisassociateProduct(Guid promotionId, Guid productId)
     {
-        var promotion = _promotionRepository.Get(p => p.Id == promotionId, p => p.Products);
+        Promotion promotion;
+        try
+        {
+            promotion = _promotionRepository.Get(p => p.Id == promotionId, p => p.Products);
+        }
+        catch (EntityNotFoundException)
+        {
+            throw new RelationNotFoundException("Promotion, product, or association between them was not found");
+        }
 
         var product = promotion.Products.FirstOrDefault(p => p.Id == productId)
             ?? throw new RelationNotFoundException("Promotion, product, or association between them was not found");
