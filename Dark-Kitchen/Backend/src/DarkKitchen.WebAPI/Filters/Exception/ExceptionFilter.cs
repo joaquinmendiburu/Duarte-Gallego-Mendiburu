@@ -13,6 +13,7 @@ public sealed class ExceptionFilter : IExceptionFilter
         [typeof(EntityNotFoundException)] = (StatusCodes.Status404NotFound, "NOT_FOUND"),
         [typeof(EntityAlreadyExistsException)] = (StatusCodes.Status409Conflict, "DUPLICATE_EMAIL"),
         [typeof(EntityAlreadyAssociatedException)] = (StatusCodes.Status409Conflict, "PRODUCT_ALREADY_ASSOCIATED"),
+        [typeof(RelationNotFoundException)] = (StatusCodes.Status404NotFound, "RELATION_NOT_FOUND"),
         [typeof(SelfModificationException)] = (StatusCodes.Status403Forbidden, "SELF_MODIFICATION"),
         [typeof(SelfDeletionException)] = (StatusCodes.Status403Forbidden, "SELF_DELETION")
     };
