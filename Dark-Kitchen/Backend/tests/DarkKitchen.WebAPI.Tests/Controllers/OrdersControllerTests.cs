@@ -14,44 +14,59 @@ namespace DarkKitchen.WebAPI.Tests.Controllers;
 [TestClass]
 public class OrdersControllerTests
 {
-    private Mock<IOrderService> _orderServiceMock = null!;
-    private OrdersController _controller = null!;
-    private CreateOrderRequest _validRequest = null!;
+  private Mock<IOrderService> _orderServiceMock = null!;
+  private OrdersController _controller = null!;
+  private CreateOrderRequest _validRequest = null!;
 
-    [TestInitialize]
-    public void Setup()
+  [TestInitialize]
+  public void Setup()
+  {
+    _orderServiceMock = new Mock<IOrderService>();
+    _controller = new OrdersController(_orderServiceMock.Object)
     {
-        _orderServiceMock = new Mock<IOrderService>();
-        _controller = new OrdersController(_orderServiceMock.Object)
-        {
-            ControllerContext = new ControllerContext
-            {
-                HttpContext = new DefaultHttpContext()
-            }
-        };
-        _controller.HttpContext.Items[Item.UserLogged] = new User { Id = Guid.NewGuid(), Role = Roles.Client };
+      ControllerContext = new ControllerContext
+      {
+        HttpContext = new DefaultHttpContext()
+      }
+    };
+    _controller.HttpContext.Items[Item.UserLogged] = new User { Id = Guid.NewGuid(), Role = Roles.Client };
 
-        _validRequest = new CreateOrderRequest
-        {
-            DeliveryType = "express",
-            Address = new AddressRequest { Street = "18 de Julio", DoorNumber = "1234" },
-            Items = [new OrderItemRequest { ProductCode = "BURG001", Quantity = 2 }]
-        };
-    }
-
-    [TestMethod]
-    public async Task Post_WhenValidRequest_ShouldReturn201()
+    _validRequest = new CreateOrderRequest
     {
-        var expected = new OrderResponse { Id = Guid.NewGuid(), Status = "Pendiente" };
-        _orderServiceMock
-            .Setup(s => s.CreateOrder(It.IsAny<CreateOrderRequest>(), It.IsAny<Guid>()))
-            .ReturnsAsync(expected);
+      DeliveryType = "express",
+      Address = new AddressRequest { Street = "18 de Julio", DoorNumber = "1234" },
+      Items = [new OrderItemRequest { ProductCode = "BURG001", Quantity = 2 }]
+    };
+  }
 
-        var result = await _controller.CreateOrder(_validRequest);
+  [TestMethod]
+  public async Task Post_WhenValidRequest_ShouldReturn201()
+  {
+    var expected = new OrderResponse { Id = Guid.NewGuid(), Status = "Pendiente" };
+    _orderServiceMock
+        .Setup(s => s.CreateOrder(It.IsAny<CreateOrderRequest>(), It.IsAny<Guid>()))
+        .ReturnsAsync(expected);
 
-        Assert.IsInstanceOfType(result, typeof(CreatedAtActionResult));
-        var created = (CreatedAtActionResult)result;
-        Assert.AreEqual(201, created.StatusCode);
-        Assert.AreEqual(expected, created.Value);
-    }
+    var result = await _controller.CreateOrder(_validRequest);
+
+    Assert.IsInstanceOfType(result, typeof(CreatedAtActionResult));
+    var created = (CreatedAtActionResult)result;
+    Assert.AreEqual(201, created.StatusCode);
+    Assert.AreEqual(expected, created.Value);
+  }
+
+  [TestMethod]
+  public async Task Post_WhenValidRequest_ShouldPassClientIdToService()
+  {
+    var clientId = Guid.NewGuid();
+    _controller.HttpContext.Items[Item.UserLogged] = new User { Id = clientId, Role = Roles.Client };
+
+    _orderServiceMock
+        .Setup(s => s.CreateOrder(It.IsAny<CreateOrderRequest>(), clientId))
+        .ReturnsAsync(new OrderResponse());
+
+    await _controller.CreateOrder(_validRequest);
+
+    _orderServiceMock.Verify(s => s.CreateOrder(It.IsAny<CreateOrderRequest>(), clientId), Times.Once);
+  }
 }
