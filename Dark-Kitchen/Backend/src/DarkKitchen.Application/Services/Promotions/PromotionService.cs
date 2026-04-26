@@ -80,7 +80,15 @@ public class PromotionService(
 
     public Task DisassociateProduct(Guid promotionId, Guid productId)
     {
-        throw new NotImplementedException();
+        var promotion = _promotionRepository.Get(p => p.Id == promotionId, p => p.Products);
+
+        var product = promotion.Products.FirstOrDefault(p => p.Id == productId)
+            ?? throw new RelationNotFoundException("Promotion, product, or association between them was not found");
+
+        promotion.Products.Remove(product);
+        _promotionRepository.Update(promotion);
+
+        return Task.CompletedTask;
     }
 
     private static DateOnly ParseEffectiveDate(string? date)
