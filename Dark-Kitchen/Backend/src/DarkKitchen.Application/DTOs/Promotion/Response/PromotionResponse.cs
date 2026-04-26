@@ -1,3 +1,5 @@
+using DarkKitchen.Application.DTOs.Product.Response;
+
 namespace DarkKitchen.Application.DTOs.Promotion.Response;
 
 public record PromotionResponse
@@ -7,4 +9,5 @@ public record PromotionResponse
     public DateOnly ValidFrom { get; init; }
     public DateOnly ValidTo { get; init; }
     public decimal DiscountPercentage { get; init; }
+    public IList<ProductResponse> Products { get; init; } = [];
 }

@@ -22,9 +22,9 @@ public sealed class Repository<TEntity>(DbContext context) : IRepository<TEntity
         return added.Entity;
     }
 
-    public List<TEntity> GetAll(Expression<Func<TEntity, bool>>? predicate = null)
+    public List<TEntity> GetAll(Expression<Func<TEntity, bool>>? predicate = null, params Expression<Func<TEntity, object>>[] includes)
     {
-        var query = _entities.AsNoTracking();
+        var query = includes.Aggregate(_entities.AsNoTracking().AsQueryable(), (current, include) => current.Include(include));
         return predicate is null ? query.ToList() : query.Where(predicate).ToList();
     }
 

@@ -301,8 +301,8 @@ public class UserServiceTests
     };
 
         _userRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
-        .Returns((Expression<Func<User, bool>> pred) => users.Where(pred.Compile()).ToList());
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>(), It.IsAny<Expression<Func<User, object>>[]>()))
+        .Returns((Expression<Func<User, bool>> pred, Expression<Func<User, object>>[] _) => users.Where(pred.Compile()).ToList());
 
         _mapperMock
             .Setup(m => m.Map<List<UserResponse>>(users))
@@ -317,7 +317,7 @@ public class UserServiceTests
     public async Task GetAllUsers_WhenEmpty_ShouldReturnEmptyList()
     {
         _userRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>(), It.IsAny<Expression<Func<User, object>>[]>()))
             .Returns([]);
 
         _mapperMock
@@ -333,7 +333,7 @@ public class UserServiceTests
     public async Task GetAllUsers_ShouldCallRepositoryGetAllOnce()
     {
         _userRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>(), It.IsAny<Expression<Func<User, object>>[]>()))
             .Returns([]);
 
         _mapperMock
@@ -342,7 +342,7 @@ public class UserServiceTests
 
         await _service.GetAllUsers();
 
-        _userRepositoryMock.Verify(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()), Times.Once);
+        _userRepositoryMock.Verify(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>(), It.IsAny<Expression<Func<User, object>>[]>()), Times.Once);
     }
 
     [TestMethod]
@@ -355,8 +355,8 @@ public class UserServiceTests
     };
 
         _userRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
-            .Returns((Expression<Func<User, bool>> pred) => users.Where(pred.Compile()).ToList());
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>(), It.IsAny<Expression<Func<User, object>>[]>()))
+            .Returns((Expression<Func<User, bool>> pred, Expression<Func<User, object>>[] _) => users.Where(pred.Compile()).ToList());
 
         _mapperMock
             .Setup(m => m.Map<List<UserResponse>>(It.IsAny<List<User>>()))
@@ -379,8 +379,8 @@ public class UserServiceTests
     };
 
         _userRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
-            .Returns((Expression<Func<User, bool>> pred) => users.Where(pred.Compile()).ToList());
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>(), It.IsAny<Expression<Func<User, object>>[]>()))
+            .Returns((Expression<Func<User, bool>> pred, Expression<Func<User, object>>[] _) => users.Where(pred.Compile()).ToList());
 
         _mapperMock
             .Setup(m => m.Map<List<UserResponse>>(It.IsAny<List<User>>()))
@@ -402,8 +402,8 @@ public class UserServiceTests
     };
 
         _userRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
-            .Returns((Expression<Func<User, bool>> pred) => users.Where(pred.Compile()).ToList());
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>(), It.IsAny<Expression<Func<User, object>>[]>()))
+            .Returns((Expression<Func<User, bool>> pred, Expression<Func<User, object>>[] _) => users.Where(pred.Compile()).ToList());
 
         _mapperMock
             .Setup(m => m.Map<List<UserResponse>>(It.IsAny<List<User>>()))
@@ -425,8 +425,8 @@ public class UserServiceTests
     };
 
         _userRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
-            .Returns((Expression<Func<User, bool>> pred) => users.Where(pred.Compile()).ToList());
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>(), It.IsAny<Expression<Func<User, object>>[]>()))
+            .Returns((Expression<Func<User, bool>> pred, Expression<Func<User, object>>[] _) => users.Where(pred.Compile()).ToList());
 
         _mapperMock
             .Setup(m => m.Map<List<UserResponse>>(It.IsAny<List<User>>()))
@@ -449,8 +449,8 @@ public class UserServiceTests
     };
 
         _userRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
-            .Returns((Expression<Func<User, bool>> pred) => users.Where(pred.Compile()).ToList());
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>(), It.IsAny<Expression<Func<User, object>>[]>()))
+            .Returns((Expression<Func<User, bool>> pred, Expression<Func<User, object>>[] _) => users.Where(pred.Compile()).ToList());
 
         _mapperMock
             .Setup(m => m.Map<List<UserResponse>>(It.IsAny<List<User>>()))
@@ -472,8 +472,8 @@ public class UserServiceTests
     };
 
         _userRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
-            .Returns((Expression<Func<User, bool>> pred) => users.Where(pred.Compile()).ToList());
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>(), It.IsAny<Expression<Func<User, object>>[]>()))
+            .Returns((Expression<Func<User, bool>> pred, Expression<Func<User, object>>[] _) => users.Where(pred.Compile()).ToList());
 
         _mapperMock
             .Setup(m => m.Map<List<UserResponse>>(It.IsAny<List<User>>()))

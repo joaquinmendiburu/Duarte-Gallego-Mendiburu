@@ -9,4 +9,5 @@ public interface IPromotionService
     Task<PromotionResponse> UpdatePromotion(Guid id, UpdatePromotionRequest request);
     Task<List<PromotionResponse>> GetPromotions(GetPromotionsRequest request, bool isAdmin);
     Task<PromotionWithProductsResponse> AssociateProduct(Guid promotionId, AssociateProductRequest request);
+    Task DisassociateProduct(Guid promotionId, Guid productId);
 }

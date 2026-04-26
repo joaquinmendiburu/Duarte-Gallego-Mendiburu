@@ -156,7 +156,7 @@ public class ProductServiceTests
         var expectedBytes = new byte[] { 1, 2, 3 };
 
         _productImageRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<ProductImage, bool>>>()))
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<ProductImage, bool>>>(), It.IsAny<Expression<Func<ProductImage, object>>[]>()))
             .Returns([new ProductImage { ProductId = productId, Index = 1, FilePath = filePath }]);
 
         _imageStorageMock
@@ -174,7 +174,7 @@ public class ProductServiceTests
         var productId = Guid.NewGuid();
 
         _productImageRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<ProductImage, bool>>>()))
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<ProductImage, bool>>>(), It.IsAny<Expression<Func<ProductImage, object>>[]>()))
             .Returns([]);
 
         await Assert.ThrowsExceptionAsync<EntityNotFoundException>(
@@ -188,7 +188,7 @@ public class ProductServiceTests
         var expectedResponse = new ProductResponse { Id = product.Id, Code = "BURG001", Name = "Combo Burger XL" };
 
         _productRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>(), It.IsAny<Expression<Func<Product, object>>[]>()))
             .Returns([product]);
 
         _mapperMock
@@ -209,8 +209,8 @@ public class ProductServiceTests
         var products = new List<Product> { burger, pizza };
 
         _productRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
-            .Returns((Expression<Func<Product, bool>> pred) => products.Where(pred.Compile()).ToList());
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>(), It.IsAny<Expression<Func<Product, object>>[]>()))
+            .Returns((Expression<Func<Product, bool>> pred, Expression<Func<Product, object>>[] _) => products.Where(pred.Compile()).ToList());
 
         _mapperMock
             .Setup(m => m.Map<ProductResponse>(burger))
@@ -230,8 +230,8 @@ public class ProductServiceTests
         var products = new List<Product> { burger, pizza };
 
         _productRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
-            .Returns((Expression<Func<Product, bool>> pred) => products.Where(pred.Compile()).ToList());
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>(), It.IsAny<Expression<Func<Product, object>>[]>()))
+            .Returns((Expression<Func<Product, bool>> pred, Expression<Func<Product, object>>[] _) => products.Where(pred.Compile()).ToList());
 
         _mapperMock
             .Setup(m => m.Map<ProductResponse>(burger))
@@ -252,8 +252,8 @@ public class ProductServiceTests
         var products = new List<Product> { burger1, burger2, pizza };
 
         _productRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
-            .Returns((Expression<Func<Product, bool>> pred) => products.Where(pred.Compile()).ToList());
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>(), It.IsAny<Expression<Func<Product, object>>[]>()))
+            .Returns((Expression<Func<Product, bool>> pred, Expression<Func<Product, object>>[] _) => products.Where(pred.Compile()).ToList());
 
         _mapperMock.Setup(m => m.Map<ProductResponse>(burger1)).Returns(new ProductResponse { Id = burger1.Id, Category = "Parrilla" });
         _mapperMock.Setup(m => m.Map<ProductResponse>(burger2)).Returns(new ProductResponse { Id = burger2.Id, Category = "Parrilla" });
@@ -272,8 +272,8 @@ public class ProductServiceTests
         var products = new List<Product> { active1, active2, inactive };
 
         _productRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
-            .Returns((Expression<Func<Product, bool>> pred) => products.Where(pred.Compile()).ToList());
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>(), It.IsAny<Expression<Func<Product, object>>[]>()))
+            .Returns((Expression<Func<Product, bool>> pred, Expression<Func<Product, object>>[] _) => products.Where(pred.Compile()).ToList());
 
         _mapperMock.Setup(m => m.Map<ProductResponse>(active1)).Returns(new ProductResponse { Id = active1.Id, IsActive = true });
         _mapperMock.Setup(m => m.Map<ProductResponse>(active2)).Returns(new ProductResponse { Id = active2.Id, IsActive = true });
@@ -291,8 +291,8 @@ public class ProductServiceTests
         var products = new List<Product> { burger, pizza };
 
         _productRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
-            .Returns((Expression<Func<Product, bool>> pred) => products.Where(pred.Compile()).ToList());
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>(), It.IsAny<Expression<Func<Product, object>>[]>()))
+            .Returns((Expression<Func<Product, bool>> pred, Expression<Func<Product, object>>[] _) => products.Where(pred.Compile()).ToList());
 
         _mapperMock
             .Setup(m => m.Map<ProductResponse>(burger))

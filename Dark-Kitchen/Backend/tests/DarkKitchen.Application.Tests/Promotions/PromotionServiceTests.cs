@@ -182,9 +182,9 @@ public class PromotionServiceTests
         var request = new GetPromotionsRequest { IncludeAll = true };
 
         _promotionRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>()))
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
             .Returns(
-                (Expression<Func<Promotion, bool>> pred) =>
+                (Expression<Func<Promotion, bool>> pred, Expression<Func<Promotion, object>>[] _) =>
                     promotions.Where(pred.Compile()).ToList());
 
         _mapperMock
@@ -223,9 +223,9 @@ public class PromotionServiceTests
         var request = new GetPromotionsRequest { IncludeAll = false };
 
         _promotionRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>()))
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
             .Returns(
-                (Expression<Func<Promotion, bool>> pred) =>
+                (Expression<Func<Promotion, bool>> pred, Expression<Func<Promotion, object>>[] _) =>
                     promotions.Where(pred.Compile()).ToList());
 
         _mapperMock
@@ -262,9 +262,9 @@ public class PromotionServiceTests
         var request = new GetPromotionsRequest { IncludeAll = true };
 
         _promotionRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>()))
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
             .Returns(
-                (Expression<Func<Promotion, bool>> pred) =>
+                (Expression<Func<Promotion, bool>> pred, Expression<Func<Promotion, object>>[] _) =>
                     promotions.Where(pred.Compile()).ToList());
 
         _mapperMock
@@ -300,9 +300,9 @@ public class PromotionServiceTests
         var request = new GetPromotionsRequest { Date = "2026-06-15" };
 
         _promotionRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>()))
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
             .Returns(
-                (Expression<Func<Promotion, bool>> pred) =>
+                (Expression<Func<Promotion, bool>> pred, Expression<Func<Promotion, object>>[] _) =>
                     promotions.Where(pred.Compile()).ToList());
 
         _mapperMock
@@ -339,9 +339,9 @@ public class PromotionServiceTests
         var request = new GetPromotionsRequest();
 
         _promotionRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>()))
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
             .Returns(
-                (Expression<Func<Promotion, bool>> pred) =>
+                (Expression<Func<Promotion, bool>> pred, Expression<Func<Promotion, object>>[] _) =>
                     promotions.Where(pred.Compile()).ToList());
 
         _mapperMock
@@ -453,6 +453,93 @@ public class PromotionServiceTests
 
         await Assert.ThrowsExceptionAsync<EntityAlreadyAssociatedException>(() =>
             _service.AssociateProduct(promotionId, request));
+
+        _promotionRepositoryMock.Verify(r => r.Update(It.IsAny<Promotion>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task DisassociateProduct_WhenValidRequest_ShouldRemoveProductFromPromotion()
+    {
+        var promotionId = Guid.NewGuid();
+        var productId = Guid.NewGuid();
+        var product = new Product { Id = productId, Code = "BURG001" };
+        var promotion = new Promotion { Id = promotionId, Products = [product] };
+
+        _promotionRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
+            .Returns(promotion);
+
+        await _service.DisassociateProduct(promotionId, productId);
+
+        Assert.AreEqual(0, promotion.Products.Count);
+        _promotionRepositoryMock.Verify(r => r.Update(promotion), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task DisassociateProduct_WhenPromotionNotFound_ShouldThrowRelationNotFoundException()
+    {
+        var promotionId = Guid.NewGuid();
+        var productId = Guid.NewGuid();
+
+        _promotionRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
+            .Throws(new EntityNotFoundException("Promotion", promotionId.ToString()));
+
+        await Assert.ThrowsExceptionAsync<RelationNotFoundException>(() =>
+            _service.DisassociateProduct(promotionId, productId));
+
+        _promotionRepositoryMock.Verify(r => r.Update(It.IsAny<Promotion>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task GetPromotions_WhenCalled_ShouldIncludeProductsInResponse()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var product = new Product { Id = Guid.NewGuid(), Code = "BURG001", Name = "Combo Burger XL" };
+        var promotion = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Active",
+            ValidFrom = today.AddDays(-5),
+            ValidTo = today.AddDays(5),
+            DiscountPercentage = 10m,
+            Products = [product],
+        };
+        var request = new GetPromotionsRequest();
+
+        _promotionRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
+            .Returns([promotion]);
+
+        _mapperMock
+            .Setup(m => m.Map<PromotionResponse>(promotion))
+            .Returns(new PromotionResponse
+            {
+                Id = promotion.Id,
+                Name = promotion.Name,
+                Products = [new ProductResponse { Id = product.Id, Code = product.Code, Name = product.Name }],
+            });
+
+        var response = await _service.GetPromotions(request, false);
+
+        Assert.AreEqual(1, response.Count);
+        Assert.AreEqual(1, response[0].Products.Count);
+        Assert.AreEqual(product.Id, response[0].Products[0].Id);
+    }
+
+    [TestMethod]
+    public async Task DisassociateProduct_WhenProductNotAssociated_ShouldThrowRelationNotFoundException()
+    {
+        var promotionId = Guid.NewGuid();
+        var productId = Guid.NewGuid();
+        var promotion = new Promotion { Id = promotionId, Products = [] };
+
+        _promotionRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
+            .Returns(promotion);
+
+        await Assert.ThrowsExceptionAsync<RelationNotFoundException>(() =>
+            _service.DisassociateProduct(promotionId, productId));
 
         _promotionRepositoryMock.Verify(r => r.Update(It.IsAny<Promotion>()), Times.Never);
     }

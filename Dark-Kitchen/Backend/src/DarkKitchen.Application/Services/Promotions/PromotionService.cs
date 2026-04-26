@@ -57,8 +57,9 @@ public class PromotionService(
     {
         var includeAll = isAdmin && request.IncludeAll;
         var effectiveDate = ParseEffectiveDate(request.Date);
-        var promotions = _promotionRepository.GetAll(p =>
-            includeAll || (effectiveDate >= p.ValidFrom && effectiveDate <= p.ValidTo));
+        var promotions = _promotionRepository.GetAll(
+            p => includeAll || (effectiveDate >= p.ValidFrom && effectiveDate <= p.ValidTo),
+            p => p.Products);
         return Task.FromResult(promotions.Select(_mapper.Map<PromotionResponse>).ToList());
     }
 
@@ -76,6 +77,27 @@ public class PromotionService(
         _promotionRepository.Update(promotion);
 
         return Task.FromResult(_mapper.Map<PromotionWithProductsResponse>(promotion));
+    }
+
+    public Task DisassociateProduct(Guid promotionId, Guid productId)
+    {
+        Promotion promotion;
+        try
+        {
+            promotion = _promotionRepository.Get(p => p.Id == promotionId, p => p.Products);
+        }
+        catch(EntityNotFoundException)
+        {
+            throw new RelationNotFoundException("Promotion, product, or association between them was not found");
+        }
+
+        var product = promotion.Products.FirstOrDefault(p => p.Id == productId)
+            ?? throw new RelationNotFoundException("Promotion, product, or association between them was not found");
+
+        promotion.Products.Remove(product);
+        _promotionRepository.Update(promotion);
+
+        return Task.CompletedTask;
     }
 
     private static DateOnly ParseEffectiveDate(string? date)
