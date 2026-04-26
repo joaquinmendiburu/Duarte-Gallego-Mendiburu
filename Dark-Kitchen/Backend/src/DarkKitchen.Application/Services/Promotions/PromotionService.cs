@@ -85,7 +85,7 @@ public class PromotionService(
         {
             promotion = _promotionRepository.Get(p => p.Id == promotionId, p => p.Products);
         }
-        catch (EntityNotFoundException)
+        catch(EntityNotFoundException)
         {
             throw new RelationNotFoundException("Promotion, product, or association between them was not found");
         }
