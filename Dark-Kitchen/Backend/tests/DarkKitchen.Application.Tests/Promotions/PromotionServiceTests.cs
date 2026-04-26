@@ -490,4 +490,21 @@ public class PromotionServiceTests
 
         _promotionRepositoryMock.Verify(r => r.Update(It.IsAny<Promotion>()), Times.Never);
     }
+
+    [TestMethod]
+    public async Task DisassociateProduct_WhenProductNotAssociated_ShouldThrowRelationNotFoundException()
+    {
+        var promotionId = Guid.NewGuid();
+        var productId = Guid.NewGuid();
+        var promotion = new Promotion { Id = promotionId, Products = [] };
+
+        _promotionRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
+            .Returns(promotion);
+
+        await Assert.ThrowsExceptionAsync<RelationNotFoundException>(() =>
+            _service.DisassociateProduct(promotionId, productId));
+
+        _promotionRepositoryMock.Verify(r => r.Update(It.IsAny<Promotion>()), Times.Never);
+    }
 }
