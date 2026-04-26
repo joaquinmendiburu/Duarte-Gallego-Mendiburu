@@ -42,6 +42,7 @@ public class PromotionsController(IPromotionService promotionService) : DarkKitc
     }
 
     [HttpDelete("{id}/products/{productId}")]
+    [AuthorizationFilter(Permission.DisassociateProductFromPromotion)]
     public async Task<IActionResult> DisassociateProduct(Guid id, Guid productId)
     {
         await _promotionService.DisassociateProduct(id, productId);
