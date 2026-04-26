@@ -492,6 +492,42 @@ public class PromotionServiceTests
     }
 
     [TestMethod]
+    public async Task GetPromotions_WhenCalled_ShouldIncludeProductsInResponse()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var product = new Product { Id = Guid.NewGuid(), Code = "BURG001", Name = "Combo Burger XL" };
+        var promotion = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Active",
+            ValidFrom = today.AddDays(-5),
+            ValidTo = today.AddDays(5),
+            DiscountPercentage = 10m,
+            Products = [product],
+        };
+        var request = new GetPromotionsRequest();
+
+        _promotionRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>()))
+            .Returns([promotion]);
+
+        _mapperMock
+            .Setup(m => m.Map<PromotionResponse>(promotion))
+            .Returns(new PromotionResponse
+            {
+                Id = promotion.Id,
+                Name = promotion.Name,
+                Products = [new ProductResponse { Id = product.Id, Code = product.Code, Name = product.Name }],
+            });
+
+        var response = await _service.GetPromotions(request, false);
+
+        Assert.AreEqual(1, response.Count);
+        Assert.AreEqual(1, response[0].Products.Count);
+        Assert.AreEqual(product.Id, response[0].Products[0].Id);
+    }
+
+    [TestMethod]
     public async Task DisassociateProduct_WhenProductNotAssociated_ShouldThrowRelationNotFoundException()
     {
         var promotionId = Guid.NewGuid();
