@@ -15,10 +15,11 @@ public sealed class OrderValidator : ValidatorBase, IOrderValidator
     }
 
     if(request.Address is null)
-        {
-            throw new ValidationException("address", "El campo address es requerido");
-        }
+    {
+      throw new ValidationException("address", "El campo address es requerido");
+    }
 
     ValidateNullOrEmpty(request.Address.Street, "address.street");
-    }
+    ValidateNullOrEmpty(request.Address.DoorNumber, "address.doorNumber");
+  }
 }
