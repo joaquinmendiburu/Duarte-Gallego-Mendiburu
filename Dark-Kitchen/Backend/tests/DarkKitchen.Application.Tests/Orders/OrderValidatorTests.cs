@@ -66,4 +66,12 @@ public class OrderValidatorTests
     _validRequest.Address!.DoorNumber = doorNumber;
     _validator.ValidateForCreation(_validRequest);
   }
+
+  [TestMethod]
+  [ExpectedException(typeof(ValidationException))]
+  public void ValidateForCreation_WhenItemsIsNull_ShouldThrowValidationException()
+  {
+    _validRequest.Items = null;
+    _validator.ValidateForCreation(_validRequest);
+  }
 }
