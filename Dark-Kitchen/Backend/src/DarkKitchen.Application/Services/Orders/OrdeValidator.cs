@@ -29,6 +29,10 @@ public sealed class OrderValidator : ValidatorBase, IOrderValidator
     foreach(var item in request.Items)
     {
       ValidateNullOrEmpty(item.ProductCode, "items[].productCode");
+      if(item.Quantity <= 0)
+      {
+        throw new ValidationException("items[].quantity", "El campo items[].quantity debe ser mayor a 0");
+      }
     }
   }
 }
