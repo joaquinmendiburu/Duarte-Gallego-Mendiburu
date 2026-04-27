@@ -1,5 +1,6 @@
 using DarkKitchen.Application.DTOs.Order.Request;
 using DarkKitchen.Application.Interfaces.Validators;
+using DarkKitchen.Application.Services.Orders;
 
 namespace DarkKitchen.Application.Tests.Orders;
 
