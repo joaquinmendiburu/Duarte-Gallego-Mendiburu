@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using DarkKitchen.Application.Automappers;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Interfaces.Validators;
+using DarkKitchen.Application.Services.Orders;
 using DarkKitchen.Application.Services.Products;
 using DarkKitchen.Application.Services.Promotions;
 using DarkKitchen.Application.Services.Sessions;
@@ -39,6 +40,9 @@ public static class Factory
         services.AddScoped<IRepository<User>, Repository<User>>();
         services.AddScoped<IRepository<Product>, Repository<Product>>();
         services.AddScoped<IRepository<ProductImage>, Repository<ProductImage>>();
+        services.AddScoped<IRepository<Order>, Repository<Order>>();
+        services.AddScoped<IRepository<OrderItem>, Repository<OrderItem>>();
+        services.AddScoped<IRepository<Promotion>, Repository<Promotion>>();
 
         services.AddScoped<ISessionService, SessionService>();
         services.AddScoped<IUserValidator, UserValidator>();
@@ -47,9 +51,11 @@ public static class Factory
         services.AddScoped<IProductValidator, ProductValidator>();
         services.AddScoped<IProductService, ProductService>();
 
-        services.AddScoped<IRepository<Promotion>, Repository<Promotion>>();
         services.AddScoped<IPromotionValidator, PromotionValidator>();
         services.AddScoped<IPromotionService, PromotionService>();
+
+        services.AddScoped<IOrderValidator, OrderValidator>();
+        services.AddScoped<IOrderService, OrderService>();
 
         var storagePath = Path.Combine(Directory.GetCurrentDirectory(), "storage");
         services.AddScoped<IImageStorage>(_ => new FileSystemImageStorage(storagePath));
