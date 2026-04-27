@@ -5,7 +5,7 @@ namespace DarkKitchen.Application.Services.Orders;
 
 public sealed class OrderValidator : ValidatorBase, IOrderValidator
 {
-    public void ValidateForCreation(CreateOrderRequest request)
-    {
-    }
+  public void ValidateForCreation(CreateOrderRequest request)
+  {
+  }
 }
