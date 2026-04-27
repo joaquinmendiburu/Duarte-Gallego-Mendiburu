@@ -100,6 +100,12 @@ public sealed class OrderService(
         return await Task.FromResult(_mapper.Map<OrderResponse>(added));
     }
 
-    public Task<OrderStateResponse> UpdateState(Guid orderId, string newState, Roles userRole)
-    => throw new NotImplementedException();
+    public async Task<OrderStateResponse> UpdateState(Guid orderId, string newState, Roles userRole)
+    {
+        var order = _orderRepository.Get(o => o.Id == orderId);
+        order.TransitionTo(Enum.Parse<OrderStatus>(newState));
+        _orderRepository.Update(order);
+
+        return await Task.FromResult(_mapper.Map<OrderStateResponse>(order));
+    }
 }
