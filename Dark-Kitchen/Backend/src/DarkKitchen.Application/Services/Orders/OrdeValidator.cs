@@ -21,5 +21,9 @@ public sealed class OrderValidator : ValidatorBase, IOrderValidator
 
     ValidateNullOrEmpty(request.Address.Street, "address.street");
     ValidateNullOrEmpty(request.Address.DoorNumber, "address.doorNumber");
-  }
+    if(request.Items is null || request.Items.Count == 0)
+        {
+            throw new ValidationException("items", "El campo items debe tener al menos un elemento");
+        }
+    }
 }
