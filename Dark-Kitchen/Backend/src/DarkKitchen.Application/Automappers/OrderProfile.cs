@@ -27,5 +27,8 @@ public class OrderProfile : Profile
                     }));
 
         CreateMap<OrderAddress, AddressResponse>();
+
+        CreateMap<Order, OrderStateResponse>()
+            .ForMember(d => d.Status, o => o.MapFrom(s => s.Status.ToString()));
     }
 }
