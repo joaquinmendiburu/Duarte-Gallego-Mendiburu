@@ -106,4 +106,140 @@ public class OrderServiceTests
 
     await _service.CreateOrder(_validRequest, _clientId);
   }
+
+  [TestMethod]
+  public async Task CreateOrder_WhenProductHasNoPromotion_ShouldApplyNoDiscount()
+  {
+    _productRepositoryMock
+        .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
+        .Returns([_activeProduct]);
+
+    _promotionRepositoryMock
+        .Setup(r => r.GetAll(
+            It.IsAny<Expression<Func<Promotion, bool>>>(),
+            It.IsAny<Expression<Func<Promotion, object>>>()))
+        .Returns([]);
+
+    Order? capturedOrder = null;
+    _orderRepositoryMock
+        .Setup(r => r.Add(It.IsAny<Order>()))
+        .Callback<Order>(o => capturedOrder = o)
+        .Returns((Order o) => o);
+
+    _mapperMock.Setup(m => m.Map<OrderResponse>(It.IsAny<Order>())).Returns(new OrderResponse());
+
+    await _service.CreateOrder(_validRequest, _clientId);
+
+    Assert.IsNotNull(capturedOrder);
+    Assert.AreEqual(0m, capturedOrder!.Discount);
+    Assert.IsNull(capturedOrder.Items[0].AppliedPromotionName);
+  }
+
+  [TestMethod]
+  public async Task CreateOrder_WhenProductHasPromotion_ShouldApplyDiscount()
+  {
+    var today = DateOnly.FromDateTime(DateTime.UtcNow);
+    var promo = new Promotion
+    {
+      Name = "Black Friday",
+      DiscountPercentage = 10m,
+      ValidFrom = today.AddDays(-1),
+      ValidTo = today.AddDays(1),
+      Products = [_activeProduct]
+    };
+
+    _productRepositoryMock
+        .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
+        .Returns([_activeProduct]);
+
+    _promotionRepositoryMock
+        .Setup(r => r.GetAll(
+            It.IsAny<Expression<Func<Promotion, bool>>>(),
+            It.IsAny<Expression<Func<Promotion, object>>>()))
+        .Returns([promo]);
+
+    Order? capturedOrder = null;
+    _orderRepositoryMock
+        .Setup(r => r.Add(It.IsAny<Order>()))
+        .Callback<Order>(o => capturedOrder = o)
+        .Returns((Order o) => o);
+
+    _mapperMock.Setup(m => m.Map<OrderResponse>(It.IsAny<Order>())).Returns(new OrderResponse());
+
+    await _service.CreateOrder(_validRequest, _clientId);
+
+    Assert.AreEqual(98m, capturedOrder!.Discount);  // 490 * 2 * 10% = 98
+    Assert.AreEqual("Black Friday", capturedOrder.Items[0].AppliedPromotionName);
+  }
+
+  [TestMethod]
+  public async Task CreateOrder_WhenMultiplePromotions_ShouldApplyHighestDiscount()
+  {
+    var today = DateOnly.FromDateTime(DateTime.UtcNow);
+    var promo10 = new Promotion
+    {
+      Name = "Promo10",
+      DiscountPercentage = 10m,
+      ValidFrom = today.AddDays(-1),
+      ValidTo = today.AddDays(1),
+      Products = [_activeProduct]
+    };
+    var promo20 = new Promotion
+    {
+      Name = "Promo20",
+      DiscountPercentage = 20m,
+      ValidFrom = today.AddDays(-1),
+      ValidTo = today.AddDays(1),
+      Products = [_activeProduct]
+    };
+
+    _productRepositoryMock
+        .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
+        .Returns([_activeProduct]);
+
+    _promotionRepositoryMock
+        .Setup(r => r.GetAll(
+            It.IsAny<Expression<Func<Promotion, bool>>>(),
+            It.IsAny<Expression<Func<Promotion, object>>>()))
+        .Returns([promo10, promo20]);
+
+    Order? capturedOrder = null;
+    _orderRepositoryMock
+        .Setup(r => r.Add(It.IsAny<Order>()))
+        .Callback<Order>(o => capturedOrder = o)
+        .Returns((Order o) => o);
+
+    _mapperMock.Setup(m => m.Map<OrderResponse>(It.IsAny<Order>())).Returns(new OrderResponse());
+
+    await _service.CreateOrder(_validRequest, _clientId);
+
+    Assert.AreEqual("Promo20", capturedOrder!.Items[0].AppliedPromotionName);
+    Assert.AreEqual(20m, capturedOrder.Items[0].AppliedDiscountPercentage);
+  }
+
+  [TestMethod]
+  public async Task CreateOrder_WhenExpressDelivery_ShouldApplyShippingCost200()
+  {
+    _productRepositoryMock
+        .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
+        .Returns([_activeProduct]);
+
+    _promotionRepositoryMock
+        .Setup(r => r.GetAll(
+            It.IsAny<Expression<Func<Promotion, bool>>>(),
+            It.IsAny<Expression<Func<Promotion, object>>>()))
+        .Returns([]);
+
+    Order? capturedOrder = null;
+    _orderRepositoryMock
+        .Setup(r => r.Add(It.IsAny<Order>()))
+        .Callback<Order>(o => capturedOrder = o)
+        .Returns((Order o) => o);
+
+    _mapperMock.Setup(m => m.Map<OrderResponse>(It.IsAny<Order>())).Returns(new OrderResponse());
+
+    await _service.CreateOrder(_validRequest, _clientId);
+
+    Assert.AreEqual(200m, capturedOrder!.ShippingCost);
+  }
 }
