@@ -46,4 +46,14 @@ public class OrderValidatorTests
     _validRequest.Address = null;
     _validator.ValidateForCreation(_validRequest);
   }
+
+  [DataTestMethod]
+  [DataRow(null)]
+  [DataRow("")]
+  [ExpectedException(typeof(ValidationException))]
+  public void ValidateForCreation_WhenStreetIsInvalid_ShouldThrowValidationException(string? street)
+  {
+    _validRequest.Address!.Street = street;
+    _validator.ValidateForCreation(_validRequest);
+  }
 }
