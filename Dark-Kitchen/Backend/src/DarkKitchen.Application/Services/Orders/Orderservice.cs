@@ -102,8 +102,13 @@ public sealed class OrderService(
 
     public async Task<OrderStateResponse> UpdateState(Guid orderId, string newState, Roles userRole)
     {
+        if(!Enum.TryParse<OrderStatus>(newState, out var targetStatus))
+        {
+            throw new ValidationException("state", $"Invalid state: {newState}");
+        }
+
         var order = _orderRepository.Get(o => o.Id == orderId);
-        order.TransitionTo(Enum.Parse<OrderStatus>(newState));
+        order.TransitionTo(targetStatus);
         _orderRepository.Update(order);
 
         return await Task.FromResult(_mapper.Map<OrderStateResponse>(order));
