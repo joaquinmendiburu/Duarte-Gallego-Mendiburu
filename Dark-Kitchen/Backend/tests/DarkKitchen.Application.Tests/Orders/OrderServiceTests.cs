@@ -6,6 +6,7 @@ using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Application.Services.Orders;
 using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.Exceptions;
 using DarkKitchen.Domain.Interfaces;
 using Moq;
 
@@ -14,70 +15,83 @@ namespace DarkKitchen.Application.Tests.Orders;
 [TestClass]
 public class OrderServiceTests
 {
-    private Mock<IRepository<Order>> _orderRepositoryMock = null!;
-    private Mock<IRepository<Product>> _productRepositoryMock = null!;
-    private Mock<IRepository<Promotion>> _promotionRepositoryMock = null!;
-    private Mock<IMapper> _mapperMock = null!;
-    private Mock<IOrderValidator> _validatorMock = null!;
-    private IOrderService _service = null!;
+  private Mock<IRepository<Order>> _orderRepositoryMock = null!;
+  private Mock<IRepository<Product>> _productRepositoryMock = null!;
+  private Mock<IRepository<Promotion>> _promotionRepositoryMock = null!;
+  private Mock<IMapper> _mapperMock = null!;
+  private Mock<IOrderValidator> _validatorMock = null!;
+  private IOrderService _service = null!;
 
-    private static readonly Guid _clientId = Guid.NewGuid();
-    private CreateOrderRequest _validRequest = null!;
-    private Product _activeProduct = null!;
+  private static readonly Guid _clientId = Guid.NewGuid();
+  private CreateOrderRequest _validRequest = null!;
+  private Product _activeProduct = null!;
 
-    [TestInitialize]
-    public void Setup()
+  [TestInitialize]
+  public void Setup()
+  {
+    _orderRepositoryMock = new Mock<IRepository<Order>>();
+    _productRepositoryMock = new Mock<IRepository<Product>>();
+    _promotionRepositoryMock = new Mock<IRepository<Promotion>>();
+    _mapperMock = new Mock<IMapper>();
+    _validatorMock = new Mock<IOrderValidator>();
+
+    _service = new OrderService(
+        _orderRepositoryMock.Object,
+        _productRepositoryMock.Object,
+        _promotionRepositoryMock.Object,
+        _mapperMock.Object,
+        _validatorMock.Object);
+
+    _orderRepositoryMock
+        .Setup(r => r.Add(It.IsAny<Order>()))
+        .Returns((Order o) => o);
+
+    _activeProduct = new Product
     {
-        _orderRepositoryMock = new Mock<IRepository<Order>>();
-        _productRepositoryMock = new Mock<IRepository<Product>>();
-        _promotionRepositoryMock = new Mock<IRepository<Promotion>>();
-        _mapperMock = new Mock<IMapper>();
-        _validatorMock = new Mock<IOrderValidator>();
+      Code = "BURG001",
+      Name = "Combo Burger XL",
+      Price = 490m,
+      IsActive = true
+    };
 
-        _service = new OrderService(
-            _orderRepositoryMock.Object,
-            _productRepositoryMock.Object,
-            _promotionRepositoryMock.Object,
-            _mapperMock.Object,
-            _validatorMock.Object);
-
-        _orderRepositoryMock
-            .Setup(r => r.Add(It.IsAny<Order>()))
-            .Returns((Order o) => o);
-
-        _activeProduct = new Product
-        {
-            Code = "BURG001", Name = "Combo Burger XL",
-            Price = 490m, IsActive = true
-        };
-
-        _validRequest = new CreateOrderRequest
-        {
-            DeliveryType = "express",
-            Address = new AddressRequest { Street = "18 de Julio", DoorNumber = "1234" },
-            Items = [new OrderItemRequest { ProductCode = "BURG001", Quantity = 2 }]
-        };
-    }
-
-    [TestMethod]
-    public async Task CreateOrder_WhenValidRequest_ShouldReturnOrderResponse()
+    _validRequest = new CreateOrderRequest
     {
-        _productRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
-            .Returns([_activeProduct]);
+      DeliveryType = "express",
+      Address = new AddressRequest { Street = "18 de Julio", DoorNumber = "1234" },
+      Items = [new OrderItemRequest { ProductCode = "BURG001", Quantity = 2 }]
+    };
+  }
 
-        _promotionRepositoryMock
-            .Setup(r => r.GetAll(
-                It.IsAny<Expression<Func<Promotion, bool>>>(),
-                It.IsAny<Expression<Func<Promotion, object>>>()))
-            .Returns([]);
+  [TestMethod]
+  public async Task CreateOrder_WhenValidRequest_ShouldReturnOrderResponse()
+  {
+    _productRepositoryMock
+        .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
+        .Returns([_activeProduct]);
 
-        var expectedResponse = new OrderResponse { Id = Guid.NewGuid(), Status = "Pendiente" };
-        _mapperMock.Setup(m => m.Map<OrderResponse>(It.IsAny<Order>())).Returns(expectedResponse);
+    _promotionRepositoryMock
+        .Setup(r => r.GetAll(
+            It.IsAny<Expression<Func<Promotion, bool>>>(),
+            It.IsAny<Expression<Func<Promotion, object>>>()))
+        .Returns([]);
 
-        var result = await _service.CreateOrder(_validRequest, _clientId);
+    var expectedResponse = new OrderResponse { Id = Guid.NewGuid(), Status = "Pendiente" };
+    _mapperMock.Setup(m => m.Map<OrderResponse>(It.IsAny<Order>())).Returns(expectedResponse);
 
-        Assert.AreEqual(expectedResponse, result);
-        _orderRepositoryMock.Verify(r => r.Add(It.IsAny<Order>()), Times.Once);
-    }
+    var result = await _service.CreateOrder(_validRequest, _clientId);
+
+    Assert.AreEqual(expectedResponse, result);
+    _orderRepositoryMock.Verify(r => r.Add(It.IsAny<Order>()), Times.Once);
+  }
+
+  [TestMethod]
+  [ExpectedException(typeof(InvalidRequestException))]
+  public async Task CreateOrder_WhenProductCodeNotFound_ShouldThrowInvalidRequestException()
+  {
+    _productRepositoryMock
+        .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
+        .Returns([]);
+
+    await _service.CreateOrder(_validRequest, _clientId);
+  }
 }
