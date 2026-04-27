@@ -41,6 +41,11 @@ public sealed class OrderService(
                 ?? throw new InvalidRequestException(
                     $"Product with code {itemReq.ProductCode} not found");
 
+            if(!product.IsActive)
+            {
+                throw new InactiveProductException(itemReq.ProductCode!);
+            }
+
             var bestPromotion = _promotionRepository
                 .GetAll(
                     p => p.ValidFrom <= today && p.ValidTo >= today,
