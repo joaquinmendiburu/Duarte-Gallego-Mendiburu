@@ -1,5 +1,6 @@
 using DarkKitchen.Domain.Entities;
 using DarkKitchen.Domain.Enums;
+using DarkKitchen.Domain.Exceptions;
 
 namespace DarkKitchen.Application.Tests.Orders;
 
@@ -12,5 +13,13 @@ public class OrderStateTests
     var order = new Order();
     order.TransitionTo(OrderStatus.Prepared);
     Assert.AreEqual(OrderStatus.Prepared, order.Status);
+  }
+
+  [TestMethod]
+  [ExpectedException(typeof(InvalidStateTransitionException))]
+  public void TransitionTo_WhenPendingToInTransit_ShouldThrowInvalidStateTransitionException()
+  {
+    var order = new Order();
+    order.TransitionTo(OrderStatus.InTransit);
   }
 }
