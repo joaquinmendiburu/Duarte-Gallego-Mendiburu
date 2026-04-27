@@ -16,7 +16,8 @@ public sealed class ExceptionFilter : IExceptionFilter
         [typeof(RelationNotFoundException)] = (StatusCodes.Status404NotFound, "RELATION_NOT_FOUND"),
         [typeof(SelfModificationException)] = (StatusCodes.Status403Forbidden, "SELF_MODIFICATION"),
         [typeof(SelfDeletionException)] = (StatusCodes.Status403Forbidden, "SELF_DELETION"),
-        [typeof(InvalidRequestException)] = (StatusCodes.Status400BadRequest, "INVALID_REQUEST")
+        [typeof(InvalidRequestException)] = (StatusCodes.Status400BadRequest, "INVALID_REQUEST"),
+        [typeof(InactiveProductException)] = (StatusCodes.Status409Conflict, "INACTIVE_PRODUCT")
     };
 
     public void OnException(ExceptionContext context)
