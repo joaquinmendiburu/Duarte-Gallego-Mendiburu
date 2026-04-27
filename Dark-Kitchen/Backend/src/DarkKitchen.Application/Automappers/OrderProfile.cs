@@ -11,7 +11,7 @@ public class OrderProfile : Profile
     {
         CreateMap<Order, OrderResponse>()
             .ForMember(d => d.Status, o => o.MapFrom(s => s.Status.ToString()))
-            .ForMember(d => d.Items,  o => o.MapFrom(s => s.Items));
+            .ForMember(d => d.Items, o => o.MapFrom(s => s.Items));
 
         CreateMap<OrderItem, OrderItemResponse>()
             .ForMember(d => d.Name, o => o.MapFrom(s => s.ProductName))

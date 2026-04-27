@@ -30,5 +30,5 @@ public class DarkKitchenDbContext(DbContextOptions<DarkKitchenDbContext> options
 
         modelBuilder.Entity<Order>()
             .OwnsOne(o => o.Address);
-            }
+    }
 }
