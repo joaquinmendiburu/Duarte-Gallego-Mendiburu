@@ -100,4 +100,16 @@ public class OrderValidatorTests
     _validRequest.Items = [new OrderItemRequest { ProductCode = "BURG001", Quantity = quantity }];
     _validator.ValidateForCreation(_validRequest);
   }
+
+  [TestMethod]
+  [ExpectedException(typeof(ValidationException))]
+  public void ValidateForCreation_WhenDuplicateProductCodes_ShouldThrowValidationException()
+  {
+    _validRequest.Items =
+    [
+        new OrderItemRequest { ProductCode = "BURG001", Quantity = 1 },
+        new OrderItemRequest { ProductCode = "BURG001", Quantity = 2 }
+    ];
+    _validator.ValidateForCreation(_validRequest);
+  }
 }
