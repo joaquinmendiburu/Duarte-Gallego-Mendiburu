@@ -37,6 +37,7 @@ public sealed class ExceptionFilterTests
         yield return Case(new SelfDeletionException(), 403, "SELF_DELETION");
         yield return Case(new Exception("unexpected"), 500, "INTERNAL_ERROR");
         yield return Case(new InvalidRequestException("Product with code BURG001 not found"), 400, "INVALID_REQUEST");
+        yield return Case(new InactiveProductException("BURG001"), 409, "INACTIVE_PRODUCT");
 
         static object[] Case(Exception ex, int status, string type) => [ex, status, type];
     }
