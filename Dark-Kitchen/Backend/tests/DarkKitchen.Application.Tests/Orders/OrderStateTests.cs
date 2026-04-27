@@ -88,4 +88,34 @@ public class OrderStateTests
         order.TransitionTo(OrderStatus.Delivered);
         order.TransitionTo(OrderStatus.NotDelivered);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(InvalidStateTransitionException))]
+    public void TransitionTo_WhenInTransitToInvalid_ShouldThrowInvalidStateTransitionException()
+    {
+        var order = new Order();
+        order.TransitionTo(OrderStatus.Prepared);
+        order.TransitionTo(OrderStatus.InTransit);
+        order.TransitionTo(OrderStatus.Pending);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(InvalidStateTransitionException))]
+    public void TransitionTo_WhenNotDeliveredToAny_ShouldThrowInvalidStateTransitionException()
+    {
+        var order = new Order();
+        order.TransitionTo(OrderStatus.Prepared);
+        order.TransitionTo(OrderStatus.InTransit);
+        order.TransitionTo(OrderStatus.NotDelivered);
+        order.TransitionTo(OrderStatus.Delivered);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(InvalidOperationException))]
+    public void TransitionTo_WhenUnknownStatus_ShouldThrowInvalidOperationException()
+    {
+        var order = new Order();
+        order.Status = (OrderStatus)999;
+        order.TransitionTo(OrderStatus.Pending);
+    }
 }
