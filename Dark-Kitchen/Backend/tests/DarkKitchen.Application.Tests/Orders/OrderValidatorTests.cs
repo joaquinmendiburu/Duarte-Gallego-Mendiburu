@@ -56,4 +56,14 @@ public class OrderValidatorTests
     _validRequest.Address!.Street = street;
     _validator.ValidateForCreation(_validRequest);
   }
+
+  [DataTestMethod]
+  [DataRow(null)]
+  [DataRow("")]
+  [ExpectedException(typeof(ValidationException))]
+  public void ValidateForCreation_WhenDoorNumberIsInvalid_ShouldThrowValidationException(string? doorNumber)
+  {
+    _validRequest.Address!.DoorNumber = doorNumber;
+    _validator.ValidateForCreation(_validRequest);
+  }
 }
