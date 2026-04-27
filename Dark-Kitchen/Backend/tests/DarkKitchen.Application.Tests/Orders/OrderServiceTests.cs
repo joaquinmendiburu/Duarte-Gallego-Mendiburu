@@ -7,7 +7,6 @@ using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Application.Services.Orders;
 using DarkKitchen.Domain.Entities;
 using DarkKitchen.Domain.Interfaces;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 
 namespace DarkKitchen.Application.Tests.Orders;
