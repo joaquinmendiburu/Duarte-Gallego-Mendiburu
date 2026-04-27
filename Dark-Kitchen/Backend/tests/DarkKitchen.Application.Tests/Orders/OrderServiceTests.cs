@@ -255,4 +255,11 @@ public class OrderServiceTests
 
         await _service.UpdateState(Guid.NewGuid(), "Prepared", Roles.Admin);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(ValidationException))]
+    public async Task UpdateState_WhenInvalidStateString_ShouldThrowValidationException()
+    {
+        await _service.UpdateState(Guid.NewGuid(), "InvalidState", Roles.Admin);
+    }
 }
