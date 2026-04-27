@@ -94,4 +94,16 @@ public class OrderServiceTests
 
     await _service.CreateOrder(_validRequest, _clientId);
   }
+
+  [TestMethod]
+  [ExpectedException(typeof(InactiveProductException))]
+  public async Task CreateOrder_WhenProductIsInactive_ShouldThrowInactiveProductException()
+  {
+    var inactiveProduct = new Product { Code = "BURG001", Name = "Burger", Price = 490m, IsActive = false };
+    _productRepositoryMock
+        .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
+        .Returns([inactiveProduct]);
+
+    await _service.CreateOrder(_validRequest, _clientId);
+  }
 }
