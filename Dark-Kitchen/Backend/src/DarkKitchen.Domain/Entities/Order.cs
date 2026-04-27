@@ -18,4 +18,9 @@ public sealed class Order
     public decimal Total { get; set; }
     public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    public void TransitionTo(OrderStatus targetStatus)
+    {
+        Status = targetStatus;
+        UpdatedAt = DateTime.UtcNow;
+    }
 }
