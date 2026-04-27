@@ -88,4 +88,19 @@ public class OrdersControllerTests
         Assert.AreEqual(200, ok.StatusCode);
         Assert.AreEqual(expected, ok.Value);
     }
+
+    [TestMethod]
+    public async Task Patch_WhenValidTransition_ShouldPassRoleToService()
+    {
+        var orderId = Guid.NewGuid();
+        _controller.HttpContext.Items[Item.UserLogged] = new User { Id = Guid.NewGuid(), Role = Roles.Dispatcher };
+
+        _orderServiceMock
+            .Setup(s => s.UpdateState(orderId, "Preparado", Roles.Dispatcher))
+            .ReturnsAsync(new OrderStateResponse());
+
+        await _controller.UpdateOrderState(orderId, new UpdateOrderStateRequest { State = "Preparado" });
+
+        _orderServiceMock.Verify(s => s.UpdateState(orderId, "Preparado", Roles.Dispatcher), Times.Once);
+    }
 }
