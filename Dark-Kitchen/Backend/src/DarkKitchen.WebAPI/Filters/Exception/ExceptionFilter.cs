@@ -17,7 +17,8 @@ public sealed class ExceptionFilter : IExceptionFilter
         [typeof(SelfModificationException)] = (StatusCodes.Status403Forbidden, "SELF_MODIFICATION"),
         [typeof(SelfDeletionException)] = (StatusCodes.Status403Forbidden, "SELF_DELETION"),
         [typeof(InvalidRequestException)] = (StatusCodes.Status400BadRequest, "INVALID_REQUEST"),
-        [typeof(InactiveProductException)] = (StatusCodes.Status409Conflict, "INACTIVE_PRODUCT")
+        [typeof(InactiveProductException)] = (StatusCodes.Status409Conflict, "INACTIVE_PRODUCT"),
+        [typeof(InvalidStateTransitionException)] = (StatusCodes.Status409Conflict, "INVALID_STATE_TRANSITION")
     };
 
     public void OnException(ExceptionContext context)
