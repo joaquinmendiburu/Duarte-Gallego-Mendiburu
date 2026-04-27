@@ -460,4 +460,19 @@ public class ProductServiceTests
 
         _productRepositoryMock.Verify(r => r.Update(It.IsAny<Product>()), Times.Never);
     }
+
+    [TestMethod]
+    public async Task GetProducts_WhenCalled_ShouldRequestImagesIncludeFromRepository()
+    {
+        Expression<Func<Product, object>>[] capturedIncludes = [];
+
+        _productRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>(), It.IsAny<Expression<Func<Product, object>>[]>()))
+            .Callback<Expression<Func<Product, bool>>, Expression<Func<Product, object>>[]>((_, includes) => capturedIncludes = includes)
+            .Returns([]);
+
+        await _service.GetProducts(new GetProductsRequest());
+
+        Assert.IsTrue(capturedIncludes.Length > 0, "GetAll debe llamarse con al menos un include para cargar las imágenes");
+    }
 }
