@@ -1,4 +1,5 @@
 using DarkKitchen.Domain.Enums;
+using DarkKitchen.Domain.States;
 
 namespace DarkKitchen.Domain.Entities;
 
@@ -18,9 +19,22 @@ public sealed class Order
     public decimal Total { get; set; }
     public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+
     public void TransitionTo(OrderStatus targetStatus)
     {
-        Status = targetStatus;
+        var state = GetState(Status);
+        Status = state.TransitionTo(targetStatus, Status);
         UpdatedAt = DateTime.UtcNow;
     }
+
+    private static OrderState GetState(OrderStatus status) => status switch
+    {
+        OrderStatus.Pending => new PendingState(),
+        OrderStatus.Prepared => new PreparedState(),
+        OrderStatus.Cancelled => new CancelledState(),
+        OrderStatus.InTransit => new InTransitState(),
+        OrderStatus.Delivered => new DeliveredState(),
+        OrderStatus.NotDelivered => new NotDeliveredState(),
+        _ => throw new InvalidOperationException($"Unknown status: {status}")
+    };
 }
