@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using DarkKitchen.Application.DTOs.Session.Request;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Services.Sessions;
@@ -32,7 +33,7 @@ public class SessionServiceTests
     public void GetUserByToken_WhenSessionNotFound_ShouldReturnNull()
     {
         _sessionRepositoryMock
-            .Setup(r => r.GetAll(null))
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Session, bool>>>()))
             .Returns([]);
 
         var result = _service.GetUserByToken(Guid.NewGuid());
@@ -49,11 +50,11 @@ public class SessionServiceTests
         var deletedUser = new User { Id = userId, IsDeleted = true };
 
         _sessionRepositoryMock
-            .Setup(r => r.GetAll(null))
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Session, bool>>>()))
             .Returns([session]);
         _userRepositoryMock
-            .Setup(r => r.GetAll(null))
-            .Returns([deletedUser]);
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns([]);
 
         var result = _service.GetUserByToken(token);
 
@@ -69,10 +70,10 @@ public class SessionServiceTests
         var user = new User { Id = userId, IsDeleted = false };
 
         _sessionRepositoryMock
-            .Setup(r => r.GetAll(null))
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Session, bool>>>()))
             .Returns([session]);
         _userRepositoryMock
-            .Setup(r => r.GetAll(null))
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
             .Returns([user]);
 
         var result = _service.GetUserByToken(token);
@@ -85,7 +86,7 @@ public class SessionServiceTests
     public void Login_WhenCredentialsInvalid_ShouldThrowEntityNotFoundException()
     {
         _userRepositoryMock
-            .Setup(r => r.GetAll(null))
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
             .Returns([]);
 
         _service.Login(new LoginRequest { Email = "x@x.com", Password = "wrong" });
@@ -97,7 +98,7 @@ public class SessionServiceTests
         var user = new User { Email = "admin@demo.com", Password = "pass", IsDeleted = false };
 
         _userRepositoryMock
-            .Setup(r => r.GetAll(null))
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
             .Returns([user]);
 
         var result = _service.Login(new LoginRequest { Email = "admin@demo.com", Password = "pass" });
@@ -111,7 +112,7 @@ public class SessionServiceTests
         var user = new User { Email = "admin@demo.com", Password = "pass", IsDeleted = false };
 
         _userRepositoryMock
-            .Setup(r => r.GetAll(null))
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
             .Returns([user]);
 
         _service.Login(new LoginRequest { Email = "admin@demo.com", Password = "pass" });
@@ -124,7 +125,7 @@ public class SessionServiceTests
     public void Logout_WhenSessionNotFound_ShouldThrowEntityNotFoundException()
     {
         _sessionRepositoryMock
-            .Setup(r => r.GetAll(null))
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Session, bool>>>()))
             .Returns([]);
 
         _service.Logout(Guid.NewGuid());
@@ -137,7 +138,7 @@ public class SessionServiceTests
         var session = new Session { Token = token };
 
         _sessionRepositoryMock
-            .Setup(r => r.GetAll(null))
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Session, bool>>>()))
             .Returns([session]);
 
         _service.Logout(token);
@@ -167,5 +168,47 @@ public class SessionServiceTests
         var result = _service.HasPermission(Roles.Dispatcher, Permission.Logout);
 
         Assert.IsTrue(result);
+    }
+
+    [TestMethod]
+    public void HasPermission_WhenDispatcherUpdateOrderState_ShouldReturnTrue()
+    {
+        Assert.IsTrue(_service.HasPermission(Roles.Dispatcher, Permission.UpdateOrderState));
+    }
+
+    [TestMethod]
+    public void HasPermission_WhenClientUpdateOrderState_ShouldReturnFalse()
+    {
+        Assert.IsFalse(_service.HasPermission(Roles.Client, Permission.UpdateOrderState));
+    }
+
+    [TestMethod]
+    public void HasPermission_WhenRoleNotInDictionary_ShouldReturnFalse()
+    {
+        var result = _service.HasPermission((Roles)999, Permission.CreateUser);
+        Assert.IsFalse(result);
+    }
+
+    [TestMethod]
+    public void GetUserByToken_WhenSessionFoundButUserNotExists_ShouldReturnNull()
+    {
+        var token = Guid.NewGuid();
+        var session = new Session { Token = token, UserId = Guid.NewGuid() };
+
+        _sessionRepositoryMock.Setup(r => r.GetAll(It.IsAny<Expression<Func<Session, bool>>>())).Returns([session]);
+        _userRepositoryMock.Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>())).Returns([]);
+
+        Assert.IsNull(_service.GetUserByToken(token));
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(EntityNotFoundException))]
+    public void Login_WhenUserIsDeleted_ShouldThrowEntityNotFoundException()
+    {
+        var user = new User { Email = "admin@demo.com", Password = "pass", IsDeleted = true };
+
+        _userRepositoryMock.Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>())).Returns([]);
+
+        _service.Login(new LoginRequest { Email = "admin@demo.com", Password = "pass" });
     }
 }

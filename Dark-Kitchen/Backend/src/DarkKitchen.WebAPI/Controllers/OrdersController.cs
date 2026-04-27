@@ -22,4 +22,13 @@ public class OrdersController(IOrderService orderService) : DarkKitchenControlle
         var response = await _orderService.CreateOrder(request, currentUser.Id);
         return CreatedAtAction(nameof(CreateOrder), new { id = response.Id }, response);
     }
+
+    [HttpPatch("{id}/state")]
+    [AuthorizationFilter(Permission.UpdateOrderState)]
+    public async Task<IActionResult> UpdateOrderState(Guid id, [FromBody] UpdateOrderStateRequest request)
+    {
+        var currentUser = GetUserLogged();
+        var response = await _orderService.UpdateState(id, request.State!, currentUser.Role);
+        return Ok(response);
+    }
 }

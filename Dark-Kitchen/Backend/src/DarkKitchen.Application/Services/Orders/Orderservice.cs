@@ -4,6 +4,7 @@ using DarkKitchen.Application.DTOs.Order.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.Enums;
 using DarkKitchen.Domain.Exceptions;
 using DarkKitchen.Domain.Interfaces;
 
@@ -97,5 +98,24 @@ public sealed class OrderService(
 
         var added = _orderRepository.Add(order);
         return await Task.FromResult(_mapper.Map<OrderResponse>(added));
+    }
+
+    public async Task<OrderStateResponse> UpdateState(Guid orderId, string newState, Roles userRole)
+    {
+        if(!Enum.TryParse<OrderStatus>(newState, out var targetStatus))
+        {
+            throw new ValidationException("state", $"Invalid state: {newState}");
+        }
+
+        if(targetStatus == OrderStatus.Cancelled && userRole != Roles.Admin)
+        {
+            throw new ForbiddenOperationException("Only Admin can cancel orders");
+        }
+
+        var order = _orderRepository.Get(o => o.Id == orderId);
+        order.TransitionTo(targetStatus);
+        _orderRepository.Update(order);
+
+        return await Task.FromResult(_mapper.Map<OrderStateResponse>(order));
     }
 }
