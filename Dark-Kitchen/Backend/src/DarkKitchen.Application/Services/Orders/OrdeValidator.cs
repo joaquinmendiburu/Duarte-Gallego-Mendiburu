@@ -1,5 +1,6 @@
 using DarkKitchen.Application.DTOs.Order.Request;
 using DarkKitchen.Application.Interfaces.Validators;
+using DarkKitchen.Domain.Exceptions;
 
 namespace DarkKitchen.Application.Services.Orders;
 
@@ -7,5 +8,10 @@ public sealed class OrderValidator : ValidatorBase, IOrderValidator
 {
   public void ValidateForCreation(CreateOrderRequest request)
   {
-  }
+    ValidateNullOrEmpty(request.DeliveryType, "deliveryType");
+    if(request.DeliveryType != "express" && request.DeliveryType != "24hs")
+        {
+            throw new ValidationException("deliveryType", "El campo deliveryType debe ser 'express' o '24hs'");
+        }
+    }
 }
