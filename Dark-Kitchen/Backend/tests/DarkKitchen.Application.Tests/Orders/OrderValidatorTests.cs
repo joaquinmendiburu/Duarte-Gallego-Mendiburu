@@ -38,4 +38,12 @@ public class OrderValidatorTests
     _validRequest.DeliveryType = deliveryType;
     _validator.ValidateForCreation(_validRequest);
   }
+
+  [TestMethod]
+  [ExpectedException(typeof(ValidationException))]
+  public void ValidateForCreation_WhenAddressIsNull_ShouldThrowValidationException()
+  {
+    _validRequest.Address = null;
+    _validator.ValidateForCreation(_validRequest);
+  }
 }
