@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using AutoMapper;
 using DarkKitchen.Application.DTOs.Order.Response;
 using DarkKitchen.Application.DTOs.Promotion.Response;
@@ -5,6 +6,7 @@ using DarkKitchen.Domain.Entities;
 
 namespace DarkKitchen.Application.Automappers;
 
+[ExcludeFromCodeCoverage]
 public class OrderProfile : Profile
 {
     public OrderProfile()
