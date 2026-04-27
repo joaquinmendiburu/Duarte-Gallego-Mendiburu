@@ -81,7 +81,7 @@ public class ProductService(
 
     public Task<List<ProductResponse>> GetProducts(GetProductsRequest request)
     {
-        var products = _productRepository.GetAll(BuildProductsFilter(request));
+        var products = _productRepository.GetAll(BuildProductsFilter(request), p => p.Images);
         return Task.FromResult(products.Select(_mapper.Map<ProductResponse>).ToList());
     }
 
