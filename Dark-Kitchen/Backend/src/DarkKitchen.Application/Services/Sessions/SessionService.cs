@@ -49,20 +49,20 @@ public sealed class SessionService(
 
     public User? GetUserByToken(Guid token)
     {
-        var session = _sessionRepository.GetAll().FirstOrDefault(s => s.Token == token);
+        var session = _sessionRepository.GetAll(s => s.Token == token).FirstOrDefault();
         if(session is null)
         {
             return null;
         }
 
-        return _userRepository.GetAll().FirstOrDefault(u => u.Id == session.UserId && !u.IsDeleted);
+        return _userRepository.GetAll(u => u.Id == session.UserId && !u.IsDeleted).FirstOrDefault();
     }
 
     public LoginResponse Login(LoginRequest request)
     {
         var user = _userRepository
-            .GetAll()
-            .FirstOrDefault(u => u.Email == request.Email && u.Password == request.Password && !u.IsDeleted);
+            .GetAll(u => u.Email == request.Email && u.Password == request.Password && !u.IsDeleted)
+            .FirstOrDefault();
 
         if(user is null)
         {
@@ -77,7 +77,7 @@ public sealed class SessionService(
 
     public void Logout(Guid token)
     {
-        var session = _sessionRepository.GetAll().FirstOrDefault(s => s.Token == token);
+        var session = _sessionRepository.GetAll(s => s.Token == token).FirstOrDefault();
 
         if(session is null)
         {
