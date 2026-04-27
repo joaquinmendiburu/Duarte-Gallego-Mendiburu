@@ -15,7 +15,9 @@ public sealed class ExceptionFilter : IExceptionFilter
         [typeof(EntityAlreadyAssociatedException)] = (StatusCodes.Status409Conflict, "PRODUCT_ALREADY_ASSOCIATED"),
         [typeof(RelationNotFoundException)] = (StatusCodes.Status404NotFound, "RELATION_NOT_FOUND"),
         [typeof(SelfModificationException)] = (StatusCodes.Status403Forbidden, "SELF_MODIFICATION"),
-        [typeof(SelfDeletionException)] = (StatusCodes.Status403Forbidden, "SELF_DELETION")
+        [typeof(SelfDeletionException)] = (StatusCodes.Status403Forbidden, "SELF_DELETION"),
+        [typeof(InvalidRequestException)] = (StatusCodes.Status400BadRequest, "INVALID_REQUEST"),
+        [typeof(InactiveProductException)] = (StatusCodes.Status409Conflict, "INACTIVE_PRODUCT")
     };
 
     public void OnException(ExceptionContext context)

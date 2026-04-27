@@ -1,0 +1,101 @@
+using AutoMapper;
+using DarkKitchen.Application.DTOs.Order.Request;
+using DarkKitchen.Application.DTOs.Order.Response;
+using DarkKitchen.Application.Interfaces.Services;
+using DarkKitchen.Application.Interfaces.Validators;
+using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.Exceptions;
+using DarkKitchen.Domain.Interfaces;
+
+namespace DarkKitchen.Application.Services.Orders;
+
+public sealed class OrderService(
+    IRepository<Order> orderRepository,
+    IRepository<Product> productRepository,
+    IRepository<Promotion> promotionRepository,
+    IMapper mapper,
+    IOrderValidator validator) : IOrderService
+{
+    private const decimal IvaRate = 0.22m;
+    private const decimal ExpressShipping = 200m;
+    private const decimal StandardShipping = 100m;
+
+    private readonly IRepository<Order> _orderRepository = orderRepository;
+    private readonly IRepository<Product> _productRepository = productRepository;
+    private readonly IRepository<Promotion> _promotionRepository = promotionRepository;
+    private readonly IMapper _mapper = mapper;
+    private readonly IOrderValidator _validator = validator;
+
+    public async Task<OrderResponse> CreateOrder(CreateOrderRequest request, Guid clientId)
+    {
+        _validator.ValidateForCreation(request);
+
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var items = new List<OrderItem>();
+
+        foreach(var itemReq in request.Items!)
+        {
+            var product = _productRepository
+                .GetAll(p => p.Code == itemReq.ProductCode)
+                .FirstOrDefault()
+                ?? throw new InvalidRequestException(
+                    $"Product with code {itemReq.ProductCode} not found");
+
+            if(!product.IsActive)
+            {
+                throw new InactiveProductException(itemReq.ProductCode!);
+            }
+
+            var bestPromotion = _promotionRepository
+                .GetAll(
+                    p => p.ValidFrom <= today && p.ValidTo >= today,
+                    p => p.Products)
+                .Where(p => p.Products.Any(pr => pr.Code == itemReq.ProductCode))
+                .MaxBy(p => p.DiscountPercentage);
+
+            var discountPct = bestPromotion?.DiscountPercentage ?? 0m;
+            var lineSubtotal = product.Price * itemReq.Quantity;
+            var lineDiscount = lineSubtotal * discountPct / 100m;
+
+            items.Add(new OrderItem
+            {
+                ProductCode = product.Code,
+                ProductName = product.Name,
+                UnitPrice = product.Price,
+                Quantity = itemReq.Quantity,
+                AppliedDiscountPercentage = bestPromotion is not null ? discountPct : null,
+                AppliedPromotionName = bestPromotion?.Name,
+                LineTotal = lineSubtotal - lineDiscount
+            });
+        }
+
+        var subtotal = items.Sum(i => i.UnitPrice * i.Quantity);
+        var discount = items.Sum(i => i.UnitPrice * i.Quantity * (i.AppliedDiscountPercentage ?? 0m) / 100m);
+        var subtotalAfterDiscount = subtotal - discount;
+        var iva = subtotalAfterDiscount * IvaRate;
+        var shippingCost = request.DeliveryType == "express" ? ExpressShipping : StandardShipping;
+        var total = subtotalAfterDiscount + iva + shippingCost;
+
+        var order = new Order
+        {
+            ClientId = clientId,
+            DeliveryType = request.DeliveryType!,
+            Address = new OrderAddress
+            {
+                Street = request.Address!.Street!,
+                DoorNumber = request.Address.DoorNumber!,
+                Apartment = request.Address.Apartment
+            },
+            Items = items,
+            Subtotal = subtotal,
+            Discount = discount,
+            SubtotalAfterDiscount = subtotalAfterDiscount,
+            Iva = iva,
+            ShippingCost = shippingCost,
+            Total = total
+        };
+
+        var added = _orderRepository.Add(order);
+        return await Task.FromResult(_mapper.Map<OrderResponse>(added));
+    }
+}

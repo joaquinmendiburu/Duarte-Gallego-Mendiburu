@@ -12,6 +12,8 @@ public class DarkKitchenDbContext(DbContextOptions<DarkKitchenDbContext> options
     public DbSet<Product> Products => Set<Product>();
     public DbSet<ProductImage> ProductImages => Set<ProductImage>();
     public DbSet<Promotion> Promotions => Set<Promotion>();
+    public DbSet<Order> Orders => Set<Order>();
+    public DbSet<OrderItem> OrderItems => Set<OrderItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -19,5 +21,14 @@ public class DarkKitchenDbContext(DbContextOptions<DarkKitchenDbContext> options
             .HasMany(p => p.Products)
             .WithMany()
             .UsingEntity("PromotionProducts");
+
+        modelBuilder.Entity<Order>()
+            .HasMany(o => o.Items)
+            .WithOne()
+            .HasForeignKey(i => i.OrderId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<Order>()
+            .OwnsOne(o => o.Address);
     }
 }

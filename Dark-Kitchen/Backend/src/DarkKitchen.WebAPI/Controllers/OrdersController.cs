@@ -1,0 +1,25 @@
+using DarkKitchen.Application.DTOs.Order.Request;
+using DarkKitchen.Application.Interfaces.Services;
+using DarkKitchen.Application.Services.Sessions;
+using DarkKitchen.WebAPI.Filters.Authentication;
+using DarkKitchen.WebAPI.Filters.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace DarkKitchen.WebAPI.Controllers;
+
+[ApiController]
+[Route("api/v1/orders")]
+[AuthenticationFilter]
+public class OrdersController(IOrderService orderService) : DarkKitchenControllerBase
+{
+    private readonly IOrderService _orderService = orderService;
+
+    [HttpPost]
+    [AuthorizationFilter(Permission.CreateOrder)]
+    public async Task<IActionResult> CreateOrder([FromBody] CreateOrderRequest request)
+    {
+        var currentUser = GetUserLogged();
+        var response = await _orderService.CreateOrder(request, currentUser.Id);
+        return CreatedAtAction(nameof(CreateOrder), new { id = response.Id }, response);
+    }
+}

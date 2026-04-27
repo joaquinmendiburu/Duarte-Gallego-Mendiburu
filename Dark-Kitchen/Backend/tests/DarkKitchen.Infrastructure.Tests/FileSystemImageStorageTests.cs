@@ -75,4 +75,18 @@ public class FileSystemImageStorageTests
         await Assert.ThrowsExceptionAsync<EntityNotFoundException>(
             () => _storage.Get("products/nonexistent-id/1.jpg"));
     }
+
+    [TestMethod]
+    public async Task Get_WhenFileDoesNotExistButDirectoryExists_ShouldThrowEntityNotFoundException()
+    {
+        var productId = Guid.NewGuid();
+
+        await _storage.Save(productId, 1, new MemoryStream("imagen"u8.ToArray()));
+
+        var existingFilePath = Path.Combine(_basePath, "products", productId.ToString(), "1.jpg");
+        File.Delete(existingFilePath);
+
+        await Assert.ThrowsExceptionAsync<EntityNotFoundException>(() =>
+            _storage.Get($"products/{productId}/1.jpg"));
+    }
 }

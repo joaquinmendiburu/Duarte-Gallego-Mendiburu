@@ -19,4 +19,6 @@ public static class Permission
     public const string DisassociateProductFromPromotion = "DisassociateProductFromPromotion";
 
     public const string Logout = "Logout";
+
+    public const string CreateOrder = "CreateOrder";
 }

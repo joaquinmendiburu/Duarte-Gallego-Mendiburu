@@ -124,4 +124,63 @@ public class RepositoryTests
 
         Assert.AreEqual(0, _context.TestEntities.Count());
     }
+
+    [TestMethod]
+    public void GetAll_WhenIncludesProvided_ShouldReturnEntitiesWithIncludedNavigation()
+    {
+        var entity = new TestEntity
+        {
+            Name = "test",
+            Child = new TestChildEntity { Value = "child-test" }
+        };
+
+        _repository.Add(entity);
+
+        var result = _repository.GetAll(null, e => e.Child);
+
+        Assert.AreEqual(1, result.Count);
+        Assert.IsNotNull(result[0].Child);
+        Assert.AreEqual("child-test", result[0].Child!.Value);
+    }
+
+    [TestMethod]
+    public void GetAll_WhenPredicateAndIncludesProvided_ShouldReturnMatchingEntitiesWithIncludedNavigation()
+    {
+        _repository.Add(new TestEntity
+        {
+            Name = "test1",
+            Child = new TestChildEntity { Value = "included" }
+        });
+
+        _repository.Add(new TestEntity
+        {
+            Name = "other",
+            Child = new TestChildEntity { Value = "not-included" }
+        });
+
+        var result = _repository.GetAll(e => e.Name.StartsWith("test"), e => e.Child);
+
+        Assert.AreEqual(1, result.Count);
+        Assert.AreEqual("test1", result[0].Name);
+        Assert.IsNotNull(result[0].Child);
+        Assert.AreEqual("included", result[0].Child!.Value);
+    }
+
+    [TestMethod]
+    public void Get_WhenIncludesProvided_ShouldReturnEntityWithIncludedNavigation()
+    {
+        var entity = new TestEntity
+        {
+            Name = "test",
+            Child = new TestChildEntity { Value = "child-test" }
+        };
+
+        _repository.Add(entity);
+
+        var result = _repository.Get(e => e.Name == "test", e => e.Child);
+
+        Assert.IsNotNull(result);
+        Assert.IsNotNull(result.Child);
+        Assert.AreEqual("child-test", result.Child!.Value);
+    }
 }
