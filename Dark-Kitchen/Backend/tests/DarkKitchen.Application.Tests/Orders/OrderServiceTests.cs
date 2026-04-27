@@ -262,4 +262,16 @@ public class OrderServiceTests
     {
         await _service.UpdateState(Guid.NewGuid(), "InvalidState", Roles.Admin);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(InvalidStateTransitionException))]
+    public async Task UpdateState_WhenInvalidStateTransition_ShouldThrowInvalidStateTransitionException()
+    {
+        var order = new Order();
+        _orderRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Order, bool>>>()))
+            .Returns(order);
+
+        await _service.UpdateState(Guid.NewGuid(), "InTransit", Roles.Admin);
+    }
 }
