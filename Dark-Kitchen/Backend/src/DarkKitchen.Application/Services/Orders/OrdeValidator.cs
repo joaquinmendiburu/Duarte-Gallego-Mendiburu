@@ -10,8 +10,13 @@ public sealed class OrderValidator : ValidatorBase, IOrderValidator
   {
     ValidateNullOrEmpty(request.DeliveryType, "deliveryType");
     if(request.DeliveryType != "express" && request.DeliveryType != "24hs")
+    {
+      throw new ValidationException("deliveryType", "El campo deliveryType debe ser 'express' o '24hs'");
+    }
+
+    if(request.Address is null)
         {
-            throw new ValidationException("deliveryType", "El campo deliveryType debe ser 'express' o '24hs'");
+            throw new ValidationException("address", "El campo address es requerido");
         }
     }
 }
