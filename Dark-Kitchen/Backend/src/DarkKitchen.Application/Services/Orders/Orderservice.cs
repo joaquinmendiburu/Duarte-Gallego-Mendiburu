@@ -107,6 +107,11 @@ public sealed class OrderService(
             throw new ValidationException("state", $"Invalid state: {newState}");
         }
 
+        if(targetStatus == OrderStatus.Cancelled && userRole != Roles.Admin)
+        {
+            throw new ForbiddenOperationException("Only Admin can cancel orders");
+        }
+
         var order = _orderRepository.Get(o => o.Id == orderId);
         order.TransitionTo(targetStatus);
         _orderRepository.Update(order);
