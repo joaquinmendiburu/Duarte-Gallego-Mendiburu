@@ -90,4 +90,14 @@ public class OrderValidatorTests
     _validRequest.Items = [new OrderItemRequest { ProductCode = null, Quantity = 1 }];
     _validator.ValidateForCreation(_validRequest);
   }
+
+  [DataTestMethod]
+  [DataRow(0)]
+  [DataRow(-1)]
+  [ExpectedException(typeof(ValidationException))]
+  public void ValidateForCreation_WhenQuantityIsInvalid_ShouldThrowValidationException(int quantity)
+  {
+    _validRequest.Items = [new OrderItemRequest { ProductCode = "BURG001", Quantity = quantity }];
+    _validator.ValidateForCreation(_validRequest);
+  }
 }
