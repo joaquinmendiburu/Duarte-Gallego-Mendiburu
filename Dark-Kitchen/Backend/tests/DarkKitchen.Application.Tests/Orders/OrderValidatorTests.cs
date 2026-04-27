@@ -74,4 +74,20 @@ public class OrderValidatorTests
     _validRequest.Items = null;
     _validator.ValidateForCreation(_validRequest);
   }
+
+  [TestMethod]
+  [ExpectedException(typeof(ValidationException))]
+  public void ValidateForCreation_WhenItemsIsEmpty_ShouldThrowValidationException()
+  {
+    _validRequest.Items = [];
+    _validator.ValidateForCreation(_validRequest);
+  }
+
+  [TestMethod]
+  [ExpectedException(typeof(ValidationException))]
+  public void ValidateForCreation_WhenProductCodeIsNull_ShouldThrowValidationException()
+  {
+    _validRequest.Items = [new OrderItemRequest { ProductCode = null, Quantity = 1 }];
+    _validator.ValidateForCreation(_validRequest);
+  }
 }
