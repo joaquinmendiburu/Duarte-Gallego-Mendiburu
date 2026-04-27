@@ -32,6 +32,7 @@ public static class Factory
             cfg.AddProfile<UserProfile>();
             cfg.AddProfile<ProductProfile>();
             cfg.AddProfile<PromotionProfile>();
+            cfg.AddProfile<OrderProfile>();
         });
 
         services.AddScoped<IRepository<Session>, Repository<Session>>();
