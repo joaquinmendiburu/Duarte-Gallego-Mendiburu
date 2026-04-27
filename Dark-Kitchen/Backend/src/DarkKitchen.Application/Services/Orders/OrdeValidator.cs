@@ -34,5 +34,13 @@ public sealed class OrderValidator : ValidatorBase, IOrderValidator
         throw new ValidationException("items[].quantity", "El campo items[].quantity debe ser mayor a 0");
       }
     }
+
+    var duplicates = request.Items
+    .GroupBy(i => i.ProductCode)
+    .Any(g => g.Count() > 1);
+    if(duplicates)
+    {
+      throw new ValidationException("items", "El pedido no puede contener productCodes duplicados");
+    }
   }
 }
