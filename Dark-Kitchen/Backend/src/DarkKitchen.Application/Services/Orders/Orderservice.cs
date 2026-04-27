@@ -4,7 +4,7 @@ using DarkKitchen.Application.DTOs.Order.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Domain.Entities;
-using DarkKitchen.Domain.Enums;
+using DarkKitchen.Domain.Exceptions;
 using DarkKitchen.Domain.Interfaces;
 
 namespace DarkKitchen.Application.Services.Orders;
@@ -33,11 +33,13 @@ public sealed class OrderService(
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var items = new List<OrderItem>();
 
-        foreach (var itemReq in request.Items!)
+        foreach(var itemReq in request.Items!)
         {
             var product = _productRepository
                 .GetAll(p => p.Code == itemReq.ProductCode)
-                .FirstOrDefault();
+                .FirstOrDefault()
+                ?? throw new InvalidRequestException(
+                    $"Product with code {itemReq.ProductCode} not found");
 
             var bestPromotion = _promotionRepository
                 .GetAll(
@@ -91,7 +93,4 @@ public sealed class OrderService(
         var added = _orderRepository.Add(order);
         return await Task.FromResult(_mapper.Map<OrderResponse>(added));
     }
-
-    public Task<object> UpdateState(Guid orderId, string newState, Roles userRole)
-        => throw new NotImplementedException();
 }
