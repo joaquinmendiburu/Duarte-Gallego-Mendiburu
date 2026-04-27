@@ -18,5 +18,7 @@ public sealed class OrderValidator : ValidatorBase, IOrderValidator
         {
             throw new ValidationException("address", "El campo address es requerido");
         }
+
+    ValidateNullOrEmpty(request.Address.Street, "address.street");
     }
 }
