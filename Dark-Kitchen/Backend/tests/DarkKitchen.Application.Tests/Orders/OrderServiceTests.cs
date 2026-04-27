@@ -274,4 +274,11 @@ public class OrderServiceTests
 
         await _service.UpdateState(Guid.NewGuid(), "InTransit", Roles.Admin);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(ForbiddenOperationException))]
+    public async Task UpdateState_WhenCancelledAndNotAdmin_ShouldThrowForbiddenOperationException()
+    {
+        await _service.UpdateState(Guid.NewGuid(), "Cancelled", Roles.Dispatcher);
+    }
 }
