@@ -6,7 +6,9 @@ using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Application.Services.Orders;
 using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.Enums;
 using DarkKitchen.Domain.Exceptions;
+using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
 using Moq;
 
@@ -241,5 +243,16 @@ public class OrderServiceTests
         await _service.CreateOrder(_validRequest, _clientId);
 
         Assert.AreEqual(200m, capturedOrder!.ShippingCost);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(EntityNotFoundException))]
+    public async Task UpdateState_WhenOrderNotFound_ShouldThrowEntityNotFoundException()
+    {
+        _orderRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Order, bool>>>()))
+            .Throws(new EntityNotFoundException("Order not found"));
+
+        await _service.UpdateState(Guid.NewGuid(), "Prepared", Roles.Admin);
     }
 }
