@@ -21,4 +21,5 @@ public static class Permission
     public const string Logout = "Logout";
 
     public const string CreateOrder = "CreateOrder";
+    public const string UpdateOrderState = "UpdateOrderState";
 }

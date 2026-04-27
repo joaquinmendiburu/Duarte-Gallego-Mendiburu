@@ -24,6 +24,7 @@ public class OrdersController(IOrderService orderService) : DarkKitchenControlle
     }
 
     [HttpPatch("{id}/state")]
+    [AuthorizationFilter(Permission.UpdateOrderState)]
     public async Task<IActionResult> UpdateOrderState(Guid id, [FromBody] UpdateOrderStateRequest request)
     {
         var currentUser = GetUserLogged();

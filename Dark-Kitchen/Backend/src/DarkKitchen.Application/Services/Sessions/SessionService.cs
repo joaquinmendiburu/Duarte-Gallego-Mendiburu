@@ -33,9 +33,11 @@ public sealed class SessionService(
         Permission.DisassociateProductFromPromotion,
         Permission.Logout,
         Permission.CreateOrder,
+        Permission.UpdateOrderState,
     ],
         [Roles.Dispatcher] = [
         Permission.Logout,
+        Permission.UpdateOrderState,
     ],
         [Roles.Client] = [
         Permission.GetProducts,
