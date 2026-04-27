@@ -168,4 +168,16 @@ public class SessionServiceTests
 
         Assert.IsTrue(result);
     }
+
+    [TestMethod]
+    public void HasPermission_WhenDispatcherUpdateOrderState_ShouldReturnTrue()
+    {
+        Assert.IsTrue(_service.HasPermission(Roles.Dispatcher, Permission.UpdateOrderState));
+    }
+
+    [TestMethod]
+    public void HasPermission_WhenClientUpdateOrderState_ShouldReturnFalse()
+    {
+        Assert.IsFalse(_service.HasPermission(Roles.Client, Permission.UpdateOrderState));
+    }
 }
