@@ -63,4 +63,52 @@ public class ReportsControllerTests
                 r.DateFrom == "2026-01-01" && r.DateTo == "2026-03-31")),
             Times.Once);
     }
+
+    [TestMethod]
+    public async Task GetSales_WhenValidRequest_ShouldReturnOkWithServiceResult()
+    {
+        var request = new SalesReportRequest
+        {
+            DateFrom = "2026-01-01",
+            DateTo = "2026-02-28",
+        };
+        var clientId = Guid.NewGuid();
+        var expectedResponse = new SalesReportResponse
+        {
+            Periods =
+            [
+                new SalesReportPeriodResponse
+                {
+                    Year = 2026,
+                    Month = 1,
+                    Clients =
+                    [
+                        new SalesReportClientResponse
+                        {
+                            ClientId = clientId,
+                            ClientName = "Juan Perez",
+                            TotalAmount = 5000.00m,
+                        },
+                    ],
+                    PeriodTotal = 5000.00m,
+                },
+            ],
+            GrandTotal = 5000.00m,
+        };
+
+        _reportServiceMock
+            .Setup(s => s.GetSales(It.IsAny<SalesReportRequest>()))
+            .ReturnsAsync(expectedResponse);
+
+        var result = await _controller.GetSales(request);
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var ok = (OkObjectResult)result;
+        Assert.AreEqual(200, ok.StatusCode);
+        Assert.AreEqual(expectedResponse, ok.Value);
+        _reportServiceMock.Verify(
+            s => s.GetSales(It.Is<SalesReportRequest>(r =>
+                r.DateFrom == "2026-01-01" && r.DateTo == "2026-02-28")),
+            Times.Once);
+    }
 }
