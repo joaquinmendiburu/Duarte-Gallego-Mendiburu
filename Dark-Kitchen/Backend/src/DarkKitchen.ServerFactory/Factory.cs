@@ -5,6 +5,7 @@ using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Application.Services.Orders;
 using DarkKitchen.Application.Services.Products;
 using DarkKitchen.Application.Services.Promotions;
+using DarkKitchen.Application.Services.Reports;
 using DarkKitchen.Application.Services.Sessions;
 using DarkKitchen.Application.Services.Users;
 using DarkKitchen.Domain.Entities;
@@ -56,6 +57,8 @@ public static class Factory
 
         services.AddScoped<IOrderValidator, OrderValidator>();
         services.AddScoped<IOrderService, OrderService>();
+
+        services.AddScoped<IReportService, ReportService>();
 
         var storagePath = Path.Combine(Directory.GetCurrentDirectory(), "storage");
         services.AddScoped<IImageStorage>(_ => new FileSystemImageStorage(storagePath));
