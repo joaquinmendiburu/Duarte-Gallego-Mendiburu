@@ -118,4 +118,9 @@ public sealed class OrderService(
 
         return await Task.FromResult(_mapper.Map<OrderStateResponse>(order));
     }
+
+    public Task<OrderDetailResponse> GetOrderById(Guid id)
+    {
+        throw new NotImplementedException();
+    }
 }
