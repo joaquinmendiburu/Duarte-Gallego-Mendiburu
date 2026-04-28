@@ -34,8 +34,9 @@ public class OrdersController(IOrderService orderService) : DarkKitchenControlle
 
     [HttpGet("{id}")]
     [AuthorizationFilter(Permission.GetOrders)]
-    public Task<IActionResult> GetOrderById(Guid id)
+    public async Task<IActionResult> GetOrderById(Guid id)
     {
-        throw new NotImplementedException();
+        var response = await _orderService.GetOrderById(id);
+        return Ok(response);
     }
 }
