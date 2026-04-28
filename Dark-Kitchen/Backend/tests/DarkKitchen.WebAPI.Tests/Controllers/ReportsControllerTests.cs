@@ -1,0 +1,66 @@
+using DarkKitchen.Application.DTOs.Report.Request;
+using DarkKitchen.Application.DTOs.Report.Response;
+using DarkKitchen.Application.Interfaces.Services;
+using DarkKitchen.WebAPI.Controllers;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Moq;
+
+namespace DarkKitchen.WebAPI.Tests.Controllers;
+
+[TestClass]
+public class ReportsControllerTests
+{
+    private Mock<IReportService> _reportServiceMock = null!;
+    private ReportsController _controller = null!;
+
+    [TestInitialize]
+    public void Setup()
+    {
+        _reportServiceMock = new Mock<IReportService>();
+        _controller = new ReportsController(_reportServiceMock.Object)
+        {
+            ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
+        };
+    }
+
+    [TestMethod]
+    public async Task GetTopProducts_WhenValidRequest_ShouldReturnOkWithServiceResult()
+    {
+        var request = new TopProductsReportRequest
+        {
+            DateFrom = "2026-01-01",
+            DateTo = "2026-03-31",
+        };
+        var expectedResponse = new List<TopProductReportItemResponse>
+        {
+            new()
+            {
+                Id = Guid.NewGuid(),
+                Code = "BURG001",
+                Name = "Combo Burger XL",
+                TotalQuantity = 150,
+                ImageUrls = new List<string>
+                {
+                    "/api/v1/products/abc/images/1",
+                    "/api/v1/products/abc/images/2",
+                },
+            },
+        };
+
+        _reportServiceMock
+            .Setup(s => s.GetTopProducts(It.IsAny<TopProductsReportRequest>()))
+            .ReturnsAsync(expectedResponse);
+
+        var result = await _controller.GetTopProducts(request);
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var ok = (OkObjectResult)result;
+        Assert.AreEqual(200, ok.StatusCode);
+        Assert.AreEqual(expectedResponse, ok.Value);
+        _reportServiceMock.Verify(
+            s => s.GetTopProducts(It.Is<TopProductsReportRequest>(r =>
+                r.DateFrom == "2026-01-01" && r.DateTo == "2026-03-31")),
+            Times.Once);
+    }
+}
