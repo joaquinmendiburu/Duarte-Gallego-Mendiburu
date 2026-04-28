@@ -209,6 +209,29 @@ public class PromotionsControllerTests
     }
 
     [TestMethod]
+    public async Task Get_WhenClient_ShouldPassIsAdminFalseToService()
+    {
+        _controller.ControllerContext.HttpContext.Items[Item.UserLogged] = new User
+        {
+            Role = Roles.Client,
+        };
+        var expectedResponse = new List<PromotionResponse>();
+
+        _promotionServiceMock
+            .Setup(s => s.GetPromotions(It.IsAny<GetPromotionsRequest>(), false))
+            .ReturnsAsync(expectedResponse);
+
+        var result = await _controller.GetPromotions(new GetPromotionsRequest());
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var ok = (OkObjectResult)result;
+        Assert.AreEqual(200, ok.StatusCode);
+        Assert.AreEqual(expectedResponse, ok.Value);
+        _promotionServiceMock.Verify(s => s.GetPromotions(It.IsAny<GetPromotionsRequest>(), false), Times.Once);
+        _promotionServiceMock.Verify(s => s.GetPromotions(It.IsAny<GetPromotionsRequest>(), true), Times.Never);
+    }
+
+    [TestMethod]
     public async Task Get_WhenRequestHasAllFilters_ShouldForwardRequestAsIsToService()
     {
         _controller.ControllerContext.HttpContext.Items[Item.UserLogged] = new User
