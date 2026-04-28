@@ -970,4 +970,47 @@ public class PromotionServiceTests
 
         Assert.AreEqual(2, response.Count);
     }
+
+    [TestMethod]
+    public async Task GetPromotions_WhenProductLineHasLeadingTrailingSpaces_ShouldTrimBeforeFiltering()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var burgerProduct = new Product { Id = Guid.NewGuid(), Code = "BURG001", Name = "Combo Burger XL", ProductLine = "Combo burgers" };
+        var pastaProduct = new Product { Id = Guid.NewGuid(), Code = "PAST003", Name = "Pasta Bologne", ProductLine = "Pastas" };
+        var burgerPromo = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Burger Promo",
+            ValidFrom = today.AddDays(-5),
+            ValidTo = today.AddDays(5),
+            DiscountPercentage = 10m,
+            Products = [burgerProduct],
+        };
+        var pastaPromo = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Pasta Promo",
+            ValidFrom = today.AddDays(-5),
+            ValidTo = today.AddDays(5),
+            DiscountPercentage = 15m,
+            Products = [pastaProduct],
+        };
+        var promotions = new List<Promotion> { burgerPromo, pastaPromo };
+        var request = new GetPromotionsRequest { ProductLine = "  Combo burgers  " };
+
+        _promotionRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
+            .Returns(
+                (Expression<Func<Promotion, bool>> pred, Expression<Func<Promotion, object>>[] _) =>
+                    promotions.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<PromotionResponse>(burgerPromo))
+            .Returns(new PromotionResponse { Id = burgerPromo.Id, Name = burgerPromo.Name });
+
+        var response = await _service.GetPromotions(request, false);
+
+        Assert.AreEqual(1, response.Count);
+        Assert.AreEqual(burgerPromo.Id, response[0].Id);
+    }
 }
