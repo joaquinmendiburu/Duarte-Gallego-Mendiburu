@@ -281,4 +281,24 @@ public class OrderServiceTests
     {
         await _service.UpdateState(Guid.NewGuid(), "Cancelled", Roles.Dispatcher);
     }
+
+    [TestMethod]
+    public async Task GetOrderById_WhenOrderExists_ShouldReturnOrderDetailResponse()
+    {
+        var orderId = Guid.NewGuid();
+        var order = new Order { Id = orderId };
+        var expected = new OrderDetailResponse { Id = orderId };
+
+        _orderRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()))
+            .Returns(order);
+
+        _mapperMock
+            .Setup(m => m.Map<OrderDetailResponse>(order))
+            .Returns(expected);
+
+        var result = await _service.GetOrderById(orderId);
+
+        Assert.AreEqual(expected, result);
+    }
 }
