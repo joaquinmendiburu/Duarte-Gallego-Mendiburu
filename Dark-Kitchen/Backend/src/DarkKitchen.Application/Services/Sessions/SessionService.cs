@@ -34,10 +34,12 @@ public sealed class SessionService(
         Permission.Logout,
         Permission.CreateOrder,
         Permission.UpdateOrderState,
+        Permission.GetOrders,
     ],
         [Roles.Dispatcher] = [
         Permission.Logout,
         Permission.UpdateOrderState,
+        Permission.GetOrders,
     ],
         [Roles.Client] = [
         Permission.GetProducts,
@@ -45,6 +47,7 @@ public sealed class SessionService(
         Permission.GetPromotions,
         Permission.Logout,
         Permission.CreateOrder,
+        Permission.GetMyOrders,
     ],
     };
 
