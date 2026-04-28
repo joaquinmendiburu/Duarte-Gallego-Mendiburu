@@ -59,10 +59,12 @@ public class PromotionService(
         var effectiveDate = ParseEffectiveDate(request.Date);
         var promotions = _promotionRepository.GetAll(
             p => (includeAll || (effectiveDate >= p.ValidFrom && effectiveDate <= p.ValidTo))
-                && (string.IsNullOrEmpty(request.ProductLine)
-                    || p.Products.Any(prod => prod.ProductLine == request.ProductLine))
-                && (string.IsNullOrEmpty(request.ProductCode)
-                    || p.Products.Any(prod => prod.Code == request.ProductCode)),
+                && (
+                    (string.IsNullOrEmpty(request.ProductLine) && string.IsNullOrEmpty(request.ProductCode))
+                    || p.Products.Any(prod =>
+                        (string.IsNullOrEmpty(request.ProductLine) || prod.ProductLine == request.ProductLine)
+                        && (string.IsNullOrEmpty(request.ProductCode) || prod.Code == request.ProductCode))
+                ),
             p => p.Products);
         return Task.FromResult(promotions.Select(_mapper.Map<PromotionResponse>).ToList());
     }
