@@ -58,6 +58,7 @@ public static class Factory
         services.AddScoped<IOrderValidator, OrderValidator>();
         services.AddScoped<IOrderService, OrderService>();
 
+        services.AddScoped<IReportValidator, ReportValidator>();
         services.AddScoped<IReportService, ReportService>();
 
         var storagePath = Path.Combine(Directory.GetCurrentDirectory(), "storage");
