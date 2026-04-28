@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using AutoMapper;
+using DarkKitchen.Application.DTOs.Product.Response;
 using DarkKitchen.Application.DTOs.Promotion.Response;
 using DarkKitchen.Domain.Entities;
 
@@ -10,6 +11,7 @@ public class PromotionProfile : Profile
 {
     public PromotionProfile()
     {
+        CreateMap<Product, ProductSummaryResponse>();
         CreateMap<Promotion, PromotionResponse>();
         CreateMap<Promotion, PromotionWithProductsResponse>();
     }
