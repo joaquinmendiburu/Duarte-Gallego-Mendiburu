@@ -207,4 +207,37 @@ public class PromotionsControllerTests
         Assert.AreEqual(200, ok.StatusCode);
         Assert.AreEqual(expectedResponse, ok.Value);
     }
+
+    [TestMethod]
+    public async Task Get_WhenRequestHasAllFilters_ShouldForwardRequestAsIsToService()
+    {
+        _controller.ControllerContext.HttpContext.Items[Item.UserLogged] = new User
+        {
+            Role = Roles.Admin,
+        };
+        var request = new GetPromotionsRequest
+        {
+            Date = "2026-04-01",
+            ProductLine = "Combo burgers",
+            ProductCode = "BURG001",
+            IncludeAll = true,
+        };
+
+        _promotionServiceMock
+            .Setup(s => s.GetPromotions(It.IsAny<GetPromotionsRequest>(), It.IsAny<bool>()))
+            .ReturnsAsync(new List<PromotionResponse>());
+
+        var result = await _controller.GetPromotions(request);
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        _promotionServiceMock.Verify(
+            s => s.GetPromotions(
+                It.Is<GetPromotionsRequest>(r =>
+                    r.Date == "2026-04-01"
+                    && r.ProductLine == "Combo burgers"
+                    && r.ProductCode == "BURG001"
+                    && r.IncludeAll == true),
+                true),
+            Times.Once);
+    }
 }
