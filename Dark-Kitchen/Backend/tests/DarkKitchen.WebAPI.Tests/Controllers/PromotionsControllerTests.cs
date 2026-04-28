@@ -248,7 +248,7 @@ public class PromotionsControllerTests
 
         _promotionServiceMock
             .Setup(s => s.GetPromotions(It.IsAny<GetPromotionsRequest>(), It.IsAny<bool>()))
-            .ReturnsAsync(new List<PromotionResponse>());
+            .ReturnsAsync([]);
 
         var result = await _controller.GetPromotions(request);
 
