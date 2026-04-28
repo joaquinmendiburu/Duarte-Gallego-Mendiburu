@@ -543,4 +543,474 @@ public class PromotionServiceTests
 
         _promotionRepositoryMock.Verify(r => r.Update(It.IsAny<Promotion>()), Times.Never);
     }
+
+    [TestMethod]
+    public async Task GetPromotions_WhenProductLineProvided_ShouldReturnPromotionsContainingAtLeastOneMatchingProduct()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var burgerProduct = new Product { Id = Guid.NewGuid(), Code = "BURG001", Name = "Combo Burger XL", ProductLine = "Combo burgers" };
+        var pastaProduct = new Product { Id = Guid.NewGuid(), Code = "PAST003", Name = "Pasta Bologne", ProductLine = "Pastas" };
+        var burgerPromo = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Burger Promo",
+            ValidFrom = today.AddDays(-5),
+            ValidTo = today.AddDays(5),
+            DiscountPercentage = 10m,
+            Products = [burgerProduct],
+        };
+        var pastaPromo = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Pasta Promo",
+            ValidFrom = today.AddDays(-5),
+            ValidTo = today.AddDays(5),
+            DiscountPercentage = 15m,
+            Products = [pastaProduct],
+        };
+        var promotions = new List<Promotion> { burgerPromo, pastaPromo };
+        var request = new GetPromotionsRequest { ProductLine = "Combo burgers" };
+
+        _promotionRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
+            .Returns(
+                (Expression<Func<Promotion, bool>> pred, Expression<Func<Promotion, object>>[] _) =>
+                    promotions.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<PromotionResponse>(burgerPromo))
+            .Returns(new PromotionResponse { Id = burgerPromo.Id, Name = burgerPromo.Name });
+
+        var response = await _service.GetPromotions(request, false);
+
+        Assert.AreEqual(1, response.Count);
+        Assert.AreEqual(burgerPromo.Id, response[0].Id);
+    }
+
+    [TestMethod]
+    public async Task GetPromotions_WhenProductLineDoesNotMatchAny_ShouldReturnEmptyList()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var burgerProduct = new Product { Id = Guid.NewGuid(), Code = "BURG001", Name = "Combo Burger XL", ProductLine = "Combo burgers" };
+        var burgerPromo = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Burger Promo",
+            ValidFrom = today.AddDays(-5),
+            ValidTo = today.AddDays(5),
+            DiscountPercentage = 10m,
+            Products = [burgerProduct],
+        };
+        var promotions = new List<Promotion> { burgerPromo };
+        var request = new GetPromotionsRequest { ProductLine = "Pizzas" };
+
+        _promotionRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
+            .Returns(
+                (Expression<Func<Promotion, bool>> pred, Expression<Func<Promotion, object>>[] _) =>
+                    promotions.Where(pred.Compile()).ToList());
+
+        var response = await _service.GetPromotions(request, false);
+
+        Assert.AreEqual(0, response.Count);
+    }
+
+    [TestMethod]
+    public async Task GetPromotions_WhenProductCodeProvided_ShouldReturnPromotionsContainingThatProduct()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var burgerProduct = new Product { Id = Guid.NewGuid(), Code = "BURG001", Name = "Combo Burger XL", ProductLine = "Combo burgers" };
+        var pastaProduct = new Product { Id = Guid.NewGuid(), Code = "PAST003", Name = "Pasta Bologne", ProductLine = "Pastas" };
+        var burgerPromo = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Burger Promo",
+            ValidFrom = today.AddDays(-5),
+            ValidTo = today.AddDays(5),
+            DiscountPercentage = 10m,
+            Products = [burgerProduct],
+        };
+        var pastaPromo = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Pasta Promo",
+            ValidFrom = today.AddDays(-5),
+            ValidTo = today.AddDays(5),
+            DiscountPercentage = 15m,
+            Products = [pastaProduct],
+        };
+        var promotions = new List<Promotion> { burgerPromo, pastaPromo };
+        var request = new GetPromotionsRequest { ProductCode = "BURG001" };
+
+        _promotionRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
+            .Returns(
+                (Expression<Func<Promotion, bool>> pred, Expression<Func<Promotion, object>>[] _) =>
+                    promotions.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<PromotionResponse>(burgerPromo))
+            .Returns(new PromotionResponse { Id = burgerPromo.Id, Name = burgerPromo.Name });
+
+        var response = await _service.GetPromotions(request, false);
+
+        Assert.AreEqual(1, response.Count);
+        Assert.AreEqual(burgerPromo.Id, response[0].Id);
+    }
+
+    [TestMethod]
+    public async Task GetPromotions_WhenProductCodeDoesNotMatchAny_ShouldReturnEmptyList()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var burgerProduct = new Product { Id = Guid.NewGuid(), Code = "BURG001", Name = "Combo Burger XL", ProductLine = "Combo burgers" };
+        var burgerPromo = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Burger Promo",
+            ValidFrom = today.AddDays(-5),
+            ValidTo = today.AddDays(5),
+            DiscountPercentage = 10m,
+            Products = [burgerProduct],
+        };
+        var promotions = new List<Promotion> { burgerPromo };
+        var request = new GetPromotionsRequest { ProductCode = "NOPE999" };
+
+        _promotionRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
+            .Returns(
+                (Expression<Func<Promotion, bool>> pred, Expression<Func<Promotion, object>>[] _) =>
+                    promotions.Where(pred.Compile()).ToList());
+
+        var response = await _service.GetPromotions(request, false);
+
+        Assert.AreEqual(0, response.Count);
+    }
+
+    [TestMethod]
+    public async Task GetPromotions_WhenProductLineAndProductCodeMatchSameProduct_ShouldReturnPromotion()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var burgerProduct = new Product { Id = Guid.NewGuid(), Code = "BURG001", Name = "Combo Burger XL", ProductLine = "Combo burgers" };
+        var burgerPromo = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Burger Promo",
+            ValidFrom = today.AddDays(-5),
+            ValidTo = today.AddDays(5),
+            DiscountPercentage = 10m,
+            Products = [burgerProduct],
+        };
+        var promotions = new List<Promotion> { burgerPromo };
+        var request = new GetPromotionsRequest
+        {
+            ProductLine = "Combo burgers",
+            ProductCode = "BURG001",
+        };
+
+        _promotionRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
+            .Returns(
+                (Expression<Func<Promotion, bool>> pred, Expression<Func<Promotion, object>>[] _) =>
+                    promotions.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<PromotionResponse>(burgerPromo))
+            .Returns(new PromotionResponse { Id = burgerPromo.Id, Name = burgerPromo.Name });
+
+        var response = await _service.GetPromotions(request, false);
+
+        Assert.AreEqual(1, response.Count);
+        Assert.AreEqual(burgerPromo.Id, response[0].Id);
+    }
+
+    [TestMethod]
+    public async Task GetPromotions_WhenProductLineAndProductCodeMatchDifferentProductsInSamePromotion_ShouldReturnEmptyList()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var productA = new Product
+        {
+            Id = Guid.NewGuid(),
+            Code = "PAST003",
+            Name = "Mislabeled Combo",
+            ProductLine = "Combo burgers",
+        };
+        var productB = new Product
+        {
+            Id = Guid.NewGuid(),
+            Code = "BURG001",
+            Name = "Mislabeled Pasta",
+            ProductLine = "Pastas",
+        };
+        var mixedPromo = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Mixed Promo",
+            ValidFrom = today.AddDays(-5),
+            ValidTo = today.AddDays(5),
+            DiscountPercentage = 10m,
+            Products = [productA, productB],
+        };
+        var promotions = new List<Promotion> { mixedPromo };
+        var request = new GetPromotionsRequest
+        {
+            ProductLine = "Combo burgers",
+            ProductCode = "BURG001",
+        };
+
+        _promotionRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
+            .Returns(
+                (Expression<Func<Promotion, bool>> pred, Expression<Func<Promotion, object>>[] _) =>
+                    promotions.Where(pred.Compile()).ToList());
+
+        var response = await _service.GetPromotions(request, false);
+
+        Assert.AreEqual(0, response.Count);
+    }
+
+    [TestMethod]
+    public async Task GetPromotions_WhenDateAndProductLineProvided_ShouldAndBothFilters()
+    {
+        var burgerJune = new Product { Id = Guid.NewGuid(), Code = "BURG001", Name = "Combo Burger XL", ProductLine = "Combo burgers" };
+        var pastaJune = new Product { Id = Guid.NewGuid(), Code = "PAST003", Name = "Pasta Bologne", ProductLine = "Pastas" };
+        var burgerApril = new Product { Id = Guid.NewGuid(), Code = "BURG002", Name = "Combo Burger Mini", ProductLine = "Combo burgers" };
+        var activeMatching = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Active + Combo burgers",
+            ValidFrom = new DateOnly(2026, 6, 1),
+            ValidTo = new DateOnly(2026, 6, 30),
+            DiscountPercentage = 10m,
+            Products = [burgerJune],
+        };
+        var activeWrongLine = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Active + Pastas",
+            ValidFrom = new DateOnly(2026, 6, 1),
+            ValidTo = new DateOnly(2026, 6, 30),
+            DiscountPercentage = 15m,
+            Products = [pastaJune],
+        };
+        var expiredMatching = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Expired + Combo burgers",
+            ValidFrom = new DateOnly(2026, 4, 1),
+            ValidTo = new DateOnly(2026, 4, 30),
+            DiscountPercentage = 20m,
+            Products = [burgerApril],
+        };
+        var promotions = new List<Promotion> { activeMatching, activeWrongLine, expiredMatching };
+        var request = new GetPromotionsRequest
+        {
+            Date = "2026-06-15",
+            ProductLine = "Combo burgers",
+        };
+
+        _promotionRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
+            .Returns(
+                (Expression<Func<Promotion, bool>> pred, Expression<Func<Promotion, object>>[] _) =>
+                    promotions.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<PromotionResponse>(activeMatching))
+            .Returns(new PromotionResponse { Id = activeMatching.Id, Name = activeMatching.Name });
+
+        var response = await _service.GetPromotions(request, false);
+
+        Assert.AreEqual(1, response.Count);
+        Assert.AreEqual(activeMatching.Id, response[0].Id);
+    }
+
+    [TestMethod]
+    public async Task GetPromotions_WhenAdminAndIncludeAllTrueAndInvalidDate_ShouldNotThrowAndReturnAll()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var active = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Active",
+            ValidFrom = today.AddDays(-5),
+            ValidTo = today.AddDays(5),
+            DiscountPercentage = 10m,
+        };
+        var expired = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Expired",
+            ValidFrom = today.AddDays(-10),
+            ValidTo = today.AddDays(-1),
+            DiscountPercentage = 20m,
+        };
+        var future = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Future",
+            ValidFrom = today.AddDays(10),
+            ValidTo = today.AddDays(20),
+            DiscountPercentage = 25m,
+        };
+        var promotions = new List<Promotion> { active, expired, future };
+        var request = new GetPromotionsRequest
+        {
+            Date = "not-a-date",
+            IncludeAll = true,
+        };
+
+        _promotionRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
+            .Returns(
+                (Expression<Func<Promotion, bool>> pred, Expression<Func<Promotion, object>>[] _) =>
+                    promotions.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<PromotionResponse>(It.IsAny<Promotion>()))
+            .Returns((Promotion p) => new PromotionResponse { Id = p.Id, Name = p.Name });
+
+        var response = await _service.GetPromotions(request, true);
+
+        Assert.AreEqual(3, response.Count);
+    }
+
+    [TestMethod]
+    public async Task GetPromotions_WhenClientAndIncludeAllTrueAndInvalidDate_ShouldThrowValidationException()
+    {
+        var request = new GetPromotionsRequest
+        {
+            Date = "not-a-date",
+            IncludeAll = true,
+        };
+
+        await Assert.ThrowsExceptionAsync<ValidationException>(() =>
+            _service.GetPromotions(request, false));
+    }
+
+    [TestMethod]
+    public async Task GetPromotions_WhenWhitespaceProductLine_ShouldNotApplyLineFilter()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var burgerProduct = new Product { Id = Guid.NewGuid(), Code = "BURG001", Name = "Combo Burger XL", ProductLine = "Combo burgers" };
+        var pastaProduct = new Product { Id = Guid.NewGuid(), Code = "PAST003", Name = "Pasta Bologne", ProductLine = "Pastas" };
+        var burgerPromo = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Burger Promo",
+            ValidFrom = today.AddDays(-5),
+            ValidTo = today.AddDays(5),
+            DiscountPercentage = 10m,
+            Products = [burgerProduct],
+        };
+        var pastaPromo = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Pasta Promo",
+            ValidFrom = today.AddDays(-5),
+            ValidTo = today.AddDays(5),
+            DiscountPercentage = 15m,
+            Products = [pastaProduct],
+        };
+        var promotions = new List<Promotion> { burgerPromo, pastaPromo };
+        var request = new GetPromotionsRequest { ProductLine = "   " };
+
+        _promotionRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
+            .Returns(
+                (Expression<Func<Promotion, bool>> pred, Expression<Func<Promotion, object>>[] _) =>
+                    promotions.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<PromotionResponse>(It.IsAny<Promotion>()))
+            .Returns((Promotion p) => new PromotionResponse { Id = p.Id, Name = p.Name });
+
+        var response = await _service.GetPromotions(request, false);
+
+        Assert.AreEqual(2, response.Count);
+    }
+
+    [TestMethod]
+    public async Task GetPromotions_WhenEmptyProductCode_ShouldNotApplyCodeFilter()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var burgerProduct = new Product { Id = Guid.NewGuid(), Code = "BURG001", Name = "Combo Burger XL", ProductLine = "Combo burgers" };
+        var pastaProduct = new Product { Id = Guid.NewGuid(), Code = "PAST003", Name = "Pasta Bologne", ProductLine = "Pastas" };
+        var burgerPromo = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Burger Promo",
+            ValidFrom = today.AddDays(-5),
+            ValidTo = today.AddDays(5),
+            DiscountPercentage = 10m,
+            Products = [burgerProduct],
+        };
+        var pastaPromo = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Pasta Promo",
+            ValidFrom = today.AddDays(-5),
+            ValidTo = today.AddDays(5),
+            DiscountPercentage = 15m,
+            Products = [pastaProduct],
+        };
+        var promotions = new List<Promotion> { burgerPromo, pastaPromo };
+        var request = new GetPromotionsRequest { ProductCode = string.Empty };
+
+        _promotionRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
+            .Returns(
+                (Expression<Func<Promotion, bool>> pred, Expression<Func<Promotion, object>>[] _) =>
+                    promotions.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<PromotionResponse>(It.IsAny<Promotion>()))
+            .Returns((Promotion p) => new PromotionResponse { Id = p.Id, Name = p.Name });
+
+        var response = await _service.GetPromotions(request, false);
+
+        Assert.AreEqual(2, response.Count);
+    }
+
+    [TestMethod]
+    public async Task GetPromotions_WhenProductLineHasLeadingTrailingSpaces_ShouldTrimBeforeFiltering()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var burgerProduct = new Product { Id = Guid.NewGuid(), Code = "BURG001", Name = "Combo Burger XL", ProductLine = "Combo burgers" };
+        var pastaProduct = new Product { Id = Guid.NewGuid(), Code = "PAST003", Name = "Pasta Bologne", ProductLine = "Pastas" };
+        var burgerPromo = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Burger Promo",
+            ValidFrom = today.AddDays(-5),
+            ValidTo = today.AddDays(5),
+            DiscountPercentage = 10m,
+            Products = [burgerProduct],
+        };
+        var pastaPromo = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Pasta Promo",
+            ValidFrom = today.AddDays(-5),
+            ValidTo = today.AddDays(5),
+            DiscountPercentage = 15m,
+            Products = [pastaProduct],
+        };
+        var promotions = new List<Promotion> { burgerPromo, pastaPromo };
+        var request = new GetPromotionsRequest { ProductLine = "  Combo burgers  " };
+
+        _promotionRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
+            .Returns(
+                (Expression<Func<Promotion, bool>> pred, Expression<Func<Promotion, object>>[] _) =>
+                    promotions.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<PromotionResponse>(burgerPromo))
+            .Returns(new PromotionResponse { Id = burgerPromo.Id, Name = burgerPromo.Name });
+
+        var response = await _service.GetPromotions(request, false);
+
+        Assert.AreEqual(1, response.Count);
+        Assert.AreEqual(burgerPromo.Id, response[0].Id);
+    }
 }

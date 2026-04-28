@@ -56,9 +56,19 @@ public class PromotionService(
     public Task<List<PromotionResponse>> GetPromotions(GetPromotionsRequest request, bool isAdmin)
     {
         var includeAll = isAdmin && request.IncludeAll;
-        var effectiveDate = ParseEffectiveDate(request.Date);
+        var productLine = NormalizeOptionalFilter(request.ProductLine);
+        var productCode = NormalizeOptionalFilter(request.ProductCode);
+        var effectiveDate = includeAll
+            ? DateOnly.MinValue
+            : ParseEffectiveDate(request.Date);
         var promotions = _promotionRepository.GetAll(
-            p => includeAll || (effectiveDate >= p.ValidFrom && effectiveDate <= p.ValidTo),
+            p => (includeAll || (effectiveDate >= p.ValidFrom && effectiveDate <= p.ValidTo))
+                && (
+                    (productLine == null && productCode == null)
+                    || p.Products.Any(prod =>
+                        (productLine == null || prod.ProductLine == productLine)
+                        && (productCode == null || prod.Code == productCode))
+                ),
             p => p.Products);
         return Task.FromResult(promotions.Select(_mapper.Map<PromotionResponse>).ToList());
     }
@@ -98,6 +108,11 @@ public class PromotionService(
         _promotionRepository.Update(promotion);
 
         return Task.CompletedTask;
+    }
+
+    private static string? NormalizeOptionalFilter(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
     }
 
     private static DateOnly ParseEffectiveDate(string? date)
