@@ -42,6 +42,7 @@ public sealed class SessionService(
         [Roles.Client] = [
         Permission.GetProducts,
         Permission.GetProductImage,
+        Permission.GetPromotions,
         Permission.Logout,
         Permission.CreateOrder,
     ],
