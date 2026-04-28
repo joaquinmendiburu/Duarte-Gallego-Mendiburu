@@ -56,7 +56,9 @@ public class PromotionService(
     public Task<List<PromotionResponse>> GetPromotions(GetPromotionsRequest request, bool isAdmin)
     {
         var includeAll = isAdmin && request.IncludeAll;
-        var effectiveDate = ParseEffectiveDate(request.Date);
+        var effectiveDate = includeAll
+            ? DateOnly.MinValue
+            : ParseEffectiveDate(request.Date);
         var promotions = _promotionRepository.GetAll(
             p => (includeAll || (effectiveDate >= p.ValidFrom && effectiveDate <= p.ValidTo))
                 && (
