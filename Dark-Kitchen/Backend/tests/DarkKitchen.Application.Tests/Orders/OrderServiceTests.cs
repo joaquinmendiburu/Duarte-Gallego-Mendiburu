@@ -323,6 +323,17 @@ public class OrderServiceTests
     }
 
     [TestMethod]
+    [ExpectedException(typeof(EntityNotFoundException))]
+    public async Task GetOrderById_WhenOrderNotFound_ShouldThrowEntityNotFoundException()
+    {
+        _orderRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()))
+            .Throws(new EntityNotFoundException("Order", Guid.NewGuid().ToString()));
+
+        await _service.GetOrderById(Guid.NewGuid());
+    }
+
+    [TestMethod]
     public async Task GetOrderById_WhenCalled_ShouldIncludeItemsInRepositoryQuery()
     {
         var orderId = Guid.NewGuid();
