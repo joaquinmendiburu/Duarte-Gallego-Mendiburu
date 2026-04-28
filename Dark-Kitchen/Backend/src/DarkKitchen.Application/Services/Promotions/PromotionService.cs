@@ -58,7 +58,9 @@ public class PromotionService(
         var includeAll = isAdmin && request.IncludeAll;
         var effectiveDate = ParseEffectiveDate(request.Date);
         var promotions = _promotionRepository.GetAll(
-            p => includeAll || (effectiveDate >= p.ValidFrom && effectiveDate <= p.ValidTo),
+            p => (includeAll || (effectiveDate >= p.ValidFrom && effectiveDate <= p.ValidTo))
+                && (string.IsNullOrEmpty(request.ProductLine)
+                    || p.Products.Any(prod => prod.ProductLine == request.ProductLine)),
             p => p.Products);
         return Task.FromResult(promotions.Select(_mapper.Map<PromotionResponse>).ToList());
     }
