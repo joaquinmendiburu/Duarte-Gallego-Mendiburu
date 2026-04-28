@@ -823,4 +823,54 @@ public class PromotionServiceTests
         Assert.AreEqual(1, response.Count);
         Assert.AreEqual(activeMatching.Id, response[0].Id);
     }
+
+    [TestMethod]
+    public async Task GetPromotions_WhenAdminAndIncludeAllTrueAndInvalidDate_ShouldNotThrowAndReturnAll()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var active = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Active",
+            ValidFrom = today.AddDays(-5),
+            ValidTo = today.AddDays(5),
+            DiscountPercentage = 10m,
+        };
+        var expired = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Expired",
+            ValidFrom = today.AddDays(-10),
+            ValidTo = today.AddDays(-1),
+            DiscountPercentage = 20m,
+        };
+        var future = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Future",
+            ValidFrom = today.AddDays(10),
+            ValidTo = today.AddDays(20),
+            DiscountPercentage = 25m,
+        };
+        var promotions = new List<Promotion> { active, expired, future };
+        var request = new GetPromotionsRequest
+        {
+            Date = "not-a-date",
+            IncludeAll = true,
+        };
+
+        _promotionRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
+            .Returns(
+                (Expression<Func<Promotion, bool>> pred, Expression<Func<Promotion, object>>[] _) =>
+                    promotions.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<PromotionResponse>(It.IsAny<Promotion>()))
+            .Returns((Promotion p) => new PromotionResponse { Id = p.Id, Name = p.Name });
+
+        var response = await _service.GetPromotions(request, true);
+
+        Assert.AreEqual(3, response.Count);
+    }
 }
