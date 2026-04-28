@@ -9,5 +9,5 @@ public record PromotionResponse
     public DateOnly ValidFrom { get; init; }
     public DateOnly ValidTo { get; init; }
     public decimal DiscountPercentage { get; init; }
-    public IList<ProductResponse> Products { get; init; } = [];
+    public IList<ProductSummaryResponse> Products { get; init; } = [];
 }

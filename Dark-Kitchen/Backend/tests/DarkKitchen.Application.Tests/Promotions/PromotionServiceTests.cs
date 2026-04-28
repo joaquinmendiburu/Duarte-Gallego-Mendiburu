@@ -375,7 +375,7 @@ public class PromotionServiceTests
         {
             Id = promotionId,
             Name = "Black Friday",
-            Products = [new ProductResponse { Id = productId, Code = "BURG001", Name = "Combo Burger XL" }],
+            Products = [new ProductSummaryResponse { Id = productId, Code = "BURG001", Name = "Combo Burger XL" }],
         };
 
         _promotionRepositoryMock
@@ -517,7 +517,7 @@ public class PromotionServiceTests
             {
                 Id = promotion.Id,
                 Name = promotion.Name,
-                Products = [new ProductResponse { Id = product.Id, Code = product.Code, Name = product.Name }],
+                Products = [new ProductSummaryResponse { Id = product.Id, Code = product.Code, Name = product.Name }],
             });
 
         var response = await _service.GetPromotions(request, false);

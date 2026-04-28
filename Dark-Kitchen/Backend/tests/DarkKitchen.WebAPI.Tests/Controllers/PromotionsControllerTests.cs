@@ -105,7 +105,7 @@ public class PromotionsControllerTests
             DiscountPercentage = 15m,
             ValidFrom = new DateOnly(2026, 6, 1),
             ValidTo = new DateOnly(2026, 8, 31),
-            Products = [new ProductResponse { Id = request.ProductId, Code = "BURG001", Name = "Combo Burger XL" }],
+            Products = [new ProductSummaryResponse { Id = request.ProductId, Code = "BURG001", Name = "Combo Burger XL" }],
         };
 
         _promotionServiceMock
