@@ -121,6 +121,7 @@ public sealed class OrderService(
 
     public Task<OrderDetailResponse> GetOrderById(Guid id)
     {
-        throw new NotImplementedException();
+        var order = _orderRepository.Get(o => o.Id == id);
+        return Task.FromResult(_mapper.Map<OrderDetailResponse>(order));
     }
 }
