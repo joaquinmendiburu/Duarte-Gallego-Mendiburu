@@ -873,4 +873,17 @@ public class PromotionServiceTests
 
         Assert.AreEqual(3, response.Count);
     }
+
+    [TestMethod]
+    public async Task GetPromotions_WhenClientAndIncludeAllTrueAndInvalidDate_ShouldThrowValidationException()
+    {
+        var request = new GetPromotionsRequest
+        {
+            Date = "not-a-date",
+            IncludeAll = true,
+        };
+
+        await Assert.ThrowsExceptionAsync<ValidationException>(() =>
+            _service.GetPromotions(request, false));
+    }
 }
