@@ -69,4 +69,9 @@ public class ReportService(
 
         return Task.FromResult(result);
     }
+
+    public Task<SalesReportResponse> GetSales(SalesReportRequest request)
+    {
+        throw new NotImplementedException();
+    }
 }

@@ -21,4 +21,12 @@ public class ReportsController(IReportService reportService) : DarkKitchenContro
         var response = await _reportService.GetTopProducts(request);
         return Ok(response);
     }
+
+    [HttpGet("sales")]
+    [AuthorizationFilter(Permission.GetReports)]
+    public async Task<IActionResult> GetSales([FromQuery] SalesReportRequest request)
+    {
+        var response = await _reportService.GetSales(request);
+        return Ok(response);
+    }
 }
