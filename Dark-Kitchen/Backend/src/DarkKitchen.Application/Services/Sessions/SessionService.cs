@@ -34,6 +34,7 @@ public sealed class SessionService(
         Permission.Logout,
         Permission.CreateOrder,
         Permission.UpdateOrderState,
+        Permission.GetReports,
     ],
         [Roles.Dispatcher] = [
         Permission.Logout,
