@@ -685,4 +685,49 @@ public class PromotionServiceTests
 
         Assert.AreEqual(0, response.Count);
     }
+
+    [TestMethod]
+    public async Task GetPromotions_WhenProductLineAndProductCodeMatchDifferentProductsInSamePromotion_ShouldReturnEmptyList()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var productA = new Product
+        {
+            Id = Guid.NewGuid(),
+            Code = "PAST003",
+            Name = "Mislabeled Combo",
+            ProductLine = "Combo burgers",
+        };
+        var productB = new Product
+        {
+            Id = Guid.NewGuid(),
+            Code = "BURG001",
+            Name = "Mislabeled Pasta",
+            ProductLine = "Pastas",
+        };
+        var mixedPromo = new Promotion
+        {
+            Id = Guid.NewGuid(),
+            Name = "Mixed Promo",
+            ValidFrom = today.AddDays(-5),
+            ValidTo = today.AddDays(5),
+            DiscountPercentage = 10m,
+            Products = [productA, productB],
+        };
+        var promotions = new List<Promotion> { mixedPromo };
+        var request = new GetPromotionsRequest
+        {
+            ProductLine = "Combo burgers",
+            ProductCode = "BURG001",
+        };
+
+        _promotionRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Promotion, bool>>>(), It.IsAny<Expression<Func<Promotion, object>>[]>()))
+            .Returns(
+                (Expression<Func<Promotion, bool>> pred, Expression<Func<Promotion, object>>[] _) =>
+                    promotions.Where(pred.Compile()).ToList());
+
+        var response = await _service.GetPromotions(request, false);
+
+        Assert.AreEqual(0, response.Count);
+    }
 }
