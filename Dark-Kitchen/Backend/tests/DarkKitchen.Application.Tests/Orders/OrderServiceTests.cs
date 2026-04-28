@@ -321,4 +321,24 @@ public class OrderServiceTests
 
         Assert.IsTrue(capturedIncludes.Length > 0, "Get debe llamarse con al menos un include para cargar el cliente");
     }
+
+    [TestMethod]
+    public async Task GetOrderById_WhenCalled_ShouldIncludeItemsInRepositoryQuery()
+    {
+        var orderId = Guid.NewGuid();
+        Expression<Func<Order, object>>[] capturedIncludes = [];
+
+        _orderRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()))
+            .Callback<Expression<Func<Order, bool>>, Expression<Func<Order, object>>[]>((_, includes) => capturedIncludes = includes)
+            .Returns(new Order { Id = orderId });
+
+        _mapperMock
+            .Setup(m => m.Map<OrderDetailResponse>(It.IsAny<Order>()))
+            .Returns(new OrderDetailResponse());
+
+        await _service.GetOrderById(orderId);
+
+        Assert.IsTrue(capturedIncludes.Length > 1, "Get debe llamarse con includes para cargar tanto el cliente como los items");
+    }
 }
