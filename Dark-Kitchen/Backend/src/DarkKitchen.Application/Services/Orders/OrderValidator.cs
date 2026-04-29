@@ -6,8 +6,6 @@ namespace DarkKitchen.Application.Services.Orders;
 
 public sealed class OrderValidator : ValidatorBase, IOrderValidator
 {
-    private static readonly HashSet<string> ValidDeliveryTypes = ["express", "24hs"];
-
     public void ValidateForCreation(CreateOrderRequest request)
     {
         ValidateDeliveryType(request.DeliveryType);
@@ -18,10 +16,6 @@ public sealed class OrderValidator : ValidatorBase, IOrderValidator
     private void ValidateDeliveryType(string? deliveryType)
     {
         ValidateNullOrEmpty(deliveryType, "deliveryType");
-        if(!ValidDeliveryTypes.Contains(deliveryType!))
-        {
-            throw new ValidationException("deliveryType", "deliveryType must be 'express' or '24hs'");
-        }
     }
 
     private void ValidateAddress(AddressRequest? address)

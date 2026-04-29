@@ -30,12 +30,10 @@ public class OrderValidatorTests
     }
 
     [DataTestMethod]
-    [DataRow(null)]
-    [DataRow("rapido")]
     [ExpectedException(typeof(ValidationException))]
-    public void ValidateForCreation_WhenDeliveryTypeIsInvalid_ShouldThrowValidationException(string? deliveryType)
+    public void ValidateForCreation_WhenDeliveryTypeIsInvalid_ShouldThrowValidationException()
     {
-        _validRequest.DeliveryType = deliveryType;
+        _validRequest.DeliveryType = null;
         _validator.ValidateForCreation(_validRequest);
     }
 

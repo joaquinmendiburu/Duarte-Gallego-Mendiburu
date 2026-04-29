@@ -14,25 +14,31 @@ public sealed class OrderService(
     IRepository<Order> orderRepository,
     IRepository<Product> productRepository,
     IRepository<Promotion> promotionRepository,
+    IRepository<DeliveryType> deliveryTypeRepository,
     IMapper mapper,
     IOrderValidator validator) : IOrderService
 {
     private const decimal IvaRate = 0.22m;
-    private const decimal ExpressShipping = 200m;
-    private const decimal StandardShipping = 100m;
 
     private readonly IRepository<Order> _orderRepository = orderRepository;
     private readonly IRepository<Product> _productRepository = productRepository;
     private readonly IRepository<Promotion> _promotionRepository = promotionRepository;
+    private readonly IRepository<DeliveryType> _deliveryTypeRepository = deliveryTypeRepository;
     private readonly IMapper _mapper = mapper;
     private readonly IOrderValidator _validator = validator;
-
     public async Task<OrderResponse> CreateOrder(CreateOrderRequest request, Guid clientId)
     {
         _validator.ValidateForCreation(request);
 
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var items = new List<OrderItem>();
+
+        var deliveryType = _deliveryTypeRepository.Get(dt => dt.Name == request.DeliveryType);
+
+        if(!deliveryType.IsActive)
+        {
+            throw new InvalidRequestException($"Delivery type '{request.DeliveryType}' is not available");
+        }
 
         foreach(var itemReq in request.Items!)
         {
@@ -74,7 +80,8 @@ public sealed class OrderService(
         var discount = items.Sum(i => i.UnitPrice * i.Quantity * (i.AppliedDiscountPercentage ?? 0m) / 100m);
         var subtotalAfterDiscount = subtotal - discount;
         var iva = subtotalAfterDiscount * IvaRate;
-        var shippingCost = request.DeliveryType == "express" ? ExpressShipping : StandardShipping;
+
+        var shippingCost = deliveryType.ShippingCost;
         var total = subtotalAfterDiscount + iva + shippingCost;
 
         var order = new Order

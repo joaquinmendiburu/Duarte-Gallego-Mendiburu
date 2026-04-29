@@ -9,7 +9,7 @@ public abstract class ValidatorBase
     {
         if(string.IsNullOrWhiteSpace(value))
         {
-            throw new ValidationException(fieldName, $"El campo {fieldName} es requerido");
+            throw new ValidationException(fieldName, $"{fieldName} is required");
         }
     }
 
@@ -19,7 +19,7 @@ public abstract class ValidatorBase
         {
             throw new ValidationException(
                 fieldName,
-                $"El campo {fieldName} debe tener entre {min} y {max} caracteres");
+                $"{fieldName} must have between {min} and {max} characters");
         }
     }
 
@@ -48,7 +48,7 @@ public abstract class ValidatorBase
         {
             throw new ValidationException(
                 fieldName,
-                $"El campo {fieldName} debe tener el formato yyyy-MM-dd");
+                $"{fieldName} must have the format yyyy-MM-dd");
         }
 
         return date;

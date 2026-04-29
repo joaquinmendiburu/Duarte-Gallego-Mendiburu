@@ -20,6 +20,8 @@ public class OrderServiceTests
     private Mock<IRepository<Order>> _orderRepositoryMock = null!;
     private Mock<IRepository<Product>> _productRepositoryMock = null!;
     private Mock<IRepository<Promotion>> _promotionRepositoryMock = null!;
+    private Mock<IRepository<DeliveryType>> _deliveryTypeRepositoryMock = null!;
+
     private Mock<IMapper> _mapperMock = null!;
     private Mock<IOrderValidator> _validatorMock = null!;
     private IOrderService _service = null!;
@@ -34,6 +36,7 @@ public class OrderServiceTests
         _orderRepositoryMock = new Mock<IRepository<Order>>();
         _productRepositoryMock = new Mock<IRepository<Product>>();
         _promotionRepositoryMock = new Mock<IRepository<Promotion>>();
+        _deliveryTypeRepositoryMock = new Mock<IRepository<DeliveryType>>();
         _mapperMock = new Mock<IMapper>();
         _validatorMock = new Mock<IOrderValidator>();
 
@@ -41,12 +44,17 @@ public class OrderServiceTests
             _orderRepositoryMock.Object,
             _productRepositoryMock.Object,
             _promotionRepositoryMock.Object,
+            _deliveryTypeRepositoryMock.Object,
             _mapperMock.Object,
             _validatorMock.Object);
 
         _orderRepositoryMock
             .Setup(r => r.Add(It.IsAny<Order>()))
             .Returns((Order o) => o);
+
+        _deliveryTypeRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<DeliveryType, bool>>>()))
+            .Returns(new DeliveryType { Name = "express", ShippingCost = 200m, IsActive = true });
 
         _activeProduct = new Product
         {
@@ -635,5 +643,54 @@ public class OrderServiceTests
         await _service.GetOrderById(orderId);
 
         Assert.IsTrue(capturedIncludes.Length > 1, "Get debe llamarse con includes para cargar tanto el cliente como los items");
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(EntityNotFoundException))]
+    public async Task CreateOrder_WhenDeliveryTypeNotFound_ShouldThrowEntityNotFoundException()
+    {
+        _deliveryTypeRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<DeliveryType, bool>>>()))
+            .Throws(new EntityNotFoundException("DeliveryType not found"));
+
+        _productRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns([_activeProduct]);
+
+        _promotionRepositoryMock
+            .Setup(r => r.GetAll(
+                It.IsAny<Expression<Func<Promotion, bool>>>(),
+                It.IsAny<Expression<Func<Promotion, object>>>()))
+            .Returns([]);
+
+        await _service.CreateOrder(_validRequest, _clientId);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(InvalidRequestException))]
+    public async Task CreateOrder_WhenDeliveryTypeIsInactive_ShouldThrowInvalidRequestException()
+    {
+        var inactiveDeliveryType = new DeliveryType { Name = "express", ShippingCost = 200m, IsActive = false };
+
+        _deliveryTypeRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<DeliveryType, bool>>>()))
+            .Returns((Expression<Func<DeliveryType, bool>> pred, Expression<Func<DeliveryType, object>>[] _) =>
+            {
+                var result = new List<DeliveryType> { inactiveDeliveryType }
+                    .FirstOrDefault(pred.Compile());
+                return result ?? throw new EntityNotFoundException("DeliveryType not found");
+            });
+
+        _productRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns([_activeProduct]);
+
+        _promotionRepositoryMock
+            .Setup(r => r.GetAll(
+                It.IsAny<Expression<Func<Promotion, bool>>>(),
+                It.IsAny<Expression<Func<Promotion, object>>>()))
+            .Returns([]);
+
+        await _service.CreateOrder(_validRequest, _clientId);
     }
 }

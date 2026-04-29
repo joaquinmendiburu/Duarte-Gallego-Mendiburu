@@ -22,6 +22,27 @@ namespace DarkKitchen.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("DarkKitchen.Domain.Entities.DeliveryType", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("ShippingCost")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DeliveryTypes");
+                });
+
             modelBuilder.Entity("DarkKitchen.Domain.Entities.Order", b =>
                 {
                     b.Property<Guid>("Id")
@@ -63,6 +84,8 @@ namespace DarkKitchen.Infrastructure.Migrations
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ClientId");
 
                     b.ToTable("Orders");
                 });
@@ -268,6 +291,12 @@ namespace DarkKitchen.Infrastructure.Migrations
 
             modelBuilder.Entity("DarkKitchen.Domain.Entities.Order", b =>
                 {
+                    b.HasOne("DarkKitchen.Domain.Entities.User", "Client")
+                        .WithMany()
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.OwnsOne("DarkKitchen.Domain.Entities.OrderAddress", "Address", b1 =>
                         {
                             b1.Property<Guid>("OrderId")
@@ -294,6 +323,8 @@ namespace DarkKitchen.Infrastructure.Migrations
 
                     b.Navigation("Address")
                         .IsRequired();
+
+                    b.Navigation("Client");
                 });
 
             modelBuilder.Entity("DarkKitchen.Domain.Entities.OrderItem", b =>

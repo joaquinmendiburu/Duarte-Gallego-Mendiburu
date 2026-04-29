@@ -131,7 +131,7 @@ public class PromotionService(
                 out var parsed)
         )
         {
-            throw new ValidationException("date", "El campo date debe tener el formato yyyy-MM-dd");
+            throw new ValidationException("date", "Date must have the format yyyy-MM-dd");
         }
 
         return parsed;

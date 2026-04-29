@@ -11,6 +11,7 @@ using DarkKitchen.Application.Services.Users;
 using DarkKitchen.Domain.Entities;
 using DarkKitchen.Domain.Interfaces;
 using DarkKitchen.Infrastructure.Database.Context;
+using DarkKitchen.Infrastructure.Database.Seed;
 using DarkKitchen.Infrastructure.Repositories;
 using DarkKitchen.Infrastructure.Storage;
 using Microsoft.EntityFrameworkCore;
@@ -44,6 +45,7 @@ public static class Factory
         services.AddScoped<IRepository<Order>, Repository<Order>>();
         services.AddScoped<IRepository<OrderItem>, Repository<OrderItem>>();
         services.AddScoped<IRepository<Promotion>, Repository<Promotion>>();
+        services.AddScoped<IRepository<DeliveryType>, Repository<DeliveryType>>();
 
         services.AddScoped<ISessionService, SessionService>();
         services.AddScoped<IUserValidator, UserValidator>();
@@ -65,5 +67,12 @@ public static class Factory
         services.AddScoped<IImageStorage>(_ => new FileSystemImageStorage(storagePath));
 
         return services;
+    }
+
+    public static async Task InitializeDatabaseAsync(this IServiceProvider serviceProvider)
+    {
+        using var scope = serviceProvider.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DarkKitchenDbContext>();
+        await DbInitializer.SeedAsync(context);
     }
 }

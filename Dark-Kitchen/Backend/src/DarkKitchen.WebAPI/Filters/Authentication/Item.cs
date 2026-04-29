@@ -3,12 +3,12 @@ namespace DarkKitchen.WebAPI.Filters.Authentication;
 public enum Item
 {
     /// <summary>
-    /// Usuario autenticado en la sesión actual, almacenado por AuthenticationFilter.
+    /// Authenticated user, used by AuthenticationFilter to set the HttpContext.User and by AuthorizeAttribute to check if the user is authenticated.
     /// </summary>
     UserLogged,
 
     /// <summary>
-    /// Token de la sesión activa, utilizado por SessionsController para invalidar la sesión en el logout.
+    /// Token of the active session, used by SessionsController to invalidate the session on logout.
     /// </summary>
     SessionToken
 }

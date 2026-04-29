@@ -40,7 +40,7 @@ public sealed class ProductValidator : ValidatorBase, IProductValidator
 
     private void ValidateFormats(CreateProductRequest request)
     {
-        ValidateRegex(request.Code, "code", "^[a-zA-Z0-9]+$", "El campo code solo puede contener letras y números");
+        ValidateRegex(request.Code, "code", "^[a-zA-Z0-9]+$", "Code can only contain letters and numbers");
     }
 
     private void ValidateRequiredFieldsForUpdate(UpdateProductRequest request)
@@ -61,14 +61,14 @@ public sealed class ProductValidator : ValidatorBase, IProductValidator
 
     private void ValidateFormatsForUpdate(UpdateProductRequest request)
     {
-        ValidateRegex(request.Code, "code", "^[a-zA-Z0-9]+$", "El campo code solo puede contener letras y números");
+        ValidateRegex(request.Code, "code", "^[a-zA-Z0-9]+$", "Code can only contain letters and numbers");
     }
 
     private static void ValidatePrice(decimal price)
     {
         if(price <= 0)
         {
-            throw new ValidationException("price", "El campo price debe ser mayor a 0");
+            throw new ValidationException("price", "Price must be greater than 0");
         }
     }
 }

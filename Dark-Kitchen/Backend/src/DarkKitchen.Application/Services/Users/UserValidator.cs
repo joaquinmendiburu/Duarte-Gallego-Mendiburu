@@ -61,7 +61,7 @@ public sealed class UserValidator : ValidatorBase, IUserValidator
     {
         if(!System.Net.Mail.MailAddress.TryCreate(email, out _))
         {
-            throw new ValidationException("email", "El campo email no tiene un formato válido");
+            throw new ValidationException("email", "Email format is invalid");
         }
     }
 
@@ -77,14 +77,14 @@ public sealed class UserValidator : ValidatorBase, IUserValidator
             countryCode,
             "countryCode",
             "^[A-Z]{2}$",
-            "El campo countryCode debe ser un código de dos letras mayúsculas");
+            "CountryCode must be a two-letter uppercase code");
     }
 
     private void ValidateCountryCodeIso(string countryCode)
     {
         if(!IsoCountryCodes.Contains(countryCode))
         {
-            throw new ValidationException("countryCode", "El campo countryCode no es un código ISO 3166-1 válido");
+            throw new ValidationException("countryCode", "CountryCode is not a valid ISO 3166-1 code");
         }
     }
 
@@ -104,19 +104,19 @@ public sealed class UserValidator : ValidatorBase, IUserValidator
             phone,
             "phone",
             @"^\d{4,12}$",
-            "El campo phone no tiene un formato válido");
+            "Phone must contain only digits and be between 4 and 12 characters long");
     }
 
     private void ValidateUruguayPhone(string phone)
     {
         if(phone.Length != 9)
         {
-            throw new ValidationException("phone", "El campo phone debe tener 9 dígitos para Uruguay");
+            throw new ValidationException("phone", "Phone must have 9 digits for Uruguay");
         }
 
         if(!phone.StartsWith("09"))
         {
-            throw new ValidationException("phone", "El campo phone debe comenzar con 09 para Uruguay");
+            throw new ValidationException("phone", "Phone must start with 09 for Uruguay");
         }
     }
 
@@ -130,7 +130,7 @@ public sealed class UserValidator : ValidatorBase, IUserValidator
         if(!hasUpper || !hasLower || !hasDigit || !hasSymbol)
         {
             throw new ValidationException("password",
-                "El campo password debe tener al menos una mayúscula, una minúscula, un número y un símbolo");
+                "Password must have at least one uppercase letter, one lowercase letter, one digit, and one symbol");
         }
     }
 
@@ -138,7 +138,7 @@ public sealed class UserValidator : ValidatorBase, IUserValidator
     {
         if(!ValidInternalRoles.Contains(role))
         {
-            throw new ValidationException("role", "El campo role debe ser 'Admin' o 'Dispatcher'");
+            throw new ValidationException("role", "Role must be 'Admin' or 'Dispatcher'");
         }
     }
 
@@ -151,7 +151,7 @@ public sealed class UserValidator : ValidatorBase, IUserValidator
             string.IsNullOrEmpty(request.Phone) &&
             string.IsNullOrEmpty(request.Password))
         {
-            throw new ValidationException("request", "Debe enviar al menos un campo para actualizar");
+            throw new ValidationException("request", "At least one field must be provided for update");
         }
     }
 
@@ -190,7 +190,7 @@ public sealed class UserValidator : ValidatorBase, IUserValidator
 
         if(string.IsNullOrEmpty(countryCode))
         {
-            throw new ValidationException("countryCode", "Si modifica phone, debe enviar countryCode también");
+            throw new ValidationException("countryCode", "If you modify phone, you must also send countryCode");
         }
 
         ValidatePhone(phone, countryCode);

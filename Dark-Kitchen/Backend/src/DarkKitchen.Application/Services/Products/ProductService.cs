@@ -30,17 +30,17 @@ public class ProductService(
 
         if(imageStreams.Count == 0)
         {
-            throw new ValidationException("images", "Se requiere al menos una imagen");
+            throw new ValidationException("images", "At least one image is required");
         }
 
         if(imageStreams.Count > 3)
         {
-            throw new ValidationException("images", "Se permiten como máximo 3 imágenes");
+            throw new ValidationException("images", "A maximum of 3 images are allowed");
         }
 
         if(imageStreams.Any(s => s == null))
         {
-            throw new ValidationException("images", "Los streams de las imágenes no pueden ser nulos");
+            throw new ValidationException("images", "Image streams cannot be null");
         }
 
         if(_productRepository.Exist(p => p.Code == request.Code))
