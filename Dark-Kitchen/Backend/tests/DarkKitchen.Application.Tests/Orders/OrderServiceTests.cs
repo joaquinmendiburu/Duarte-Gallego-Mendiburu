@@ -52,6 +52,10 @@ public class OrderServiceTests
             .Setup(r => r.Add(It.IsAny<Order>()))
             .Returns((Order o) => o);
 
+        _deliveryTypeRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<DeliveryType, bool>>>()))
+            .Returns(new DeliveryType { Name = "express", ShippingCost = 200m, IsActive = true });
+
         _activeProduct = new Product
         {
             Code = "BURG001",
@@ -642,12 +646,12 @@ public class OrderServiceTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(InvalidRequestException))]
-    public async Task CreateOrder_WhenDeliveryTypeNotFound_ShouldThrowInvalidRequestException()
+    [ExpectedException(typeof(EntityNotFoundException))]
+    public async Task CreateOrder_WhenDeliveryTypeNotFound_ShouldThrowEntityNotFoundException()
     {
         _deliveryTypeRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<DeliveryType, bool>>>()))
-            .Returns([]);
+            .Setup(r => r.Get(It.IsAny<Expression<Func<DeliveryType, bool>>>()))
+            .Throws(new EntityNotFoundException("DeliveryType not found"));
 
         _productRepositoryMock
             .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
@@ -666,9 +670,16 @@ public class OrderServiceTests
     [ExpectedException(typeof(InvalidRequestException))]
     public async Task CreateOrder_WhenDeliveryTypeIsInactive_ShouldThrowInvalidRequestException()
     {
+        var inactiveDeliveryType = new DeliveryType { Name = "express", ShippingCost = 200m, IsActive = false };
+
         _deliveryTypeRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<DeliveryType, bool>>>()))
-            .Returns([new DeliveryType { Name = "express", ShippingCost = 200m, IsActive = false }]);
+            .Setup(r => r.Get(It.IsAny<Expression<Func<DeliveryType, bool>>>()))
+            .Returns((Expression<Func<DeliveryType, bool>> pred, Expression<Func<DeliveryType, object>>[] _) =>
+            {
+                var result = new List<DeliveryType> { inactiveDeliveryType }
+                    .FirstOrDefault(pred.Compile());
+                return result ?? throw new EntityNotFoundException("DeliveryType not found");
+            });
 
         _productRepositoryMock
             .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
