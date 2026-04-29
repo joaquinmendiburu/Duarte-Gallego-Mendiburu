@@ -480,6 +480,33 @@ public class OrderServiceTests
     }
 
     [TestMethod]
+    public async Task GetMyOrders_WhenCalled_ShouldFilterByClientId()
+    {
+        var clientId = Guid.NewGuid();
+        var otherId = Guid.NewGuid();
+
+        var myOrder = new Order { ClientId = clientId };
+        var otherOrder = new Order { ClientId = otherId };
+        var orders = new List<Order> { myOrder, otherOrder };
+
+        _orderRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()))
+            .Returns(
+                (Expression<Func<Order, bool>> pred, Expression<Func<Order, object>>[] _) =>
+                    orders.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<MyOrderSummaryResponse>(myOrder))
+            .Returns(new MyOrderSummaryResponse { Id = myOrder.Id });
+
+        var result = await _service.GetMyOrders(new GetMyOrdersRequest(), clientId);
+
+        var list = result.ToList();
+        Assert.AreEqual(1, list.Count);
+        Assert.AreEqual(myOrder.Id, list[0].Id);
+    }
+
+    [TestMethod]
     [ExpectedException(typeof(EntityNotFoundException))]
     public async Task GetOrderById_WhenOrderNotFound_ShouldThrowEntityNotFoundException()
     {
