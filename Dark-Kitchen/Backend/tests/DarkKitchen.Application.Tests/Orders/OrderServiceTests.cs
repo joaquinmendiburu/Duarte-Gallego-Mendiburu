@@ -480,6 +480,17 @@ public class OrderServiceTests
     }
 
     [TestMethod]
+    public async Task GetMyOrders_WhenDateToIsBeforeDateFrom_ShouldThrowValidationException()
+    {
+        await Assert.ThrowsExceptionAsync<ValidationException>(() =>
+            _service.GetMyOrders(new GetMyOrdersRequest
+            {
+                DateFrom = new DateOnly(2026, 1, 31),
+                DateTo = new DateOnly(2026, 1, 1)
+            }, Guid.NewGuid()));
+    }
+
+    [TestMethod]
     public async Task GetMyOrders_WhenDateRangeProvided_ShouldFilterByDateRange()
     {
         var clientId = Guid.NewGuid();
