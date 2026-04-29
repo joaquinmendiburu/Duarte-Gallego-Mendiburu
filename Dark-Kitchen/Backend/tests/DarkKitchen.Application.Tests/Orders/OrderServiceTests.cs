@@ -480,6 +480,13 @@ public class OrderServiceTests
     }
 
     [TestMethod]
+    public async Task GetMyOrders_WhenStatusIsInvalid_ShouldThrowValidationException()
+    {
+        await Assert.ThrowsExceptionAsync<ValidationException>(() =>
+            _service.GetMyOrders(new GetMyOrdersRequest { Status = "EstadoInvalido" }, Guid.NewGuid()));
+    }
+
+    [TestMethod]
     public async Task GetMyOrders_WhenStatusProvided_ShouldFilterByStatus()
     {
         var clientId = Guid.NewGuid();
