@@ -382,6 +382,38 @@ public class OrderServiceTests
     }
 
     [TestMethod]
+    public async Task GetOrders_WhenAddressProvided_ShouldFilterByStreet()
+    {
+        var dateFrom = new DateOnly(2026, 1, 1);
+        var dateTo = new DateOnly(2026, 12, 31);
+
+        var matchingOrder = new Order { Address = new OrderAddress { Street = "18 de Julio", DoorNumber = "1234" } };
+        var nonMatchingOrder = new Order { Address = new OrderAddress { Street = "Av. Brasil", DoorNumber = "456" } };
+        var orders = new List<Order> { matchingOrder, nonMatchingOrder };
+
+        _orderRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()))
+            .Returns(
+                (Expression<Func<Order, bool>> pred, Expression<Func<Order, object>>[] _) =>
+                    orders.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<OrderSummaryResponse>(matchingOrder))
+            .Returns(new OrderSummaryResponse { Id = matchingOrder.Id });
+
+        var result = await _service.GetOrders(new GetOrdersRequest
+        {
+            DateFrom = dateFrom,
+            DateTo = dateTo,
+            Address = "julio"
+        });
+
+        var list = result.ToList();
+        Assert.AreEqual(1, list.Count);
+        Assert.AreEqual(matchingOrder.Id, list[0].Id);
+    }
+
+    [TestMethod]
     [ExpectedException(typeof(EntityNotFoundException))]
     public async Task GetOrderById_WhenOrderNotFound_ShouldThrowEntityNotFoundException()
     {
