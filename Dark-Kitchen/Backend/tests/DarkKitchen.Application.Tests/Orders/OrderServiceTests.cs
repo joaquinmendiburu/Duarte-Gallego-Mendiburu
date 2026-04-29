@@ -480,6 +480,33 @@ public class OrderServiceTests
     }
 
     [TestMethod]
+    public async Task GetMyOrders_WhenCalled_ShouldComputeTotalProducts()
+    {
+        var clientId = Guid.NewGuid();
+        var order = new Order
+        {
+            ClientId = clientId,
+            Items =
+            [
+                new OrderItem { Quantity = 2 },
+                new OrderItem { Quantity = 3 }
+            ]
+        };
+
+        _orderRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()))
+            .Returns([order]);
+
+        _mapperMock
+            .Setup(m => m.Map<MyOrderSummaryResponse>(order))
+            .Returns(new MyOrderSummaryResponse { Id = order.Id });
+
+        var result = await _service.GetMyOrders(new GetMyOrdersRequest(), clientId);
+
+        Assert.AreEqual(5, result.First().TotalProducts);
+    }
+
+    [TestMethod]
     public async Task GetMyOrders_WhenDateToIsBeforeDateFrom_ShouldThrowValidationException()
     {
         await Assert.ThrowsExceptionAsync<ValidationException>(() =>
