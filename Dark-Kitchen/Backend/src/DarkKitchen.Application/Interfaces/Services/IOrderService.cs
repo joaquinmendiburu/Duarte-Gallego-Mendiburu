@@ -9,4 +9,5 @@ public interface IOrderService
     Task<OrderResponse> CreateOrder(CreateOrderRequest request, Guid clientId);
     Task<OrderStateResponse> UpdateState(Guid orderId, string newState, Roles userRole);
     Task<OrderDetailResponse> GetOrderById(Guid id);
+    Task<IEnumerable<OrderSummaryResponse>> GetOrders(GetOrdersRequest request);
 }
