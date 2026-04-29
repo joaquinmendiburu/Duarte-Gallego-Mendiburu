@@ -33,6 +33,13 @@ public sealed class OrderService(
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var items = new List<OrderItem>();
 
+        var deliveryType = _deliveryTypeRepository.Get(dt => dt.Name == request.DeliveryType);
+
+        if(!deliveryType.IsActive)
+        {
+            throw new InvalidRequestException($"Delivery type '{request.DeliveryType}' is not available");
+        }
+
         foreach(var itemReq in request.Items!)
         {
             var product = _productRepository
@@ -73,12 +80,6 @@ public sealed class OrderService(
         var discount = items.Sum(i => i.UnitPrice * i.Quantity * (i.AppliedDiscountPercentage ?? 0m) / 100m);
         var subtotalAfterDiscount = subtotal - discount;
         var iva = subtotalAfterDiscount * IvaRate;
-        var deliveryType = _deliveryTypeRepository.Get(dt => dt.Name == request.DeliveryType);
-
-        if(!deliveryType.IsActive)
-        {
-            throw new InvalidRequestException($"Delivery type '{request.DeliveryType}' is not available");
-        }
 
         var shippingCost = deliveryType.ShippingCost;
         var total = subtotalAfterDiscount + iva + shippingCost;
