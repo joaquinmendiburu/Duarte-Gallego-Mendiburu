@@ -14,6 +14,7 @@ public class DarkKitchenDbContext(DbContextOptions<DarkKitchenDbContext> options
     public DbSet<Promotion> Promotions => Set<Promotion>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+    public DbSet<DeliveryType> DeliveryTypes => Set<DeliveryType>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
