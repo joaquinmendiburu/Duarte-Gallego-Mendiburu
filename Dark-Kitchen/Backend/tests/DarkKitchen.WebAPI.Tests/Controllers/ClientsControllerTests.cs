@@ -1,0 +1,74 @@
+using DarkKitchen.Application.DTOs.User.Request;
+using DarkKitchen.Application.DTOs.User.Response;
+using DarkKitchen.Application.Interfaces.Services;
+using DarkKitchen.WebAPI.Controllers;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Moq;
+
+namespace DarkKitchen.WebAPI.Tests.Controllers;
+
+[TestClass]
+public class ClientsControllerTests
+{
+    private Mock<IUserService> _clientServiceMock = null!;
+    private ClientsController _controller = null!;
+    private CreateUserRequest _validRequest = null!;
+
+    [TestInitialize]
+    public void Setup()
+    {
+        _clientServiceMock = new Mock<IUserService>();
+        _controller = new ClientsController(_clientServiceMock.Object)
+        {
+            ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext()
+            }
+        };
+        _validRequest = new CreateUserRequest
+        {
+            FirstName = "Ana",
+            LastName = "Lopez",
+            Email = "ana@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075",
+            Password = "Secure@Password1!"
+        };
+    }
+
+    [TestMethod]
+    public async Task Post_WhenValidRequest_ShouldReturnCreated()
+    {
+        var request = new CreateUserRequest
+        {
+            FirstName = "Ana",
+            LastName = "Lopez",
+            Email = "ana@demo.com",
+            CountryCode = "UY",
+            Phone = "91234567",
+            Password = "Secure@Password1!"
+        };
+
+        var expectedResponse = new UserResponse
+        {
+            FirstName = "Ana",
+            LastName = "Lopez",
+            Email = "ana@demo.com",
+            CountryCode = "UY",
+            Phone = "91234567",
+            Role = "Client"
+        };
+
+        _clientServiceMock
+            .Setup(s => s.CreateClient(It.IsAny<CreateUserRequest>()))
+            .ReturnsAsync(expectedResponse);
+
+        var result = await _controller.CreateNewClient(request);
+
+        Assert.IsInstanceOfType(result, typeof(CreatedAtActionResult));
+        var created = (CreatedAtActionResult)result;
+        Assert.AreEqual(201, created.StatusCode);
+        Assert.AreEqual(expectedResponse, created.Value);
+    }
+}
