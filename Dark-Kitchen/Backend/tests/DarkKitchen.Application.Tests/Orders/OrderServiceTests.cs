@@ -382,7 +382,7 @@ public class OrderServiceTests
     }
 
     [TestMethod]
-    public async Task GetOrders_WhenAddressProvided_ShouldFilterByStreet()
+    public async Task GetOrders_WhenAddressProvided_ShouldFilterByStreetAndDoorNumber()
     {
         var dateFrom = new DateOnly(2026, 1, 1);
         var dateTo = new DateOnly(2026, 12, 31);
@@ -405,7 +405,7 @@ public class OrderServiceTests
         {
             DateFrom = dateFrom,
             DateTo = dateTo,
-            Address = "julio"
+            Address = "julio 1234"
         });
 
         var list = result.ToList();

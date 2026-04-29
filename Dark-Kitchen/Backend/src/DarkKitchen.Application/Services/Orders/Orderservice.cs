@@ -149,7 +149,7 @@ public sealed class OrderService(
         var orders = _orderRepository.GetAll(
             o => o.CreatedAt >= dateFrom && o.CreatedAt <= dateTo
                 && (statusFilter == null || o.Status == statusFilter)
-                && (request.Address == null || o.Address.Street.Contains(request.Address, StringComparison.OrdinalIgnoreCase)),
+                && (request.Address == null || (o.Address.Street + " " + o.Address.DoorNumber).ToLower().Contains(request.Address.ToLower())),
             o => o.Client,
             o => o.Items);
 
