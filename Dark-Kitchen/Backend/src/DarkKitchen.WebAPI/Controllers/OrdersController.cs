@@ -39,4 +39,12 @@ public class OrdersController(IOrderService orderService) : DarkKitchenControlle
         var response = await _orderService.GetOrderById(id);
         return Ok(response);
     }
+
+    [HttpGet]
+    [AuthorizationFilter(Permission.GetOrders)]
+    public async Task<IActionResult> GetOrders([FromQuery] GetOrdersRequest request)
+    {
+        var response = await _orderService.GetOrders(request);
+        return Ok(response);
+    }
 }

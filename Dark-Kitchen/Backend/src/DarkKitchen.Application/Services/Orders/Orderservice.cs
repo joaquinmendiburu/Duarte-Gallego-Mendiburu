@@ -124,4 +124,35 @@ public sealed class OrderService(
         var order = _orderRepository.Get(o => o.Id == id, o => o.Client, o => o.Items);
         return Task.FromResult(_mapper.Map<OrderDetailResponse>(order));
     }
+
+    public Task<IEnumerable<OrderSummaryResponse>> GetOrders(GetOrdersRequest request)
+    {
+        if(request.DateTo < request.DateFrom)
+        {
+            throw new ValidationException("dateTo", "dateTo must be greater than or equal to dateFrom");
+        }
+
+        var dateFrom = request.DateFrom!.Value.ToDateTime(TimeOnly.MinValue);
+        var dateTo = request.DateTo!.Value.ToDateTime(TimeOnly.MaxValue);
+
+        OrderStatus? statusFilter = null;
+        if(request.Status is not null)
+        {
+            if(!Enum.TryParse<OrderStatus>(request.Status, out var parsed))
+            {
+                throw new ValidationException("status", $"Invalid status: {request.Status}");
+            }
+
+            statusFilter = parsed;
+        }
+
+        var orders = _orderRepository.GetAll(
+            o => o.CreatedAt >= dateFrom && o.CreatedAt <= dateTo
+                && (statusFilter == null || o.Status == statusFilter)
+                && (request.Address == null || (o.Address.Street + " " + o.Address.DoorNumber).ToLower().Contains(request.Address.ToLower())),
+            o => o.Client,
+            o => o.Items);
+
+        return Task.FromResult(orders.Select(_mapper.Map<OrderSummaryResponse>));
+    }
 }

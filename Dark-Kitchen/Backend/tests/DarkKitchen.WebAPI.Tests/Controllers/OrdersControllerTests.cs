@@ -122,4 +122,49 @@ public class OrdersControllerTests
         Assert.AreEqual(200, ok.StatusCode);
         Assert.AreEqual(expected, ok.Value);
     }
+
+    [TestMethod]
+    public async Task GetOrders_WhenRequestHasAllFilters_ShouldForwardRequestToService()
+    {
+        _controller.HttpContext.Items[Item.UserLogged] = new User { Id = Guid.NewGuid(), Role = Roles.Admin };
+        var request = new GetOrdersRequest
+        {
+            DateFrom = new DateOnly(2026, 1, 1),
+            DateTo = new DateOnly(2026, 3, 31),
+            Status = "Pendiente",
+            Address = "18 de Julio"
+        };
+
+        _orderServiceMock
+            .Setup(s => s.GetOrders(It.IsAny<GetOrdersRequest>()))
+            .ReturnsAsync([]);
+
+        await _controller.GetOrders(request);
+
+        _orderServiceMock.Verify(
+            s => s.GetOrders(It.Is<GetOrdersRequest>(r =>
+                r.DateFrom == new DateOnly(2026, 1, 1)
+                && r.DateTo == new DateOnly(2026, 3, 31)
+                && r.Status == "Pendiente"
+                && r.Address == "18 de Julio")),
+            Times.Once);
+    }
+
+    [TestMethod]
+    public async Task GetOrders_WhenCalled_ShouldReturn200WithList()
+    {
+        _controller.HttpContext.Items[Item.UserLogged] = new User { Id = Guid.NewGuid(), Role = Roles.Admin };
+        var expected = new List<OrderSummaryResponse> { new() { Id = Guid.NewGuid() } };
+
+        _orderServiceMock
+            .Setup(s => s.GetOrders(It.IsAny<GetOrdersRequest>()))
+            .ReturnsAsync(expected);
+
+        var result = await _controller.GetOrders(new GetOrdersRequest());
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var ok = (OkObjectResult)result;
+        Assert.AreEqual(200, ok.StatusCode);
+        Assert.AreEqual(expected, ok.Value);
+    }
 }

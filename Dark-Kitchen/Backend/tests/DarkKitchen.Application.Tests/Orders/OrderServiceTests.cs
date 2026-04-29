@@ -323,6 +323,163 @@ public class OrderServiceTests
     }
 
     [TestMethod]
+    public async Task GetOrders_WhenDateRangeProvided_ShouldFilterByDateRange()
+    {
+        var dateFrom = new DateOnly(2026, 1, 1);
+        var dateTo = new DateOnly(2026, 1, 31);
+
+        var insideRange = new Order { CreatedAt = new DateTime(2026, 1, 15) };
+        var outsideRange = new Order { CreatedAt = new DateTime(2026, 2, 1) };
+        var orders = new List<Order> { insideRange, outsideRange };
+
+        _orderRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()))
+            .Returns(
+                (Expression<Func<Order, bool>> pred, Expression<Func<Order, object>>[] _) =>
+                    orders.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<OrderSummaryResponse>(insideRange))
+            .Returns(new OrderSummaryResponse { Id = insideRange.Id });
+
+        var result = await _service.GetOrders(new GetOrdersRequest { DateFrom = dateFrom, DateTo = dateTo });
+
+        var list = result.ToList();
+        Assert.AreEqual(1, list.Count);
+        Assert.AreEqual(insideRange.Id, list[0].Id);
+    }
+
+    [TestMethod]
+    public async Task GetOrders_WhenStatusProvided_ShouldFilterByStatus()
+    {
+        var dateFrom = new DateOnly(2026, 1, 1);
+        var dateTo = new DateOnly(2026, 12, 31);
+
+        var pending = new Order { Status = OrderStatus.Pending };
+        var prepared = new Order { Status = OrderStatus.Prepared };
+        var orders = new List<Order> { pending, prepared };
+
+        _orderRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()))
+            .Returns(
+                (Expression<Func<Order, bool>> pred, Expression<Func<Order, object>>[] _) =>
+                    orders.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<OrderSummaryResponse>(pending))
+            .Returns(new OrderSummaryResponse { Id = pending.Id });
+
+        var result = await _service.GetOrders(new GetOrdersRequest
+        {
+            DateFrom = dateFrom,
+            DateTo = dateTo,
+            Status = "Pending"
+        });
+
+        var list = result.ToList();
+        Assert.AreEqual(1, list.Count);
+        Assert.AreEqual(pending.Id, list[0].Id);
+    }
+
+    [TestMethod]
+    public async Task GetOrders_WhenAddressProvided_ShouldFilterByStreetAndDoorNumber()
+    {
+        var dateFrom = new DateOnly(2026, 1, 1);
+        var dateTo = new DateOnly(2026, 12, 31);
+
+        var matchingOrder = new Order { Address = new OrderAddress { Street = "18 de Julio", DoorNumber = "1234" } };
+        var nonMatchingOrder = new Order { Address = new OrderAddress { Street = "Av. Brasil", DoorNumber = "456" } };
+        var orders = new List<Order> { matchingOrder, nonMatchingOrder };
+
+        _orderRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()))
+            .Returns(
+                (Expression<Func<Order, bool>> pred, Expression<Func<Order, object>>[] _) =>
+                    orders.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<OrderSummaryResponse>(matchingOrder))
+            .Returns(new OrderSummaryResponse { Id = matchingOrder.Id });
+
+        var result = await _service.GetOrders(new GetOrdersRequest
+        {
+            DateFrom = dateFrom,
+            DateTo = dateTo,
+            Address = "julio 1234"
+        });
+
+        var list = result.ToList();
+        Assert.AreEqual(1, list.Count);
+        Assert.AreEqual(matchingOrder.Id, list[0].Id);
+    }
+
+    [TestMethod]
+    public async Task GetOrders_WhenAllFiltersProvided_ShouldApplyAllFilters()
+    {
+        var dateFrom = new DateOnly(2026, 1, 1);
+        var dateTo = new DateOnly(2026, 1, 31);
+
+        var match = new Order
+        {
+            Status = OrderStatus.Pending,
+            Address = new OrderAddress { Street = "18 de Julio", DoorNumber = "1" },
+            CreatedAt = new DateTime(2026, 1, 15)
+        };
+        var noMatch = new Order
+        {
+            Status = OrderStatus.Prepared,
+            Address = new OrderAddress { Street = "Av. Brasil", DoorNumber = "2" },
+            CreatedAt = new DateTime(2026, 1, 15)
+        };
+        var orders = new List<Order> { match, noMatch };
+
+        _orderRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()))
+            .Returns(
+                (Expression<Func<Order, bool>> pred, Expression<Func<Order, object>>[] _) =>
+                    orders.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<OrderSummaryResponse>(match))
+            .Returns(new OrderSummaryResponse { Id = match.Id });
+
+        var result = await _service.GetOrders(new GetOrdersRequest
+        {
+            DateFrom = dateFrom,
+            DateTo = dateTo,
+            Status = "Pending",
+            Address = "julio"
+        });
+
+        var list = result.ToList();
+        Assert.AreEqual(1, list.Count);
+        Assert.AreEqual(match.Id, list[0].Id);
+    }
+
+    [TestMethod]
+    public async Task GetOrders_WhenStatusIsInvalid_ShouldThrowValidationException()
+    {
+        await Assert.ThrowsExceptionAsync<ValidationException>(() =>
+            _service.GetOrders(new GetOrdersRequest
+            {
+                DateFrom = new DateOnly(2026, 1, 1),
+                DateTo = new DateOnly(2026, 1, 31),
+                Status = "EstadoInvalido"
+            }));
+    }
+
+    [TestMethod]
+    public async Task GetOrders_WhenDateToIsBeforeDateFrom_ShouldThrowValidationException()
+    {
+        await Assert.ThrowsExceptionAsync<ValidationException>(() =>
+            _service.GetOrders(new GetOrdersRequest
+            {
+                DateFrom = new DateOnly(2026, 1, 31),
+                DateTo = new DateOnly(2026, 1, 1)
+            }));
+    }
+
+    [TestMethod]
     [ExpectedException(typeof(EntityNotFoundException))]
     public async Task GetOrderById_WhenOrderNotFound_ShouldThrowEntityNotFoundException()
     {

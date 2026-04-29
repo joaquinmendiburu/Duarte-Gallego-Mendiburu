@@ -39,5 +39,13 @@ public class OrderProfile : Profile
             .ForMember(d => d.Status, o => o.MapFrom(s => s.Status.ToString()))
             .ForMember(d => d.Client, o => o.MapFrom(s => s.Client))
             .ForMember(d => d.Items, o => o.MapFrom(s => s.Items));
+
+        CreateMap<Order, OrderSummaryResponse>()
+            .ForMember(d => d.Status, o => o.MapFrom(s => s.Status.ToString()))
+            .ForMember(d => d.Client, o => o.MapFrom(s => s.Client))
+            .ForMember(d => d.Items, o => o.MapFrom(s => s.Items));
+
+        CreateMap<OrderItem, OrderItemSummaryResponse>()
+            .ForMember(d => d.Name, o => o.MapFrom(s => s.ProductName));
     }
 }
