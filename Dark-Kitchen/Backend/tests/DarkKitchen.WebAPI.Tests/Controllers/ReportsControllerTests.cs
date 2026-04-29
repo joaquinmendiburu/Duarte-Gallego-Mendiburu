@@ -40,11 +40,11 @@ public class ReportsControllerTests
                 Code = "BURG001",
                 Name = "Combo Burger XL",
                 TotalQuantity = 150,
-                ImageUrls = new List<string>
-                {
+                ImageUrls =
+                [
                     "/api/v1/products/abc/images/1",
                     "/api/v1/products/abc/images/2",
-                },
+                ],
             },
         };
 

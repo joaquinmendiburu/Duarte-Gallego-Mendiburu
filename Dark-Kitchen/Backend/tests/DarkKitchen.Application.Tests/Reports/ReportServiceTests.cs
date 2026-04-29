@@ -1,8 +1,5 @@
-using System;
-using System.Linq;
 using System.Linq.Expressions;
 using DarkKitchen.Application.DTOs.Report.Request;
-using DarkKitchen.Application.DTOs.Report.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Application.Services.Reports;
@@ -697,6 +694,32 @@ public class ReportServiceTests
         var result = await _service.GetSales(request);
 
         Assert.AreEqual("Juan Perez", result.Periods[0].Clients[0].ClientName);
+    }
+
+    [TestMethod]
+    public async Task GetSales_WhenClientHasNoMatchingUser_ShouldReturnEmptyClientNameAndKeepTotals()
+    {
+        var request = new SalesReportRequest();
+        var orphanClientId = Guid.NewGuid();
+        SetupOrders(
+        [
+            new Order
+            {
+                ClientId = orphanClientId,
+                CreatedAt = new DateTime(2025, 5, 1, 12, 0, 0, DateTimeKind.Utc),
+                Total = 99m,
+            },
+        ]);
+        SetupUsers([]);
+
+        var result = await _service.GetSales(request);
+
+        Assert.AreEqual(1, result.Periods.Count);
+        Assert.AreEqual(1, result.Periods[0].Clients.Count);
+        Assert.AreEqual(orphanClientId, result.Periods[0].Clients[0].ClientId);
+        Assert.AreEqual(string.Empty, result.Periods[0].Clients[0].ClientName);
+        Assert.AreEqual(99m, result.Periods[0].Clients[0].TotalAmount);
+        Assert.AreEqual(99m, result.GrandTotal);
     }
 
     [TestMethod]
