@@ -127,6 +127,11 @@ public sealed class OrderService(
 
     public Task<IEnumerable<MyOrderSummaryResponse>> GetMyOrders(GetMyOrdersRequest request, Guid clientId)
     {
+        if(request.DateFrom.HasValue && request.DateTo.HasValue && request.DateTo < request.DateFrom)
+        {
+            throw new ValidationException("dateTo", "dateTo must be greater than or equal to dateFrom");
+        }
+
         OrderStatus? statusFilter = null;
         if(request.Status is not null)
         {
