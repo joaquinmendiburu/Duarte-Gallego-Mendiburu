@@ -47,5 +47,12 @@ public class OrderProfile : Profile
 
         CreateMap<OrderItem, OrderItemSummaryResponse>()
             .ForMember(d => d.Name, o => o.MapFrom(s => s.ProductName));
+
+        CreateMap<User, OrderClientBasicResponse>();
+
+        CreateMap<Order, MyOrderSummaryResponse>()
+            .ForMember(d => d.Status, o => o.MapFrom(s => s.Status.ToString()))
+            .ForMember(d => d.Client, o => o.MapFrom(s => s.Client))
+            .ForMember(d => d.TotalProducts, o => o.Ignore());
     }
 }
