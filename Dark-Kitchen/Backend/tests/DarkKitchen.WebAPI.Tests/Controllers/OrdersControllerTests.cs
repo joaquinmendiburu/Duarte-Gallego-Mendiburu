@@ -103,4 +103,23 @@ public class OrdersControllerTests
 
         _orderServiceMock.Verify(s => s.UpdateState(orderId, "Preparado", Roles.Dispatcher), Times.Once);
     }
+
+    [TestMethod]
+    public async Task GetById_WhenOrderExists_ShouldReturn200WithOrderDetail()
+    {
+        var orderId = Guid.NewGuid();
+        _controller.HttpContext.Items[Item.UserLogged] = new User { Id = Guid.NewGuid(), Role = Roles.Admin };
+
+        var expected = new OrderDetailResponse { Id = orderId };
+        _orderServiceMock
+            .Setup(s => s.GetOrderById(orderId))
+            .ReturnsAsync(expected);
+
+        var result = await _controller.GetOrderById(orderId);
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var ok = (OkObjectResult)result;
+        Assert.AreEqual(200, ok.StatusCode);
+        Assert.AreEqual(expected, ok.Value);
+    }
 }

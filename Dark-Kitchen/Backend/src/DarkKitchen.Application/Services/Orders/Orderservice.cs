@@ -118,4 +118,10 @@ public sealed class OrderService(
 
         return await Task.FromResult(_mapper.Map<OrderStateResponse>(order));
     }
+
+    public Task<OrderDetailResponse> GetOrderById(Guid id)
+    {
+        var order = _orderRepository.Get(o => o.Id == id, o => o.Client, o => o.Items);
+        return Task.FromResult(_mapper.Map<OrderDetailResponse>(order));
+    }
 }
