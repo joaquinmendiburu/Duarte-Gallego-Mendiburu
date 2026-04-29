@@ -21,7 +21,7 @@ public class ValidateProductImages : ActionFilterAttribute
                 context.Result = new BadRequestObjectResult(new
                 {
                     type = "VALIDATION_ERROR",
-                    message = "Cada imagen debe pesar como máximo 500KB"
+                    message = "Every image must be less than 500KB in size"
                 });
                 return;
             }
@@ -31,7 +31,7 @@ public class ValidateProductImages : ActionFilterAttribute
                 context.Result = new BadRequestObjectResult(new
                 {
                     type = "VALIDATION_ERROR",
-                    message = "Solo se permiten imágenes en formato JPEG"
+                    message = "Only JPEG images are allowed"
                 });
                 return;
             }

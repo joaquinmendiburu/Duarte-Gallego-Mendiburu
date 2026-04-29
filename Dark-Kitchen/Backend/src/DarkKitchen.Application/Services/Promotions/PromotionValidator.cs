@@ -38,7 +38,7 @@ public sealed class PromotionValidator : ValidatorBase, IPromotionValidator
         {
             throw new ValidationException(
                 "validTo",
-                "El campo validTo debe ser mayor o igual a validFrom");
+                "ValidTo must be greater than or equal to ValidFrom");
         }
 
         ValidateDiscountPercentage(discountPercentage);
@@ -50,14 +50,14 @@ public sealed class PromotionValidator : ValidatorBase, IPromotionValidator
         {
             throw new ValidationException(
                 "discountPercentage",
-                "El campo discountPercentage debe ser mayor a 0");
+                "DiscountPercentage must be greater than 0");
         }
 
         if(value > 100)
         {
             throw new ValidationException(
                 "discountPercentage",
-                "El campo discountPercentage debe ser menor o igual a 100");
+                "DiscountPercentage must be less than or equal to 100");
         }
     }
 }

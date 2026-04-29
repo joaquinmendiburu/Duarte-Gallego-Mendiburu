@@ -18,7 +18,7 @@ public sealed class ReportValidator : ValidatorBase, IReportValidator
         {
             throw new ValidationException(
                 "dateTo",
-                "El campo dateTo debe ser mayor o igual a dateFrom");
+                "DateTo must be greater than or equal to dateFrom");
         }
     }
 
@@ -33,12 +33,12 @@ public sealed class ReportValidator : ValidatorBase, IReportValidator
 
         if(fromEmpty)
         {
-            throw new ValidationException("dateFrom", $"El campo dateFrom es requerido");
+            throw new ValidationException("dateFrom", $"DateFrom is required");
         }
 
         if(toEmpty)
         {
-            throw new ValidationException("dateTo", $"El campo dateTo es requerido");
+            throw new ValidationException("dateTo", $"DateTo is required");
         }
 
         var parsedFrom = ValidateDateFormat(request.DateFrom!, "dateFrom");
@@ -48,7 +48,7 @@ public sealed class ReportValidator : ValidatorBase, IReportValidator
         {
             throw new ValidationException(
                 "dateTo",
-                "El campo dateTo debe ser mayor o igual a dateFrom");
+                "DateTo must be greater than or equal to dateFrom");
         }
     }
 }
