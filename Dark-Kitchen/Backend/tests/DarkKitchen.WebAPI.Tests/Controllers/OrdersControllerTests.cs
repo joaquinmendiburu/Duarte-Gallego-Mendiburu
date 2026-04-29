@@ -122,4 +122,22 @@ public class OrdersControllerTests
         Assert.AreEqual(200, ok.StatusCode);
         Assert.AreEqual(expected, ok.Value);
     }
+
+    [TestMethod]
+    public async Task GetOrders_WhenCalled_ShouldReturn200WithList()
+    {
+        _controller.HttpContext.Items[Item.UserLogged] = new User { Id = Guid.NewGuid(), Role = Roles.Admin };
+        var expected = new List<OrderSummaryResponse> { new() { Id = Guid.NewGuid() } };
+
+        _orderServiceMock
+            .Setup(s => s.GetOrders(It.IsAny<GetOrdersRequest>()))
+            .ReturnsAsync(expected);
+
+        var result = await _controller.GetOrders(new GetOrdersRequest());
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var ok = (OkObjectResult)result;
+        Assert.AreEqual(200, ok.StatusCode);
+        Assert.AreEqual(expected, ok.Value);
+    }
 }
