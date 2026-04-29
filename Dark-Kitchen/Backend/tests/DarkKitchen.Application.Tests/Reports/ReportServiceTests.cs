@@ -1,9 +1,10 @@
+using System;
 using System.Linq;
 using System.Linq.Expressions;
 using DarkKitchen.Application.DTOs.Report.Request;
+using DarkKitchen.Application.DTOs.Report.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Interfaces.Validators;
-using DarkKitchen.Application.DTOs.Report.Response;
 using DarkKitchen.Application.Services.Reports;
 using DarkKitchen.Domain.Entities;
 using DarkKitchen.Domain.Enums;
@@ -38,32 +39,41 @@ public class ReportServiceTests
 
     private void SetupOrders(IEnumerable<Order> orders)
     {
+        var list = orders.ToList();
+
         _orderRepositoryMock
             .Setup(r => r.GetAll(
                 It.IsAny<Expression<Func<Order, bool>>>(),
                 It.IsAny<Expression<Func<Order, object>>[]>()))
             .Returns(
                 (Expression<Func<Order, bool>> pred, Expression<Func<Order, object>>[] _) =>
-                    orders.Where(pred.Compile()).ToList());
+                    pred is null ? list : list.Where(pred.Compile()).ToList());
     }
 
     private void SetupProducts(IEnumerable<Product> products)
     {
+        var list = products.ToList();
+
         _productRepositoryMock
             .Setup(r => r.GetAll(
                 It.IsAny<Expression<Func<Product, bool>>>(),
                 It.IsAny<Expression<Func<Product, object>>[]>()))
             .Returns(
                 (Expression<Func<Product, bool>> pred, Expression<Func<Product, object>>[] _) =>
-                    products.Where(pred.Compile()).ToList());
+                    pred is null ? list : list.Where(pred.Compile()).ToList());
     }
 
     private void SetupUsers(IEnumerable<User> users)
     {
+        var list = users.ToList();
+
         _userRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
+            .Setup(r => r.GetAll(
+                It.IsAny<Expression<Func<User, bool>>>(),
+                It.IsAny<Expression<Func<User, object>>[]>()))
             .Returns(
-                (Expression<Func<User, bool>> pred) => users.Where(pred.Compile()).ToList());
+                (Expression<Func<User, bool>> pred, Expression<Func<User, object>>[] _) =>
+                    pred is null ? list : list.Where(pred.Compile()).ToList());
     }
 
     [TestMethod]

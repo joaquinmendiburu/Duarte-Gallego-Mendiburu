@@ -97,4 +97,87 @@ public class ReportValidatorTests
 
         _validator.ValidateForTopProducts(request);
     }
+
+    [TestMethod]
+    public void ValidateForSales_WhenBothDatesOmitted_ShouldNotThrow()
+    {
+        var request = new SalesReportRequest();
+        _validator.ValidateForSales(request);
+    }
+
+    [TestMethod]
+    public void ValidateForSales_WhenBothDatesWhitespace_ShouldNotThrow()
+    {
+        var request = new SalesReportRequest { DateFrom = "   ", DateTo = " " };
+        _validator.ValidateForSales(request);
+    }
+
+    [TestMethod]
+    public void ValidateForSales_WhenOnlyDateFromProvided_ShouldThrowValidationException()
+    {
+        var request = new SalesReportRequest { DateFrom = "2026-01-01", DateTo = null };
+
+        var ex = Assert.ThrowsException<ValidationException>(() =>
+            _validator.ValidateForSales(request));
+
+        Assert.AreEqual("dateTo", ex.Field);
+    }
+
+    [TestMethod]
+    public void ValidateForSales_WhenOnlyDateToProvided_ShouldThrowValidationException()
+    {
+        var request = new SalesReportRequest { DateFrom = string.Empty, DateTo = "2026-01-31" };
+
+        var ex = Assert.ThrowsException<ValidationException>(() =>
+            _validator.ValidateForSales(request));
+
+        Assert.AreEqual("dateFrom", ex.Field);
+    }
+
+    [TestMethod]
+    public void ValidateForSales_WhenDateFromInvalidFormat_ShouldThrowValidationException()
+    {
+        var request = new SalesReportRequest { DateFrom = "31-01-2026", DateTo = "2026-01-31" };
+
+        var ex = Assert.ThrowsException<ValidationException>(() =>
+            _validator.ValidateForSales(request));
+
+        Assert.AreEqual("dateFrom", ex.Field);
+    }
+
+    [TestMethod]
+    public void ValidateForSales_WhenDateToInvalidFormat_ShouldThrowValidationException()
+    {
+        var request = new SalesReportRequest { DateFrom = "2026-01-01", DateTo = "not-a-date" };
+
+        var ex = Assert.ThrowsException<ValidationException>(() =>
+            _validator.ValidateForSales(request));
+
+        Assert.AreEqual("dateTo", ex.Field);
+    }
+
+    [TestMethod]
+    public void ValidateForSales_WhenDateToBeforeDateFrom_ShouldThrowValidationException()
+    {
+        var request = new SalesReportRequest { DateFrom = "2026-03-31", DateTo = "2026-01-01" };
+
+        var ex = Assert.ThrowsException<ValidationException>(() =>
+            _validator.ValidateForSales(request));
+
+        Assert.AreEqual("dateTo", ex.Field);
+    }
+
+    [TestMethod]
+    public void ValidateForSales_WhenDateToEqualsDateFrom_ShouldNotThrow()
+    {
+        var request = new SalesReportRequest { DateFrom = "2026-06-01", DateTo = "2026-06-01" };
+        _validator.ValidateForSales(request);
+    }
+
+    [TestMethod]
+    public void ValidateForSales_WhenBothDatesValid_ShouldNotThrow()
+    {
+        var request = new SalesReportRequest { DateFrom = "2026-01-01", DateTo = "2026-12-31" };
+        _validator.ValidateForSales(request);
+    }
 }
