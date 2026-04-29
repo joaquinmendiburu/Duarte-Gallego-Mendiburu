@@ -154,7 +154,12 @@ public sealed class OrderService(
             o => o.Client,
             o => o.Items);
 
-        return Task.FromResult(orders.Select(_mapper.Map<MyOrderSummaryResponse>));
+        return Task.FromResult(orders.Select(o =>
+        {
+            var response = _mapper.Map<MyOrderSummaryResponse>(o);
+            response.TotalProducts = o.Items.Sum(i => i.Quantity);
+            return response;
+        }));
     }
 
     public Task<IEnumerable<OrderSummaryResponse>> GetOrders(GetOrdersRequest request)
