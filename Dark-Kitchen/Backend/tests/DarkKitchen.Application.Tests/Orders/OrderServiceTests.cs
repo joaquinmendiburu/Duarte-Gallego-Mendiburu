@@ -414,6 +414,49 @@ public class OrderServiceTests
     }
 
     [TestMethod]
+    public async Task GetOrders_WhenAllFiltersProvided_ShouldApplyAllFilters()
+    {
+        var dateFrom = new DateOnly(2026, 1, 1);
+        var dateTo = new DateOnly(2026, 1, 31);
+
+        var match = new Order
+        {
+            Status = OrderStatus.Pending,
+            Address = new OrderAddress { Street = "18 de Julio", DoorNumber = "1" },
+            CreatedAt = new DateTime(2026, 1, 15)
+        };
+        var noMatch = new Order
+        {
+            Status = OrderStatus.Prepared,
+            Address = new OrderAddress { Street = "Av. Brasil", DoorNumber = "2" },
+            CreatedAt = new DateTime(2026, 1, 15)
+        };
+        var orders = new List<Order> { match, noMatch };
+
+        _orderRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()))
+            .Returns(
+                (Expression<Func<Order, bool>> pred, Expression<Func<Order, object>>[] _) =>
+                    orders.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<OrderSummaryResponse>(match))
+            .Returns(new OrderSummaryResponse { Id = match.Id });
+
+        var result = await _service.GetOrders(new GetOrdersRequest
+        {
+            DateFrom = dateFrom,
+            DateTo = dateTo,
+            Status = "Pending",
+            Address = "julio"
+        });
+
+        var list = result.ToList();
+        Assert.AreEqual(1, list.Count);
+        Assert.AreEqual(match.Id, list[0].Id);
+    }
+
+    [TestMethod]
     [ExpectedException(typeof(EntityNotFoundException))]
     public async Task GetOrderById_WhenOrderNotFound_ShouldThrowEntityNotFoundException()
     {
