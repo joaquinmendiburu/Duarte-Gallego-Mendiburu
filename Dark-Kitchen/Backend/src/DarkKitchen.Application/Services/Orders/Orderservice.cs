@@ -131,8 +131,13 @@ public sealed class OrderService(
         var dateTo = request.DateTo!.Value.ToDateTime(TimeOnly.MaxValue);
 
         OrderStatus? statusFilter = null;
-        if(request.Status is not null && Enum.TryParse<OrderStatus>(request.Status, out var parsed))
+        if(request.Status is not null)
         {
+            if(!Enum.TryParse<OrderStatus>(request.Status, out var parsed))
+            {
+                throw new ValidationException("status", $"Invalid status: {request.Status}");
+            }
+
             statusFilter = parsed;
         }
 
