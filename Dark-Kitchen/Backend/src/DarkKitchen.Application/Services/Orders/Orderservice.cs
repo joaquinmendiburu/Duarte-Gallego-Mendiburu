@@ -125,6 +125,9 @@ public sealed class OrderService(
         return Task.FromResult(_mapper.Map<OrderDetailResponse>(order));
     }
 
+    public Task<IEnumerable<MyOrderSummaryResponse>> GetMyOrders(GetMyOrdersRequest request, Guid clientId)
+        => throw new NotImplementedException();
+
     public Task<IEnumerable<OrderSummaryResponse>> GetOrders(GetOrdersRequest request)
     {
         if(request.DateTo < request.DateFrom)
