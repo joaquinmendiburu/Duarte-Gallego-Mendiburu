@@ -350,6 +350,38 @@ public class OrderServiceTests
     }
 
     [TestMethod]
+    public async Task GetOrders_WhenStatusProvided_ShouldFilterByStatus()
+    {
+        var dateFrom = new DateOnly(2026, 1, 1);
+        var dateTo = new DateOnly(2026, 12, 31);
+
+        var pending = new Order { Status = OrderStatus.Pending };
+        var prepared = new Order { Status = OrderStatus.Prepared };
+        var orders = new List<Order> { pending, prepared };
+
+        _orderRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()))
+            .Returns(
+                (Expression<Func<Order, bool>> pred, Expression<Func<Order, object>>[] _) =>
+                    orders.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<OrderSummaryResponse>(pending))
+            .Returns(new OrderSummaryResponse { Id = pending.Id });
+
+        var result = await _service.GetOrders(new GetOrdersRequest
+        {
+            DateFrom = dateFrom,
+            DateTo = dateTo,
+            Status = "Pending"
+        });
+
+        var list = result.ToList();
+        Assert.AreEqual(1, list.Count);
+        Assert.AreEqual(pending.Id, list[0].Id);
+    }
+
+    [TestMethod]
     [ExpectedException(typeof(EntityNotFoundException))]
     public async Task GetOrderById_WhenOrderNotFound_ShouldThrowEntityNotFoundException()
     {
