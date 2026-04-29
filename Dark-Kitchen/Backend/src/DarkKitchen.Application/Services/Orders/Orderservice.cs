@@ -130,8 +130,15 @@ public sealed class OrderService(
         var dateFrom = request.DateFrom!.Value.ToDateTime(TimeOnly.MinValue);
         var dateTo = request.DateTo!.Value.ToDateTime(TimeOnly.MaxValue);
 
+        OrderStatus? statusFilter = null;
+        if(request.Status is not null && Enum.TryParse<OrderStatus>(request.Status, out var parsed))
+        {
+            statusFilter = parsed;
+        }
+
         var orders = _orderRepository.GetAll(
-            o => o.CreatedAt >= dateFrom && o.CreatedAt <= dateTo,
+            o => o.CreatedAt >= dateFrom && o.CreatedAt <= dateTo
+                && (statusFilter == null || o.Status == statusFilter),
             o => o.Client,
             o => o.Items);
 
