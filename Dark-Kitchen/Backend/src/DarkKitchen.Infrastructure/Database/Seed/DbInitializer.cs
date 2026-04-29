@@ -13,20 +13,20 @@ public static class DbInitializer
         var hasDeliveryTypes = context.DeliveryTypes.Any();
         var hasAdmin = context.Users.Any(u => u.Email == "admin@darkkitchen.com");
 
-        if (hasDeliveryTypes && hasAdmin)
+        if(hasDeliveryTypes && hasAdmin)
         {
             Console.WriteLine("Database already seeded.");
             return;
         }
 
-        if (!hasDeliveryTypes)
+        if(!hasDeliveryTypes)
         {
             context.DeliveryTypes.AddRange(
                 new DeliveryType { Name = "express", ShippingCost = 200m, IsActive = true },
-                new DeliveryType { Name = "24hs",    ShippingCost = 100m, IsActive = true });
+                new DeliveryType { Name = "24hs", ShippingCost = 100m, IsActive = true });
         }
 
-        if (!hasAdmin)
+        if(!hasAdmin)
         {
             context.Users.Add(new User
             {
