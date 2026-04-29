@@ -127,8 +127,20 @@ public sealed class OrderService(
 
     public Task<IEnumerable<MyOrderSummaryResponse>> GetMyOrders(GetMyOrdersRequest request, Guid clientId)
     {
+        OrderStatus? statusFilter = null;
+        if(request.Status is not null)
+        {
+            if(!Enum.TryParse<OrderStatus>(request.Status, out var parsed))
+            {
+                throw new ValidationException("status", $"Invalid status: {request.Status}");
+            }
+
+            statusFilter = parsed;
+        }
+
         var orders = _orderRepository.GetAll(
-            o => o.ClientId == clientId,
+            o => o.ClientId == clientId
+                && (statusFilter == null || o.Status == statusFilter),
             o => o.Client,
             o => o.Items);
 
