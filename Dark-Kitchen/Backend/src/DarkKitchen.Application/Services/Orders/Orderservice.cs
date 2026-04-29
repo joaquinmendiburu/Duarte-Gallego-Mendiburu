@@ -126,7 +126,14 @@ public sealed class OrderService(
     }
 
     public Task<IEnumerable<MyOrderSummaryResponse>> GetMyOrders(GetMyOrdersRequest request, Guid clientId)
-        => throw new NotImplementedException();
+    {
+        var orders = _orderRepository.GetAll(
+            o => o.ClientId == clientId,
+            o => o.Client,
+            o => o.Items);
+
+        return Task.FromResult(orders.Select(_mapper.Map<MyOrderSummaryResponse>));
+    }
 
     public Task<IEnumerable<OrderSummaryResponse>> GetOrders(GetOrdersRequest request)
     {
