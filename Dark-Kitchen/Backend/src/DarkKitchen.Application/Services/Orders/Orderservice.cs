@@ -124,4 +124,17 @@ public sealed class OrderService(
         var order = _orderRepository.Get(o => o.Id == id, o => o.Client, o => o.Items);
         return Task.FromResult(_mapper.Map<OrderDetailResponse>(order));
     }
+
+    public Task<IEnumerable<OrderSummaryResponse>> GetOrders(GetOrdersRequest request)
+    {
+        var dateFrom = request.DateFrom!.Value.ToDateTime(TimeOnly.MinValue);
+        var dateTo = request.DateTo!.Value.ToDateTime(TimeOnly.MaxValue);
+
+        var orders = _orderRepository.GetAll(
+            o => o.CreatedAt >= dateFrom && o.CreatedAt <= dateTo,
+            o => o.Client,
+            o => o.Items);
+
+        return Task.FromResult(orders.Select(o => _mapper.Map<OrderSummaryResponse>(o)));
+    }
 }
