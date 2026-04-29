@@ -138,9 +138,14 @@ public sealed class OrderService(
             statusFilter = parsed;
         }
 
+        var dateFrom = request.DateFrom?.ToDateTime(TimeOnly.MinValue);
+        var dateTo = request.DateTo?.ToDateTime(TimeOnly.MaxValue);
+
         var orders = _orderRepository.GetAll(
             o => o.ClientId == clientId
-                && (statusFilter == null || o.Status == statusFilter),
+                && (statusFilter == null || o.Status == statusFilter)
+                && (dateFrom == null || o.CreatedAt >= dateFrom)
+                && (dateTo == null || o.CreatedAt <= dateTo),
             o => o.Client,
             o => o.Items);
 
