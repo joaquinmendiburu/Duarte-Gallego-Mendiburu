@@ -480,6 +480,32 @@ public class OrderServiceTests
     }
 
     [TestMethod]
+    public async Task GetMyOrders_WhenStatusProvided_ShouldFilterByStatus()
+    {
+        var clientId = Guid.NewGuid();
+
+        var pending = new Order { ClientId = clientId, Status = OrderStatus.Pending };
+        var prepared = new Order { ClientId = clientId, Status = OrderStatus.Prepared };
+        var orders = new List<Order> { pending, prepared };
+
+        _orderRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()))
+            .Returns(
+                (Expression<Func<Order, bool>> pred, Expression<Func<Order, object>>[] _) =>
+                    orders.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<MyOrderSummaryResponse>(pending))
+            .Returns(new MyOrderSummaryResponse { Id = pending.Id });
+
+        var result = await _service.GetMyOrders(new GetMyOrdersRequest { Status = "Pending" }, clientId);
+
+        var list = result.ToList();
+        Assert.AreEqual(1, list.Count);
+        Assert.AreEqual(pending.Id, list[0].Id);
+    }
+
+    [TestMethod]
     public async Task GetMyOrders_WhenCalled_ShouldFilterByClientId()
     {
         var clientId = Guid.NewGuid();
