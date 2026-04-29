@@ -323,6 +323,33 @@ public class OrderServiceTests
     }
 
     [TestMethod]
+    public async Task GetOrders_WhenDateRangeProvided_ShouldFilterByDateRange()
+    {
+        var dateFrom = new DateOnly(2026, 1, 1);
+        var dateTo = new DateOnly(2026, 1, 31);
+
+        var insideRange = new Order { CreatedAt = new DateTime(2026, 1, 15) };
+        var outsideRange = new Order { CreatedAt = new DateTime(2026, 2, 1) };
+        var orders = new List<Order> { insideRange, outsideRange };
+
+        _orderRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()))
+            .Returns(
+                (Expression<Func<Order, bool>> pred, Expression<Func<Order, object>>[] _) =>
+                    orders.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<OrderSummaryResponse>(insideRange))
+            .Returns(new OrderSummaryResponse { Id = insideRange.Id });
+
+        var result = await _service.GetOrders(new GetOrdersRequest { DateFrom = dateFrom, DateTo = dateTo });
+
+        var list = result.ToList();
+        Assert.AreEqual(1, list.Count);
+        Assert.AreEqual(insideRange.Id, list[0].Id);
+    }
+
+    [TestMethod]
     [ExpectedException(typeof(EntityNotFoundException))]
     public async Task GetOrderById_WhenOrderNotFound_ShouldThrowEntityNotFoundException()
     {
