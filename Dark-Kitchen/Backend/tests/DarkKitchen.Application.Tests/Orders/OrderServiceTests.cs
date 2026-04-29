@@ -281,4 +281,75 @@ public class OrderServiceTests
     {
         await _service.UpdateState(Guid.NewGuid(), "Cancelled", Roles.Dispatcher);
     }
+
+    [TestMethod]
+    public async Task GetOrderById_WhenOrderExists_ShouldReturnOrderDetailResponse()
+    {
+        var orderId = Guid.NewGuid();
+        var order = new Order { Id = orderId };
+        var expected = new OrderDetailResponse { Id = orderId };
+
+        _orderRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()))
+            .Returns(order);
+
+        _mapperMock
+            .Setup(m => m.Map<OrderDetailResponse>(order))
+            .Returns(expected);
+
+        var result = await _service.GetOrderById(orderId);
+
+        Assert.AreEqual(expected, result);
+    }
+
+    [TestMethod]
+    public async Task GetOrderById_WhenCalled_ShouldIncludeClientInRepositoryQuery()
+    {
+        var orderId = Guid.NewGuid();
+        Expression<Func<Order, object>>[] capturedIncludes = [];
+
+        _orderRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()))
+            .Callback<Expression<Func<Order, bool>>, Expression<Func<Order, object>>[]>((_, includes) => capturedIncludes = includes)
+            .Returns(new Order { Id = orderId });
+
+        _mapperMock
+            .Setup(m => m.Map<OrderDetailResponse>(It.IsAny<Order>()))
+            .Returns(new OrderDetailResponse());
+
+        await _service.GetOrderById(orderId);
+
+        Assert.IsTrue(capturedIncludes.Length > 0, "Get debe llamarse con al menos un include para cargar el cliente");
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(EntityNotFoundException))]
+    public async Task GetOrderById_WhenOrderNotFound_ShouldThrowEntityNotFoundException()
+    {
+        _orderRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()))
+            .Throws(new EntityNotFoundException("Order", Guid.NewGuid().ToString()));
+
+        await _service.GetOrderById(Guid.NewGuid());
+    }
+
+    [TestMethod]
+    public async Task GetOrderById_WhenCalled_ShouldIncludeItemsInRepositoryQuery()
+    {
+        var orderId = Guid.NewGuid();
+        Expression<Func<Order, object>>[] capturedIncludes = [];
+
+        _orderRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()))
+            .Callback<Expression<Func<Order, bool>>, Expression<Func<Order, object>>[]>((_, includes) => capturedIncludes = includes)
+            .Returns(new Order { Id = orderId });
+
+        _mapperMock
+            .Setup(m => m.Map<OrderDetailResponse>(It.IsAny<Order>()))
+            .Returns(new OrderDetailResponse());
+
+        await _service.GetOrderById(orderId);
+
+        Assert.IsTrue(capturedIncludes.Length > 1, "Get debe llamarse con includes para cargar tanto el cliente como los items");
+    }
 }

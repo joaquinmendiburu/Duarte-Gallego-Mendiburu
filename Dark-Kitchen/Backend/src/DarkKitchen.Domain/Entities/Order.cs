@@ -7,6 +7,7 @@ public sealed class Order
 {
     public Guid Id { get; init; } = Guid.NewGuid();
     public Guid ClientId { get; set; }
+    public User Client { get; set; } = null!;
     public string DeliveryType { get; set; } = string.Empty;
     public OrderAddress Address { get; set; } = new();
     public OrderStatus Status { get; set; } = OrderStatus.Pending;
