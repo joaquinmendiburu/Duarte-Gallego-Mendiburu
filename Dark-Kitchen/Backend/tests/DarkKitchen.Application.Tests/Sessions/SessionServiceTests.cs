@@ -183,6 +183,24 @@ public class SessionServiceTests
     }
 
     [TestMethod]
+    public void HasPermission_WhenAdminGetReports_ShouldReturnTrue()
+    {
+        Assert.IsTrue(_service.HasPermission(Roles.Admin, Permission.GetReports));
+    }
+
+    [TestMethod]
+    public void HasPermission_WhenClientGetReports_ShouldReturnFalse()
+    {
+        Assert.IsFalse(_service.HasPermission(Roles.Client, Permission.GetReports));
+    }
+
+    [TestMethod]
+    public void HasPermission_WhenDispatcherGetReports_ShouldReturnFalse()
+    {
+        Assert.IsFalse(_service.HasPermission(Roles.Dispatcher, Permission.GetReports));
+    }
+
+    [TestMethod]
     public void HasPermission_WhenRoleNotInDictionary_ShouldReturnFalse()
     {
         var result = _service.HasPermission((Roles)999, Permission.CreateUser);

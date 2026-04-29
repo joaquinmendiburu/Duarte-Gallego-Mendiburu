@@ -24,4 +24,6 @@ public static class Permission
     public const string UpdateOrderState = "UpdateOrderState";
     public const string GetOrders = "GetOrders";
     public const string GetMyOrders = "GetMyOrders";
+
+    public const string GetReports = "GetReports";
 }
