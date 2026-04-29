@@ -153,6 +153,6 @@ public sealed class OrderService(
             o => o.Client,
             o => o.Items);
 
-        return Task.FromResult(orders.Select(o => _mapper.Map<OrderSummaryResponse>(o)));
+        return Task.FromResult(orders.Select(_mapper.Map<OrderSummaryResponse>));
     }
 }
