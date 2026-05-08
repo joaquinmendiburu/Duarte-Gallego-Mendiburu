@@ -6,6 +6,7 @@ namespace DarkKitchen.Application.Services.Users;
 
 public sealed class UserValidator : ValidatorBase, IUserValidator
 {
+    private const int MinimumNumericSequenceLength = 4;
     private static readonly HashSet<string> IsoCountryCodes = GetIsoCountryCodes();
     private static readonly HashSet<string> ValidInternalRoles = ["Admin", "Dispatcher"];
 
@@ -133,57 +134,57 @@ public sealed class UserValidator : ValidatorBase, IUserValidator
                 "Password must have at least one uppercase letter, one lowercase letter, one digit, and one symbol");
         }
 
-        if(ContainsNumericSequence(password, 4))
+        if(ContainsNumericSequence(password))
         {
             throw new ValidationException("password", "Password must not contain numeric sequences");
         }
     }
 
-    private static bool ContainsNumericSequence(string password, int minimumLength)
+    private static bool ContainsNumericSequence(string password)
     {
-        var ascending = 1;
-        var descending = 1;
-        var previous = -1;
+        var ascendingRun = 1;
+        var descendingRun = 1;
+        var previousDigit = -1;
 
-        foreach(var c in password)
+        foreach(var character in password)
         {
-            if(!char.IsDigit(c))
+            if(!char.IsDigit(character))
             {
-                ascending = 1;
-                descending = 1;
-                previous = -1;
+                ascendingRun = 1;
+                descendingRun = 1;
+                previousDigit = -1;
                 continue;
             }
 
-            var current = c - '0';
+            var currentDigit = character - '0';
 
-            if(previous < 0)
+            if(previousDigit < 0)
             {
-                ascending = 1;
-                descending = 1;
+                ascendingRun = 1;
+                descendingRun = 1;
             }
-            else if(current - previous == 1)
+            else if(currentDigit - previousDigit == 1)
             {
-                ascending++;
-                descending = 1;
+                ascendingRun++;
+                descendingRun = 1;
             }
-            else if(current - previous == -1)
+            else if(currentDigit - previousDigit == -1)
             {
-                descending++;
-                ascending = 1;
+                descendingRun++;
+                ascendingRun = 1;
             }
             else
             {
-                ascending = 1;
-                descending = 1;
+                ascendingRun = 1;
+                descendingRun = 1;
             }
 
-            if(ascending >= minimumLength || descending >= minimumLength)
+            if(ascendingRun >= MinimumNumericSequenceLength || descendingRun >= MinimumNumericSequenceLength)
             {
                 return true;
             }
 
-            previous = current;
+            previousDigit = currentDigit;
         }
 
         return false;
