@@ -132,6 +132,61 @@ public sealed class UserValidator : ValidatorBase, IUserValidator
             throw new ValidationException("password",
                 "Password must have at least one uppercase letter, one lowercase letter, one digit, and one symbol");
         }
+
+        if(ContainsNumericSequence(password, 4))
+        {
+            throw new ValidationException("password", "Password must not contain numeric sequences");
+        }
+    }
+
+    private static bool ContainsNumericSequence(string password, int minimumLength)
+    {
+        var ascending = 1;
+        var descending = 1;
+        var previous = -1;
+
+        foreach(var c in password)
+        {
+            if(!char.IsDigit(c))
+            {
+                ascending = 1;
+                descending = 1;
+                previous = -1;
+                continue;
+            }
+
+            var current = c - '0';
+
+            if(previous < 0)
+            {
+                ascending = 1;
+                descending = 1;
+            }
+            else if(current - previous == 1)
+            {
+                ascending++;
+                descending = 1;
+            }
+            else if(current - previous == -1)
+            {
+                descending++;
+                ascending = 1;
+            }
+            else
+            {
+                ascending = 1;
+                descending = 1;
+            }
+
+            if(ascending >= minimumLength || descending >= minimumLength)
+            {
+                return true;
+            }
+
+            previous = current;
+        }
+
+        return false;
     }
 
     private void ValidateInternalUserRole(string role)
