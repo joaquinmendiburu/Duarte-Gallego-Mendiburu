@@ -32,9 +32,9 @@ public class DeliveryTypesControllerTests
     }
 
     [TestMethod]
-    public async Task GetDeliveryTypes_WhenCalled_ShouldReturnOk()
+    public async Task Get_WhenValidRequest_ShouldReturnOk()
     {
-        var expected = new List<DeliveryTypeResponse>
+        var expectedResponse = new List<DeliveryTypeResponse>
         {
             new() { Id = Guid.NewGuid(), Name = "Envío express", ShippingCost = 250m, IsActive = true },
             new() { Id = Guid.NewGuid(), Name = "Envío en el día", ShippingCost = 200m, IsActive = true },
@@ -43,14 +43,14 @@ public class DeliveryTypesControllerTests
 
         _deliveryTypeServiceMock
             .Setup(s => s.GetDeliveryTypes())
-            .ReturnsAsync(expected);
+            .ReturnsAsync(expectedResponse);
 
         var result = await _controller.GetDeliveryTypes();
 
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         var ok = (OkObjectResult)result;
         Assert.AreEqual(200, ok.StatusCode);
-        Assert.AreEqual(expected, ok.Value);
+        Assert.AreEqual(expectedResponse, ok.Value);
     }
 
     [TestMethod]
