@@ -6,6 +6,7 @@ namespace DarkKitchen.Application.Services.Users;
 
 public sealed class UserValidator : ValidatorBase, IUserValidator
 {
+    private const int MinimumNumericSequenceLength = 4;
     private static readonly HashSet<string> IsoCountryCodes = GetIsoCountryCodes();
     private static readonly HashSet<string> ValidInternalRoles = ["Admin", "Dispatcher"];
 
@@ -132,6 +133,61 @@ public sealed class UserValidator : ValidatorBase, IUserValidator
             throw new ValidationException("password",
                 "Password must have at least one uppercase letter, one lowercase letter, one digit, and one symbol");
         }
+
+        if(ContainsNumericSequence(password))
+        {
+            throw new ValidationException("password", "Password must not contain numeric sequences");
+        }
+    }
+
+    private static bool ContainsNumericSequence(string password)
+    {
+        var ascendingRun = 1;
+        var descendingRun = 1;
+        var previousDigit = -1;
+
+        foreach(var character in password)
+        {
+            if(!char.IsDigit(character))
+            {
+                ascendingRun = 1;
+                descendingRun = 1;
+                previousDigit = -1;
+                continue;
+            }
+
+            var currentDigit = character - '0';
+
+            if(previousDigit < 0)
+            {
+                ascendingRun = 1;
+                descendingRun = 1;
+            }
+            else if(currentDigit - previousDigit == 1)
+            {
+                ascendingRun++;
+                descendingRun = 1;
+            }
+            else if(currentDigit - previousDigit == -1)
+            {
+                descendingRun++;
+                ascendingRun = 1;
+            }
+            else
+            {
+                ascendingRun = 1;
+                descendingRun = 1;
+            }
+
+            if(ascendingRun >= MinimumNumericSequenceLength || descendingRun >= MinimumNumericSequenceLength)
+            {
+                return true;
+            }
+
+            previousDigit = currentDigit;
+        }
+
+        return false;
     }
 
     private void ValidateInternalUserRole(string role)
