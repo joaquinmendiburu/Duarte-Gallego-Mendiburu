@@ -1,3 +1,4 @@
+using DarkKitchen.Application.DTOs.DeliveryType.Request;
 using DarkKitchen.Application.DTOs.DeliveryType.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.WebAPI.Controllers;
@@ -12,6 +13,7 @@ public class DeliveryTypesControllerTests
 {
     private Mock<IDeliveryTypeService> _deliveryTypeServiceMock = null!;
     private DeliveryTypesController _controller = null!;
+    private CreateDeliveryTypeRequest _validRequest = null!;
 
     [TestInitialize]
     public void Setup()
@@ -20,6 +22,12 @@ public class DeliveryTypesControllerTests
         _controller = new DeliveryTypesController(_deliveryTypeServiceMock.Object)
         {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
+        };
+        _validRequest = new CreateDeliveryTypeRequest
+        {
+            Name = "Envío nocturno",
+            ShippingCost = 300m,
+            IsActive = true,
         };
     }
 
@@ -43,5 +51,28 @@ public class DeliveryTypesControllerTests
         var ok = (OkObjectResult)result;
         Assert.AreEqual(200, ok.StatusCode);
         Assert.AreEqual(expected, ok.Value);
+    }
+
+    [TestMethod]
+    public async Task Post_WhenValidRequest_ShouldReturnCreated()
+    {
+        var expectedResponse = new DeliveryTypeResponse
+        {
+            Id = Guid.NewGuid(),
+            Name = "Envío nocturno",
+            ShippingCost = 300m,
+            IsActive = true,
+        };
+
+        _deliveryTypeServiceMock
+            .Setup(s => s.CreateDeliveryType(It.IsAny<CreateDeliveryTypeRequest>()))
+            .ReturnsAsync(expectedResponse);
+
+        var result = await _controller.CreateDeliveryType(_validRequest);
+
+        Assert.IsInstanceOfType(result, typeof(CreatedAtActionResult));
+        var created = (CreatedAtActionResult)result;
+        Assert.AreEqual(201, created.StatusCode);
+        Assert.AreEqual(expectedResponse, created.Value);
     }
 }
