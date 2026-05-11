@@ -1,4 +1,5 @@
 using AutoMapper;
+using DarkKitchen.Application.DTOs.DeliveryType.Request;
 using DarkKitchen.Application.DTOs.DeliveryType.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Domain.Entities;
@@ -17,5 +18,11 @@ public sealed class DeliveryTypeService(
     {
         var deliveryTypes = _deliveryTypeRepository.GetAll();
         return Task.FromResult(deliveryTypes.Select(_mapper.Map<DeliveryTypeResponse>).ToList());
+    }
+
+    public Task<DeliveryTypeResponse> CreateDeliveryType(CreateDeliveryTypeRequest request)
+    {
+        _ = request;
+        throw new NotImplementedException();
     }
 }

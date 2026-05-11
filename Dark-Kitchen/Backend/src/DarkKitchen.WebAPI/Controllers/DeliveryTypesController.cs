@@ -1,3 +1,4 @@
+using DarkKitchen.Application.DTOs.DeliveryType.Request;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Services.Sessions;
 using DarkKitchen.WebAPI.Filters.Authentication;
@@ -19,5 +20,13 @@ public class DeliveryTypesController(IDeliveryTypeService deliveryTypeService) :
     {
         var response = await _deliveryTypeService.GetDeliveryTypes();
         return Ok(response);
+    }
+
+    [HttpPost]
+    [AuthorizationFilter(Permission.CreateDeliveryType)]
+    public async Task<IActionResult> CreateDeliveryType([FromBody] CreateDeliveryTypeRequest request)
+    {
+        var response = await _deliveryTypeService.CreateDeliveryType(request);
+        return CreatedAtAction(nameof(CreateDeliveryType), new { id = response.Id }, response);
     }
 }
