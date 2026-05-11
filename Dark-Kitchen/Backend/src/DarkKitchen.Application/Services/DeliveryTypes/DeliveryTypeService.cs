@@ -2,17 +2,21 @@ using AutoMapper;
 using DarkKitchen.Application.DTOs.DeliveryType.Request;
 using DarkKitchen.Application.DTOs.DeliveryType.Response;
 using DarkKitchen.Application.Interfaces.Services;
+using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
 
 namespace DarkKitchen.Application.Services.DeliveryTypes;
 
 public sealed class DeliveryTypeService(
     IRepository<DeliveryType> deliveryTypeRepository,
-    IMapper mapper) : IDeliveryTypeService
+    IMapper mapper,
+    IDeliveryTypeValidator validator) : IDeliveryTypeService
 {
     private readonly IRepository<DeliveryType> _deliveryTypeRepository = deliveryTypeRepository;
     private readonly IMapper _mapper = mapper;
+    private readonly IDeliveryTypeValidator _validator = validator;
 
     public Task<List<DeliveryTypeResponse>> GetDeliveryTypes()
     {
@@ -22,7 +26,24 @@ public sealed class DeliveryTypeService(
 
     public Task<DeliveryTypeResponse> CreateDeliveryType(CreateDeliveryTypeRequest request)
     {
-        _ = request;
-        throw new NotImplementedException();
+        _validator.ValidateForCreation(request);
+
+        var normalizedName = request.Name.Trim();
+        var normalizedNameUpper = normalizedName.ToUpper();
+
+        if(_deliveryTypeRepository.Exist(d => d.Name.Trim().ToUpper() == normalizedNameUpper))
+        {
+            throw new EntityAlreadyExistsException("DeliveryType", $"Name '{request.Name}'");
+        }
+
+        var deliveryType = new DeliveryType
+        {
+            Name = normalizedName,
+            ShippingCost = request.ShippingCost,
+            IsActive = request.IsActive,
+        };
+
+        var added = _deliveryTypeRepository.Add(deliveryType);
+        return Task.FromResult(_mapper.Map<DeliveryTypeResponse>(added));
     }
 }
