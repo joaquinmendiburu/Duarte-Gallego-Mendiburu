@@ -229,4 +229,22 @@ public class SessionServiceTests
 
         _service.Login(new LoginRequest { Email = "admin@demo.com", Password = "pass" });
     }
+
+    [TestMethod]
+    public void HasPermission_WhenAdminGetDeliveryTypes_ShouldReturnTrue()
+    {
+        Assert.IsTrue(_service.HasPermission(Roles.Admin, Permission.GetDeliveryTypes));
+    }
+
+    [TestMethod]
+    public void HasPermission_WhenClientGetDeliveryTypes_ShouldReturnTrue()
+    {
+        Assert.IsTrue(_service.HasPermission(Roles.Client, Permission.GetDeliveryTypes));
+    }
+
+    [TestMethod]
+    public void HasPermission_WhenDispatcherGetDeliveryTypes_ShouldReturnFalse()
+    {
+        Assert.IsFalse(_service.HasPermission(Roles.Dispatcher, Permission.GetDeliveryTypes));
+    }
 }
