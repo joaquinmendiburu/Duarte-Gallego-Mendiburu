@@ -1,9 +1,13 @@
 using System.Linq.Expressions;
 using AutoMapper;
+using DarkKitchen.Application.DTOs.DeliveryType.Request;
 using DarkKitchen.Application.DTOs.DeliveryType.Response;
 using DarkKitchen.Application.Interfaces.Services;
+using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Application.Services.DeliveryTypes;
 using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.Exceptions;
+using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
 using Moq;
 
@@ -14,14 +18,31 @@ public class DeliveryTypeServiceTests
 {
     private Mock<IRepository<DeliveryType>> _deliveryTypeRepositoryMock = null!;
     private Mock<IMapper> _mapperMock = null!;
+    private Mock<IDeliveryTypeValidator> _validatorMock = null!;
     private IDeliveryTypeService _service = null!;
+    private CreateDeliveryTypeRequest _validRequest = null!;
 
     [TestInitialize]
     public void Setup()
     {
         _deliveryTypeRepositoryMock = new Mock<IRepository<DeliveryType>>();
         _mapperMock = new Mock<IMapper>();
-        _service = new DeliveryTypeService(_deliveryTypeRepositoryMock.Object, _mapperMock.Object);
+        _validatorMock = new Mock<IDeliveryTypeValidator>();
+        _service = new DeliveryTypeService(
+            _deliveryTypeRepositoryMock.Object,
+            _mapperMock.Object,
+            _validatorMock.Object);
+
+        _deliveryTypeRepositoryMock
+            .Setup(r => r.Add(It.IsAny<DeliveryType>()))
+            .Returns((DeliveryType dt) => dt);
+
+        _validRequest = new CreateDeliveryTypeRequest
+        {
+            Name = "Envío nocturno",
+            ShippingCost = 300m,
+            IsActive = true,
+        };
     }
 
     [TestMethod]
@@ -64,5 +85,157 @@ public class DeliveryTypeServiceTests
         Assert.IsTrue(result.Any(r => r.Id == express.Id && r.Name == "Envío express" && r.ShippingCost == 250m && r.IsActive));
         Assert.IsTrue(result.Any(r => r.Id == sameDay.Id && r.Name == "Envío en el día" && r.ShippingCost == 200m && r.IsActive));
         Assert.IsTrue(result.Any(r => r.Id == nextDay.Id && r.Name == "Envío día siguiente" && r.ShippingCost == 180m && !r.IsActive));
+    }
+
+    [TestMethod]
+    public async Task CreateDeliveryType_WhenValidRequest_ShouldAddDeliveryTypeAndReturnResponse()
+    {
+        var expectedResponse = new DeliveryTypeResponse
+        {
+            Id = Guid.NewGuid(),
+            Name = "Envío nocturno",
+            ShippingCost = 300m,
+            IsActive = true,
+        };
+
+        _deliveryTypeRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<DeliveryType, bool>>>()))
+            .Returns(false);
+        _mapperMock
+            .Setup(m => m.Map<DeliveryTypeResponse>(It.IsAny<DeliveryType>()))
+            .Returns(expectedResponse);
+
+        var response = await _service.CreateDeliveryType(_validRequest);
+
+        Assert.AreEqual(expectedResponse, response);
+        _deliveryTypeRepositoryMock.Verify(r => r.Add(It.IsAny<DeliveryType>()), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task CreateDeliveryType_WhenInvalidRequest_ShouldThrowValidationException()
+    {
+        _validatorMock
+            .Setup(v => v.ValidateForCreation(It.IsAny<CreateDeliveryTypeRequest>()))
+            .Throws(new ValidationException("name", "name is required"));
+
+        await Assert.ThrowsExceptionAsync<ValidationException>(() =>
+            _service.CreateDeliveryType(_validRequest));
+
+        _deliveryTypeRepositoryMock.Verify(r => r.Add(It.IsAny<DeliveryType>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task CreateDeliveryType_WhenNameAlreadyExists_ShouldThrowEntityAlreadyExistsException()
+    {
+        _deliveryTypeRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<DeliveryType, bool>>>()))
+            .Returns(true);
+
+        await Assert.ThrowsExceptionAsync<EntityAlreadyExistsException>(() =>
+            _service.CreateDeliveryType(_validRequest));
+
+        _deliveryTypeRepositoryMock.Verify(r => r.Add(It.IsAny<DeliveryType>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task CreateDeliveryType_WhenNameAlreadyExistsIgnoringCase_ShouldThrowEntityAlreadyExistsException()
+    {
+        var existing = new DeliveryType { Id = Guid.NewGuid(), Name = "Envío express", ShippingCost = 250m, IsActive = true };
+        var request = _validRequest with { Name = "ENVÍO EXPRESS" };
+
+        _deliveryTypeRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<DeliveryType, bool>>>()))
+            .Returns((Expression<Func<DeliveryType, bool>> predicate) => predicate.Compile()(existing));
+
+        await Assert.ThrowsExceptionAsync<EntityAlreadyExistsException>(() =>
+            _service.CreateDeliveryType(request));
+
+        _deliveryTypeRepositoryMock.Verify(r => r.Add(It.IsAny<DeliveryType>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task CreateDeliveryType_WhenNameAlreadyExistsWithExtraSpaces_ShouldThrowEntityAlreadyExistsException()
+    {
+        var existing = new DeliveryType { Id = Guid.NewGuid(), Name = "Envío express", ShippingCost = 250m, IsActive = true };
+        var request = _validRequest with { Name = "  Envío express  " };
+
+        _deliveryTypeRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<DeliveryType, bool>>>()))
+            .Returns((Expression<Func<DeliveryType, bool>> predicate) => predicate.Compile()(existing));
+
+        await Assert.ThrowsExceptionAsync<EntityAlreadyExistsException>(() =>
+            _service.CreateDeliveryType(request));
+
+        _deliveryTypeRepositoryMock.Verify(r => r.Add(It.IsAny<DeliveryType>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task CreateDeliveryType_WhenNameHasExtraSpaces_ShouldTrimNameBeforeSaving()
+    {
+        var request = _validRequest with { Name = "  Envío nocturno  " };
+        DeliveryType? captured = null;
+
+        _deliveryTypeRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<DeliveryType, bool>>>()))
+            .Returns(false);
+        _deliveryTypeRepositoryMock
+            .Setup(r => r.Add(It.IsAny<DeliveryType>()))
+            .Callback<DeliveryType>(dt => captured = dt)
+            .Returns((DeliveryType dt) => dt);
+        _mapperMock
+            .Setup(m => m.Map<DeliveryTypeResponse>(It.IsAny<DeliveryType>()))
+            .Returns(new DeliveryTypeResponse());
+
+        await _service.CreateDeliveryType(request);
+
+        Assert.IsNotNull(captured);
+        Assert.AreEqual("Envío nocturno", captured!.Name);
+    }
+
+    [TestMethod]
+    public async Task CreateDeliveryType_WhenShippingCostIsZero_ShouldCreateDeliveryType()
+    {
+        var request = _validRequest with { ShippingCost = 0m };
+        DeliveryType? captured = null;
+
+        _deliveryTypeRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<DeliveryType, bool>>>()))
+            .Returns(false);
+        _deliveryTypeRepositoryMock
+            .Setup(r => r.Add(It.IsAny<DeliveryType>()))
+            .Callback<DeliveryType>(dt => captured = dt)
+            .Returns((DeliveryType dt) => dt);
+        _mapperMock
+            .Setup(m => m.Map<DeliveryTypeResponse>(It.IsAny<DeliveryType>()))
+            .Returns(new DeliveryTypeResponse());
+
+        await _service.CreateDeliveryType(request);
+
+        Assert.IsNotNull(captured);
+        Assert.AreEqual(0m, captured!.ShippingCost);
+        _deliveryTypeRepositoryMock.Verify(r => r.Add(It.IsAny<DeliveryType>()), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task CreateDeliveryType_WhenIsActiveIsFalse_ShouldCreateInactiveDeliveryType()
+    {
+        var request = _validRequest with { IsActive = false };
+        DeliveryType? captured = null;
+
+        _deliveryTypeRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<DeliveryType, bool>>>()))
+            .Returns(false);
+        _deliveryTypeRepositoryMock
+            .Setup(r => r.Add(It.IsAny<DeliveryType>()))
+            .Callback<DeliveryType>(dt => captured = dt)
+            .Returns((DeliveryType dt) => dt);
+        _mapperMock
+            .Setup(m => m.Map<DeliveryTypeResponse>(It.IsAny<DeliveryType>()))
+            .Returns(new DeliveryTypeResponse());
+
+        await _service.CreateDeliveryType(request);
+
+        Assert.IsNotNull(captured);
+        Assert.IsFalse(captured!.IsActive);
     }
 }
