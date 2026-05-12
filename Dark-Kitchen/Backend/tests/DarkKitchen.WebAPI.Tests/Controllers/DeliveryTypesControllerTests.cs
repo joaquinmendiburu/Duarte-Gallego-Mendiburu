@@ -75,4 +75,34 @@ public class DeliveryTypesControllerTests
         Assert.AreEqual(201, created.StatusCode);
         Assert.AreEqual(expectedResponse, created.Value);
     }
+
+    [TestMethod]
+    public async Task Put_WhenValidRequest_ShouldReturnOk()
+    {
+        var id = Guid.NewGuid();
+        var request = new UpdateDeliveryTypeRequest
+        {
+            Name = "Envío nocturno premium",
+            ShippingCost = 350m,
+            IsActive = true,
+        };
+        var expectedResponse = new DeliveryTypeResponse
+        {
+            Id = id,
+            Name = "Envío nocturno premium",
+            ShippingCost = 350m,
+            IsActive = true,
+        };
+
+        _deliveryTypeServiceMock
+            .Setup(s => s.UpdateDeliveryType(id, It.IsAny<UpdateDeliveryTypeRequest>()))
+            .ReturnsAsync(expectedResponse);
+
+        var result = await _controller.UpdateDeliveryType(id, request);
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var ok = (OkObjectResult)result;
+        Assert.AreEqual(200, ok.StatusCode);
+        Assert.AreEqual(expectedResponse, ok.Value);
+    }
 }
