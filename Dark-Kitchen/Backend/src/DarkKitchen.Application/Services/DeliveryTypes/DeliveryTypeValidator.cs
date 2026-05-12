@@ -12,6 +12,11 @@ public sealed class DeliveryTypeValidator : ValidatorBase, IDeliveryTypeValidato
         ValidateShippingCost(request.ShippingCost);
     }
 
+    public void ValidateForUpdate(UpdateDeliveryTypeRequest request)
+    {
+        _ = request;
+    }
+
     private static void ValidateShippingCost(decimal shippingCost)
     {
         if(shippingCost < 0)

@@ -49,8 +49,24 @@ public sealed class DeliveryTypeService(
 
     public Task<DeliveryTypeResponse> UpdateDeliveryType(Guid id, UpdateDeliveryTypeRequest request)
     {
-        _ = id;
-        _ = request;
-        throw new NotImplementedException();
+        _validator.ValidateForUpdate(request);
+
+        var deliveryType = _deliveryTypeRepository.Get(d => d.Id == id);
+
+        var normalizedName = request.Name.Trim();
+        var normalizedNameUpper = normalizedName.ToUpper();
+
+        if(_deliveryTypeRepository.Exist(d =>
+                d.Id != id && d.Name.Trim().ToUpper() == normalizedNameUpper))
+        {
+            throw new EntityAlreadyExistsException("DeliveryType", $"Name '{request.Name}'");
+        }
+
+        deliveryType.Name = normalizedName;
+        deliveryType.ShippingCost = request.ShippingCost;
+        deliveryType.IsActive = request.IsActive;
+
+        _deliveryTypeRepository.Update(deliveryType);
+        return Task.FromResult(_mapper.Map<DeliveryTypeResponse>(deliveryType));
     }
 }
