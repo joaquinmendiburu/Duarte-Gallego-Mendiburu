@@ -26,4 +26,8 @@ public static class Permission
     public const string GetMyOrders = "GetMyOrders";
 
     public const string GetReports = "GetReports";
+
+    public const string GetDeliveryTypes = "GetDeliveryTypes";
+    public const string CreateDeliveryType = "CreateDeliveryType";
+    public const string EditDeliveryType = "EditDeliveryType";
 }

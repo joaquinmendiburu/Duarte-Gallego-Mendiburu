@@ -229,4 +229,58 @@ public class SessionServiceTests
 
         _service.Login(new LoginRequest { Email = "admin@demo.com", Password = "pass" });
     }
+
+    [TestMethod]
+    public void HasPermission_WhenAdminGetDeliveryTypes_ShouldReturnTrue()
+    {
+        Assert.IsTrue(_service.HasPermission(Roles.Admin, Permission.GetDeliveryTypes));
+    }
+
+    [TestMethod]
+    public void HasPermission_WhenClientGetDeliveryTypes_ShouldReturnTrue()
+    {
+        Assert.IsTrue(_service.HasPermission(Roles.Client, Permission.GetDeliveryTypes));
+    }
+
+    [TestMethod]
+    public void HasPermission_WhenDispatcherGetDeliveryTypes_ShouldReturnFalse()
+    {
+        Assert.IsFalse(_service.HasPermission(Roles.Dispatcher, Permission.GetDeliveryTypes));
+    }
+
+    [TestMethod]
+    public void HasPermission_WhenAdminCreateDeliveryType_ShouldReturnTrue()
+    {
+        Assert.IsTrue(_service.HasPermission(Roles.Admin, Permission.CreateDeliveryType));
+    }
+
+    [TestMethod]
+    public void HasPermission_WhenClientCreateDeliveryType_ShouldReturnFalse()
+    {
+        Assert.IsFalse(_service.HasPermission(Roles.Client, Permission.CreateDeliveryType));
+    }
+
+    [TestMethod]
+    public void HasPermission_WhenDispatcherCreateDeliveryType_ShouldReturnFalse()
+    {
+        Assert.IsFalse(_service.HasPermission(Roles.Dispatcher, Permission.CreateDeliveryType));
+    }
+
+    [TestMethod]
+    public void HasPermission_WhenAdminEditDeliveryType_ShouldReturnTrue()
+    {
+        Assert.IsTrue(_service.HasPermission(Roles.Admin, Permission.EditDeliveryType));
+    }
+
+    [TestMethod]
+    public void HasPermission_WhenClientEditDeliveryType_ShouldReturnFalse()
+    {
+        Assert.IsFalse(_service.HasPermission(Roles.Client, Permission.EditDeliveryType));
+    }
+
+    [TestMethod]
+    public void HasPermission_WhenDispatcherEditDeliveryType_ShouldReturnFalse()
+    {
+        Assert.IsFalse(_service.HasPermission(Roles.Dispatcher, Permission.EditDeliveryType));
+    }
 }

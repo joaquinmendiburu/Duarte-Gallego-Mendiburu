@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using DarkKitchen.Application.Automappers;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Interfaces.Validators;
+using DarkKitchen.Application.Services.DeliveryTypes;
 using DarkKitchen.Application.Services.Orders;
 using DarkKitchen.Application.Services.Products;
 using DarkKitchen.Application.Services.Promotions;
@@ -36,6 +37,7 @@ public static class Factory
             cfg.AddProfile<ProductProfile>();
             cfg.AddProfile<PromotionProfile>();
             cfg.AddProfile<OrderProfile>();
+            cfg.AddProfile<DeliveryTypeProfile>();
         });
 
         services.AddScoped<IRepository<Session>, Repository<Session>>();
@@ -62,6 +64,9 @@ public static class Factory
 
         services.AddScoped<IReportValidator, ReportValidator>();
         services.AddScoped<IReportService, ReportService>();
+
+        services.AddScoped<IDeliveryTypeValidator, DeliveryTypeValidator>();
+        services.AddScoped<IDeliveryTypeService, DeliveryTypeService>();
 
         var storagePath = Path.Combine(Directory.GetCurrentDirectory(), "storage");
         services.AddScoped<IImageStorage>(_ => new FileSystemImageStorage(storagePath));

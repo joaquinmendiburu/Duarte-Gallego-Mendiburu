@@ -8,39 +8,84 @@ namespace DarkKitchen.Infrastructure.Database.Seed;
 [ExcludeFromCodeCoverage]
 public static class DbInitializer
 {
+    private const string AdminEmail = "admin@darkkitchen.com";
+
+    private static readonly (string Name, decimal ShippingCost, string? LegacyName)[] DeliveryTypeSeeds =
+    [
+        ("Envío express", 250m, "express"),
+        ("Envío en el día", 200m, null),
+        ("Envío día siguiente", 180m, "24hs"),
+    ];
+
     public static async Task SeedAsync(DarkKitchenDbContext context)
     {
-        var hasDeliveryTypes = context.DeliveryTypes.Any();
-        var hasAdmin = context.Users.Any(u => u.Email == "admin@darkkitchen.com");
+        SeedDeliveryTypes(context);
+        SeedAdmin(context);
+        await context.SaveChangesAsync();
+    }
 
-        if(hasDeliveryTypes && hasAdmin)
+    private static void SeedDeliveryTypes(DarkKitchenDbContext context)
+    {
+        var existing = context.DeliveryTypes.ToList();
+
+        foreach(var (name, shippingCost, legacyName) in DeliveryTypeSeeds)
         {
-            Console.WriteLine("Database already seeded.");
+            var byNewName = FindByNormalizedName(existing, name);
+            if(byNewName is not null)
+            {
+                if(byNewName.Name != name)
+                {
+                    byNewName.Name = name;
+                }
+
+                continue;
+            }
+
+            var byLegacyName = legacyName is null
+                ? null
+                : FindByNormalizedName(existing, legacyName);
+            if(byLegacyName is not null)
+            {
+                byLegacyName.Name = name;
+                byLegacyName.ShippingCost = shippingCost;
+                byLegacyName.IsActive = true;
+                continue;
+            }
+
+            context.DeliveryTypes.Add(new DeliveryType
+            {
+                Name = name,
+                ShippingCost = shippingCost,
+                IsActive = true,
+            });
+        }
+    }
+
+    private static void SeedAdmin(DarkKitchenDbContext context)
+    {
+        if(context.Users.Any(u => u.Email == AdminEmail))
+        {
             return;
         }
 
-        if(!hasDeliveryTypes)
+        context.Users.Add(new User
         {
-            context.DeliveryTypes.AddRange(
-                new DeliveryType { Name = "express", ShippingCost = 200m, IsActive = true },
-                new DeliveryType { Name = "24hs", ShippingCost = 100m, IsActive = true });
-        }
+            FirstName = "System",
+            LastName = "Administrator",
+            Email = AdminEmail,
+            Password = "Admin123!",
+            CountryCode = "UY",
+            Phone = "000000000",
+            Role = Roles.Admin,
+            IsDeleted = false,
+        });
+    }
 
-        if(!hasAdmin)
-        {
-            context.Users.Add(new User
-            {
-                FirstName = "System",
-                LastName = "Administrator",
-                Email = "admin@darkkitchen.com",
-                Password = "Admin123!",
-                CountryCode = "UY",
-                Phone = "000000000",
-                Role = Roles.Admin,
-                IsDeleted = false
-            });
-        }
+    private static DeliveryType? FindByNormalizedName(List<DeliveryType> entities, string name)
+    {
+        var normalizedName = name.Trim();
 
-        await context.SaveChangesAsync();
+        return entities.FirstOrDefault(dt =>
+            string.Equals(dt.Name.Trim(), normalizedName, StringComparison.OrdinalIgnoreCase));
     }
 }
