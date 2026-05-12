@@ -29,4 +29,14 @@ public class DeliveryTypesController(IDeliveryTypeService deliveryTypeService) :
         var response = await _deliveryTypeService.CreateDeliveryType(request);
         return CreatedAtAction(nameof(CreateDeliveryType), new { id = response.Id }, response);
     }
+
+    [HttpPut("{id}")]
+    [AuthorizationFilter(Permission.EditDeliveryType)]
+    public async Task<IActionResult> UpdateDeliveryType(
+        Guid id,
+        [FromBody] UpdateDeliveryTypeRequest request)
+    {
+        var response = await _deliveryTypeService.UpdateDeliveryType(id, request);
+        return Ok(response);
+    }
 }

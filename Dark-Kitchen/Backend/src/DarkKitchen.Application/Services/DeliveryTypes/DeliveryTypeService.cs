@@ -46,4 +46,11 @@ public sealed class DeliveryTypeService(
         var added = _deliveryTypeRepository.Add(deliveryType);
         return Task.FromResult(_mapper.Map<DeliveryTypeResponse>(added));
     }
+
+    public Task<DeliveryTypeResponse> UpdateDeliveryType(Guid id, UpdateDeliveryTypeRequest request)
+    {
+        _ = id;
+        _ = request;
+        throw new NotImplementedException();
+    }
 }

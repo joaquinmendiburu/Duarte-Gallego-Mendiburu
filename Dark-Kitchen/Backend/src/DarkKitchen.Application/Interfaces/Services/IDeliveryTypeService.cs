@@ -7,4 +7,5 @@ public interface IDeliveryTypeService
 {
     Task<List<DeliveryTypeResponse>> GetDeliveryTypes();
     Task<DeliveryTypeResponse> CreateDeliveryType(CreateDeliveryTypeRequest request);
+    Task<DeliveryTypeResponse> UpdateDeliveryType(Guid id, UpdateDeliveryTypeRequest request);
 }
