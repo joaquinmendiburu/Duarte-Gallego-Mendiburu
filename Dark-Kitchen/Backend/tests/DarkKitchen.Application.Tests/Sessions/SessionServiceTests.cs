@@ -247,4 +247,22 @@ public class SessionServiceTests
     {
         Assert.IsFalse(_service.HasPermission(Roles.Dispatcher, Permission.GetDeliveryTypes));
     }
+
+    [TestMethod]
+    public void HasPermission_WhenAdminCreateDeliveryType_ShouldReturnTrue()
+    {
+        Assert.IsTrue(_service.HasPermission(Roles.Admin, Permission.CreateDeliveryType));
+    }
+
+    [TestMethod]
+    public void HasPermission_WhenClientCreateDeliveryType_ShouldReturnFalse()
+    {
+        Assert.IsFalse(_service.HasPermission(Roles.Client, Permission.CreateDeliveryType));
+    }
+
+    [TestMethod]
+    public void HasPermission_WhenDispatcherCreateDeliveryType_ShouldReturnFalse()
+    {
+        Assert.IsFalse(_service.HasPermission(Roles.Dispatcher, Permission.CreateDeliveryType));
+    }
 }
