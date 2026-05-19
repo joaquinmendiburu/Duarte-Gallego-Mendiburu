@@ -29,4 +29,19 @@ public class ProductImporterLoaderTests
 
         Assert.AreEqual(0, result.Count());
     }
+
+    [TestMethod]
+    public void GetImporters_WhenDllHasImporter_ShouldReturnItsInfo()
+    {
+        var sampleDll = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "DarkKitchen.SampleImporter.dll");
+        File.Copy(sampleDll, Path.Combine(_tempDir, "DarkKitchen.SampleImporter.dll"));
+        var loader = new ProductImporterLoader(_tempDir);
+
+        var result = loader.GetImporters().ToList();
+
+        Assert.AreEqual(1, result.Count);
+        Assert.AreEqual("DarkKitchen.SampleImporter.dll", result[0].DllName);
+        Assert.AreEqual("Sample Importer", result[0].Name);
+        Assert.AreEqual("Importador de muestra para tests", result[0].Description);
+    }
 }
