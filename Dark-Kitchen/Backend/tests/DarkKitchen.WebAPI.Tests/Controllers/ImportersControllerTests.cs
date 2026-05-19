@@ -1,3 +1,4 @@
+using DarkKitchen.Application.DTOs.Importer.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.WebAPI.Controllers;
 using Microsoft.AspNetCore.Http;
@@ -33,5 +34,19 @@ public class ImportersControllerTests
         var result = _controller.GetImporters();
 
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+    }
+
+    [TestMethod]
+    public void Get_WhenCalled_ShouldReturnImportersList()
+    {
+        var importers = new List<ImporterResponse>
+        {
+            new() { DllName = "myimporter.dll", Name = "My Importer", Description = "My Importer Description" }
+        };
+        _importerServiceMock.Setup(s => s.GetImporters()).Returns(importers);
+
+        var result = (OkObjectResult)_controller.GetImporters();
+
+        CollectionAssert.AreEqual(importers, (List<ImporterResponse>)result.Value!);
     }
 }
