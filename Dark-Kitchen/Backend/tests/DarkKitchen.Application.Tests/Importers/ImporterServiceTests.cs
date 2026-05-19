@@ -28,4 +28,18 @@ public class ImporterServiceTests
 
         _loaderMock.Verify(l => l.GetImporters(), Times.Once);
     }
+
+    [TestMethod]
+    public void GetImporters_WhenCalled_ShouldReturnMappedResponse()
+    {
+        var importer = new Importer("myimporter.dll", "My Importer", "My Importer Description");
+        _loaderMock.Setup(l => l.GetImporters()).Returns([importer]);
+
+        var result = _service.GetImporters().ToList();
+
+        Assert.AreEqual(1, result.Count);
+        Assert.AreEqual(importer.DllName, result[0].DllName);
+        Assert.AreEqual(importer.Name, result[0].Name);
+        Assert.AreEqual(importer.Description, result[0].Description);
+    }
 }
