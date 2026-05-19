@@ -10,7 +10,11 @@ public class ImporterService(IProductImporterLoader loader) : IImporterService
 
     public IEnumerable<ImporterResponse> GetImporters()
     {
-        var loader = _loader;
-        throw new NotImplementedException();
+        return _loader.GetImporters().Select(importer => new ImporterResponse
+        {
+            DllName = importer.DllName,
+            Name = importer.Name,
+            Description = importer.Description
+        });
     }
 }
