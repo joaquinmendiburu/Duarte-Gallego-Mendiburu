@@ -14,7 +14,6 @@ public class ImportersController(IImporterService importerService) : DarkKitchen
     [HttpGet]
     public IActionResult GetImporters()
     {
-        var service = _importerService;
-        throw new NotImplementedException();
+        return Ok(_importerService.GetImporters());
     }
 }
