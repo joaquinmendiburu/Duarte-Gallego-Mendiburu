@@ -17,7 +17,13 @@ public class ProductImporterLoaderTests
     [TestCleanup]
     public void Cleanup()
     {
-        Directory.Delete(_tempDir, recursive: true);
+        try
+        {
+            Directory.Delete(_tempDir, recursive: true);
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
     }
 
     [TestMethod]

@@ -25,4 +25,9 @@
     <ProjectReference Include="..\..\src\DarkKitchen.Infrastructure\DarkKitchen.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\..\Plugins\DarkKitchen.NoImporterPlugin.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\Plugins\DarkKitchen.SampleImporter.dll" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
