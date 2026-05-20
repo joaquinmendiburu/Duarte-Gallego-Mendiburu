@@ -1,5 +1,7 @@
 using DarkKitchen.Application.Interfaces.Services;
+using DarkKitchen.Application.Services.Sessions;
 using DarkKitchen.WebAPI.Filters.Authentication;
+using DarkKitchen.WebAPI.Filters.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DarkKitchen.WebAPI.Controllers;
@@ -12,6 +14,7 @@ public class ImportersController(IImporterService importerService) : DarkKitchen
     private readonly IImporterService _importerService = importerService;
 
     [HttpGet]
+    [AuthorizationFilter(Permission.GetImporters)]
     public IActionResult GetImporters()
     {
         return Ok(_importerService.GetImporters());

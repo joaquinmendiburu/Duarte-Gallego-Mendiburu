@@ -3,6 +3,7 @@ using DarkKitchen.Application.Automappers;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Application.Services.DeliveryTypes;
+using DarkKitchen.Application.Services.Importers;
 using DarkKitchen.Application.Services.Orders;
 using DarkKitchen.Application.Services.Products;
 using DarkKitchen.Application.Services.Promotions;
@@ -13,6 +14,7 @@ using DarkKitchen.Domain.Entities;
 using DarkKitchen.Domain.Interfaces;
 using DarkKitchen.Infrastructure.Database.Context;
 using DarkKitchen.Infrastructure.Database.Seed;
+using DarkKitchen.Infrastructure.Importers;
 using DarkKitchen.Infrastructure.Repositories;
 using DarkKitchen.Infrastructure.Storage;
 using Microsoft.EntityFrameworkCore;
@@ -70,6 +72,10 @@ public static class Factory
 
         var storagePath = Path.Combine(Directory.GetCurrentDirectory(), "storage");
         services.AddScoped<IImageStorage>(_ => new FileSystemImageStorage(storagePath));
+
+        var pluginsPath = Path.Combine(Directory.GetCurrentDirectory(), "Plugins");
+        services.AddScoped<IProductImporterLoader>(_ => new ProductImporterLoader(pluginsPath));
+        services.AddScoped<IImporterService, ImporterService>();
 
         return services;
     }
