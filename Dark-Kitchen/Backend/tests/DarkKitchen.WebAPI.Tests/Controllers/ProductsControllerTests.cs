@@ -4,6 +4,7 @@ using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.WebAPI.Controllers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.CodeAnalysis;
 using Moq;
 
 namespace DarkKitchen.WebAPI.Tests.Controllers;
@@ -149,5 +150,20 @@ public class ProductsControllerTests
         var ok = (OkObjectResult)result;
         Assert.AreEqual(200, ok.StatusCode);
         Assert.AreEqual(expectedResponse, ok.Value);
+    }
+
+    [TestMethod]
+    public async Task ImportProducts_WhenValidRequest_ShouldReturnOk()
+    {
+        _productServiceMock
+            .Setup(s => s.ImportProductsAsync(It.IsAny<ImportProductsRequest>()))
+            .ReturnsAsync([]);
+
+        var result = await _controller.ImportProducts(
+            importerName: "DarkKitchen.SampleImporter.dll",
+            dataFile: new Mock<IFormFile>().Object,
+            images: null);
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
     }
 }
