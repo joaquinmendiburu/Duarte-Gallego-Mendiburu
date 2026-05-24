@@ -489,4 +489,18 @@ public class ProductServiceTests
         await Assert.ThrowsExceptionAsync<InvalidRequestException>(
             () => _service.ImportProductsAsync(request));
     }
+
+    [TestMethod]
+    public async Task ImportProductsAsync_WhenDataFileIsNull_ShouldThrowInvalidRequestException()
+    {
+        var request = new ImportProductsRequest()
+        {
+            ImporterName = "DarkKitchen.SampleImporter.dll",
+            DataFile = null!,
+            Images = []
+        };
+
+        await Assert.ThrowsExceptionAsync<InvalidRequestException>(
+            () => _service.ImportProductsAsync(request));
+    }
 }
