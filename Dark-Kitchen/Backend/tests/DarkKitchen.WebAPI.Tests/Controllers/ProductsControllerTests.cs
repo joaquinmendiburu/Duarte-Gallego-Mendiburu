@@ -166,4 +166,20 @@ public class ProductsControllerTests
 
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
     }
+
+    [TestMethod]
+    public async Task ImportProducts_WhenCalled_ShouldReturnImportedProductsList()
+    {
+        var expectedProduct = new List<ProductResponse>();
+        _productServiceMock
+            .Setup(s => s.ImportProductsAsync(It.IsAny<ImportProductsRequest>()))
+            .ReturnsAsync(expectedProduct);
+
+        var result = await _controller.ImportProducts(
+            importerName: "DarkKitchen.SampleImporter.dll",
+            dataFile: new Mock<IFormFile>().Object,
+            images: null) as OkObjectResult;
+
+        Assert.AreEqual(expectedProduct, result!.Value);
+    }
 }
