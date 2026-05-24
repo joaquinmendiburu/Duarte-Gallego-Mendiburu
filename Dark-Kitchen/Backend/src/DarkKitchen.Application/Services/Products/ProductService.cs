@@ -148,6 +148,11 @@ public class ProductService(
             throw new InvalidRequestException("Importer name cannot be empty");
         }
 
+        if(request.DataFile is null)
+        {
+            throw new InvalidRequestException("Data file cannot be null");
+        }
+
         return Task.FromResult(Enumerable.Empty<ProductResponse>());
     }
 }
