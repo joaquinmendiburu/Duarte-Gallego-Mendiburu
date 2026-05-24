@@ -475,4 +475,18 @@ public class ProductServiceTests
 
         Assert.IsTrue(capturedIncludes.Length > 0, "GetAll debe llamarse con al menos un include para cargar las imágenes");
     }
+
+    [TestMethod]
+    public async Task ImportProductsAsync_WhenImporterNameIsEmpty_ShouldThrowInvalidRequestException()
+    {
+        var request = new ImportProductsRequest()
+        {
+            ImporterName = string.Empty,
+            DataFile = Stream.Null,
+            Images = []
+        };
+
+        await Assert.ThrowsExceptionAsync<InvalidRequestException>(
+            () => _service.ImportProductsAsync(request));
+    }
 }
