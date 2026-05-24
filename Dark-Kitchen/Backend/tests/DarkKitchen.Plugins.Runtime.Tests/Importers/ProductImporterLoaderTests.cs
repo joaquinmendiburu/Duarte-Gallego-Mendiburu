@@ -1,6 +1,6 @@
-using DarkKitchen.Infrastructure.Importers;
+using DarkKitchen.Plugins.Runtime.Importers;
 
-namespace DarkKitchen.Infrastructure.Tests.Importers;
+namespace DarkKitchen.Plugins.Runtime.Tests.Importers;
 
 [TestClass]
 public class ProductImporterLoaderTests

@@ -8,7 +8,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\DarkKitchen.Domain\DarkKitchen.Domain.csproj" />
-    <ProjectReference Include="..\DarkKitchen.Plugins.Contracts\DarkKitchen.Plugins.Contracts.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

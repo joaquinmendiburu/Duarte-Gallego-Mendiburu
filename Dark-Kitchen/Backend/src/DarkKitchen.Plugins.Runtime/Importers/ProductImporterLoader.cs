@@ -3,7 +3,7 @@ using DarkKitchen.Domain.Entities;
 using DarkKitchen.Domain.Interfaces;
 using DarkKitchen.Plugins.Contracts;
 
-namespace DarkKitchen.Infrastructure.Importers;
+namespace DarkKitchen.Plugins.Runtime.Importers;
 
 public class ProductImporterLoader(string pluginsPath) : IProductImporterLoader
 {
