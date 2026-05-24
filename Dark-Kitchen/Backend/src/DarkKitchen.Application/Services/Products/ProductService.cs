@@ -143,6 +143,11 @@ public class ProductService(
 
     public Task<IEnumerable<ProductResponse>> ImportProductsAsync(ImportProductsRequest request)
     {
-        throw new NotImplementedException();
+        if(string.IsNullOrEmpty(request.ImporterName))
+        {
+            throw new InvalidRequestException("Importer name cannot be empty");
+        }
+
+        return Task.FromResult(Enumerable.Empty<ProductResponse>());
     }
 }
