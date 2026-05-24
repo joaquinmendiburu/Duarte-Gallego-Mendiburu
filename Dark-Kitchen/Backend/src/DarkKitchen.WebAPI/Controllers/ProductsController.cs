@@ -51,4 +51,14 @@ public class ProductsController(IProductService productService) : DarkKitchenCon
         var bytes = await _productService.GetProductImage(id, index);
         return File(bytes, "image/jpeg");
     }
+
+    [HttpPost("imports")]
+    [AuthorizationFilter(Permission.ImportProducts)]
+    public Task<IActionResult> ImportProducts(
+        [FromForm] string importerName,
+        [FromForm] IFormFile dataFile,
+        [FromForm] IFormFile[]? images)
+    {
+        return Task.FromResult<IActionResult>(Ok(Enumerable.Empty<object>()));
+    }
 }

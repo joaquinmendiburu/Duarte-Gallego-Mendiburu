@@ -140,4 +140,9 @@ public class ProductService(
 
         return await _imageStorage.Get(image.FilePath);
     }
+
+    public Task<IEnumerable<ProductResponse>> ImportProductsAsync(ImportProductsRequest request)
+    {
+        throw new NotImplementedException();
+    }
 }

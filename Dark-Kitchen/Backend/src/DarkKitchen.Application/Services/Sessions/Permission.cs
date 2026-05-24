@@ -32,4 +32,5 @@ public static class Permission
     public const string EditDeliveryType = "EditDeliveryType";
 
     public const string GetImporters = "GetImporters";
+    public const string ImportProducts = "ImportProducts";
 }
