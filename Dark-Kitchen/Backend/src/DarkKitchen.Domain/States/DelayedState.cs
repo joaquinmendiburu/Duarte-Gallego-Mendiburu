@@ -10,6 +10,7 @@ public sealed class DelayedState : OrderState
     return action switch
         {
             OrderAction.Prepare => OrderStatus.Prepared,
+            OrderAction.Cancel => OrderStatus.Cancelled,
             _ => throw new InvalidStateTransitionException(action, current)
         };
   }
