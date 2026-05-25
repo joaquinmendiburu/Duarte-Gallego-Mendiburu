@@ -126,4 +126,13 @@ public class OrderStateTests
         order.TransitionTo(OrderAction.Delay);
         Assert.AreEqual(OrderStatus.Delayed, order.Status);
     }
+
+    [TestMethod]
+    public void TransitionTo_WhenDelayedAndPrepare_ShouldSetStatusPrepared()
+    {
+        var order = new Order();
+        order.TransitionTo(OrderAction.Delay);
+        order.TransitionTo(OrderAction.Prepare);
+        Assert.AreEqual(OrderStatus.Prepared, order.Status);
+    }
 }
