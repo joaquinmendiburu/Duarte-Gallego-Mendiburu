@@ -8,106 +8,106 @@ namespace DarkKitchen.Application.Tests.Orders;
 public class OrderStateTests
 {
     [TestMethod]
-    public void TransitionTo_WhenPendingToPrepared_ShouldSetStatusPrepared()
+    public void TransitionTo_WhenPendingAndPrepare_ShouldSetStatusPrepared()
     {
         var order = new Order();
-        order.TransitionTo(OrderStatus.Prepared);
+        order.TransitionTo(OrderAction.Prepare);
         Assert.AreEqual(OrderStatus.Prepared, order.Status);
     }
 
     [TestMethod]
     [ExpectedException(typeof(InvalidStateTransitionException))]
-    public void TransitionTo_WhenPendingToInTransit_ShouldThrowInvalidStateTransitionException()
+    public void TransitionTo_WhenPendingAndDispatch_ShouldThrowInvalidStateTransitionException()
     {
         var order = new Order();
-        order.TransitionTo(OrderStatus.InTransit);
+        order.TransitionTo(OrderAction.Dispatch);
     }
 
     [TestMethod]
-    public void TransitionTo_WhenPendingToCancelled_ShouldSetStatusCancelled()
+    public void TransitionTo_WhenPendingAndCancel_ShouldSetStatusCancelled()
     {
         var order = new Order();
-        order.TransitionTo(OrderStatus.Cancelled);
+        order.TransitionTo(OrderAction.Cancel);
         Assert.AreEqual(OrderStatus.Cancelled, order.Status);
     }
 
     [TestMethod]
-    public void TransitionTo_WhenPreparedToInTransit_ShouldSetStatusInTransit()
+    public void TransitionTo_WhenPreparedAndDispatch_ShouldSetStatusInTransit()
     {
         var order = new Order();
-        order.TransitionTo(OrderStatus.Prepared);
-        order.TransitionTo(OrderStatus.InTransit);
+        order.TransitionTo(OrderAction.Prepare);
+        order.TransitionTo(OrderAction.Dispatch);
         Assert.AreEqual(OrderStatus.InTransit, order.Status);
     }
 
     [TestMethod]
-    public void TransitionTo_WhenInTransitToDelivered_ShouldSetStatusDelivered()
+    public void TransitionTo_WhenInTransitAndDeliver_ShouldSetStatusDelivered()
     {
         var order = new Order();
-        order.TransitionTo(OrderStatus.Prepared);
-        order.TransitionTo(OrderStatus.InTransit);
-        order.TransitionTo(OrderStatus.Delivered);
+        order.TransitionTo(OrderAction.Prepare);
+        order.TransitionTo(OrderAction.Dispatch);
+        order.TransitionTo(OrderAction.Deliver);
         Assert.AreEqual(OrderStatus.Delivered, order.Status);
     }
 
     [TestMethod]
-    public void TransitionTo_WhenInTransitToNotDelivered_ShouldSetStatusNotDelivered()
+    public void TransitionTo_WhenInTransitAndNotDeliver_ShouldSetStatusNotDelivered()
     {
         var order = new Order();
-        order.TransitionTo(OrderStatus.Prepared);
-        order.TransitionTo(OrderStatus.InTransit);
-        order.TransitionTo(OrderStatus.NotDelivered);
+        order.TransitionTo(OrderAction.Prepare);
+        order.TransitionTo(OrderAction.Dispatch);
+        order.TransitionTo(OrderAction.NotDeliver);
         Assert.AreEqual(OrderStatus.NotDelivered, order.Status);
     }
 
     [TestMethod]
     [ExpectedException(typeof(InvalidStateTransitionException))]
-    public void TransitionTo_WhenPreparedToCancelled_ShouldThrowInvalidStateTransitionException()
+    public void TransitionTo_WhenPreparedAndCancel_ShouldThrowInvalidStateTransitionException()
     {
         var order = new Order();
-        order.TransitionTo(OrderStatus.Prepared);
-        order.TransitionTo(OrderStatus.Cancelled);
+        order.TransitionTo(OrderAction.Prepare);
+        order.TransitionTo(OrderAction.Cancel);
     }
 
     [TestMethod]
     [ExpectedException(typeof(InvalidStateTransitionException))]
-    public void TransitionTo_WhenCancelledToAny_ShouldThrowInvalidStateTransitionException()
+    public void TransitionTo_WhenCancelledAndAnyAction_ShouldThrowInvalidStateTransitionException()
     {
         var order = new Order();
-        order.TransitionTo(OrderStatus.Cancelled);
-        order.TransitionTo(OrderStatus.Prepared);
+        order.TransitionTo(OrderAction.Cancel);
+        order.TransitionTo(OrderAction.Prepare);
     }
 
     [TestMethod]
     [ExpectedException(typeof(InvalidStateTransitionException))]
-    public void TransitionTo_WhenDeliveredToAny_ShouldThrowInvalidStateTransitionException()
+    public void TransitionTo_WhenDeliveredAndAnyAction_ShouldThrowInvalidStateTransitionException()
     {
         var order = new Order();
-        order.TransitionTo(OrderStatus.Prepared);
-        order.TransitionTo(OrderStatus.InTransit);
-        order.TransitionTo(OrderStatus.Delivered);
-        order.TransitionTo(OrderStatus.NotDelivered);
+        order.TransitionTo(OrderAction.Prepare);
+        order.TransitionTo(OrderAction.Dispatch);
+        order.TransitionTo(OrderAction.Deliver);
+        order.TransitionTo(OrderAction.Deliver);
     }
 
     [TestMethod]
     [ExpectedException(typeof(InvalidStateTransitionException))]
-    public void TransitionTo_WhenInTransitToInvalid_ShouldThrowInvalidStateTransitionException()
+    public void TransitionTo_WhenInTransitAndInvalidAction_ShouldThrowInvalidStateTransitionException()
     {
         var order = new Order();
-        order.TransitionTo(OrderStatus.Prepared);
-        order.TransitionTo(OrderStatus.InTransit);
-        order.TransitionTo(OrderStatus.Pending);
+        order.TransitionTo(OrderAction.Prepare);
+        order.TransitionTo(OrderAction.Dispatch);
+        order.TransitionTo(OrderAction.Prepare);
     }
 
     [TestMethod]
     [ExpectedException(typeof(InvalidStateTransitionException))]
-    public void TransitionTo_WhenNotDeliveredToAny_ShouldThrowInvalidStateTransitionException()
+    public void TransitionTo_WhenNotDeliveredAndAnyAction_ShouldThrowInvalidStateTransitionException()
     {
         var order = new Order();
-        order.TransitionTo(OrderStatus.Prepared);
-        order.TransitionTo(OrderStatus.InTransit);
-        order.TransitionTo(OrderStatus.NotDelivered);
-        order.TransitionTo(OrderStatus.Delivered);
+        order.TransitionTo(OrderAction.Prepare);
+        order.TransitionTo(OrderAction.Dispatch);
+        order.TransitionTo(OrderAction.NotDeliver);
+        order.TransitionTo(OrderAction.Deliver);
     }
 
     [TestMethod]
@@ -116,6 +116,6 @@ public class OrderStateTests
     {
         var order = new Order();
         order.Status = (OrderStatus)999;
-        order.TransitionTo(OrderStatus.Pending);
+        order.TransitionTo(OrderAction.Prepare);
     }
 }
