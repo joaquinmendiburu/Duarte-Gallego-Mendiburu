@@ -107,20 +107,21 @@ public sealed class OrderService(
         return await Task.FromResult(_mapper.Map<OrderResponse>(added));
     }
 
-    public async Task<OrderStateResponse> UpdateState(Guid orderId, string newState, Roles userRole)
+    public async Task<OrderStateResponse> UpdateState(Guid orderId, string action, Roles userRole)
     {
-        if(!Enum.TryParse<OrderStatus>(newState, out var targetStatus))
+        var normalized = action.Replace("-", string.Empty);
+        if (!Enum.TryParse<OrderAction>(normalized, ignoreCase: true, out var parsedAction))
         {
-            throw new ValidationException("state", $"Invalid state: {newState}");
+            throw new ValidationException("action", $"Invalid action: {action}");
         }
 
-        if(targetStatus == OrderStatus.Cancelled && userRole != Roles.Admin)
+        if (parsedAction == OrderAction.Cancel && userRole != Roles.Admin)
         {
             throw new ForbiddenOperationException("Only Admin can cancel orders");
         }
 
         var order = _orderRepository.Get(o => o.Id == orderId);
-        order.TransitionTo(targetStatus);
+        order.TransitionTo(parsedAction);
         _orderRepository.Update(order);
 
         return await Task.FromResult(_mapper.Map<OrderStateResponse>(order));

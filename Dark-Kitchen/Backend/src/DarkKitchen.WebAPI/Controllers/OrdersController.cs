@@ -28,7 +28,7 @@ public class OrdersController(IOrderService orderService) : DarkKitchenControlle
     public async Task<IActionResult> UpdateOrderState(Guid id, [FromBody] UpdateOrderStateRequest request)
     {
         var currentUser = GetUserLogged();
-        var response = await _orderService.UpdateState(id, request.State!, currentUser.Role);
+        var response = await _orderService.UpdateState(id, request.Action!, currentUser.Role);
         return Ok(response);
     }
 
