@@ -11,6 +11,7 @@ public sealed class PendingState : OrderState
         {
             OrderAction.Prepare => OrderStatus.Prepared,
             OrderAction.Cancel => OrderStatus.Cancelled,
+            OrderAction.Delay => OrderStatus.Delayed,
             _ => throw new InvalidStateTransitionException(action, current)
         };
     }

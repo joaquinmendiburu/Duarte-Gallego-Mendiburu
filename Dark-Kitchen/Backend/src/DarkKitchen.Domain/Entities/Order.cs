@@ -36,6 +36,7 @@ public sealed class Order
         OrderStatus.InTransit => new InTransitState(),
         OrderStatus.Delivered => new DeliveredState(),
         OrderStatus.NotDelivered => new NotDeliveredState(),
+        OrderStatus.Delayed => new DelayedState(),
         _ => throw new InvalidOperationException($"Unknown status: {status}")
     };
 }
