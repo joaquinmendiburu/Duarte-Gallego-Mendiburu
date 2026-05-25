@@ -261,14 +261,14 @@ public class OrderServiceTests
             .Setup(r => r.Get(It.IsAny<Expression<Func<Order, bool>>>()))
             .Throws(new EntityNotFoundException("Order not found"));
 
-        await _service.UpdateState(Guid.NewGuid(), "Prepared", Roles.Admin);
+        await _service.UpdateState(Guid.NewGuid(), "Prepare", Roles.Admin);
     }
 
     [TestMethod]
     [ExpectedException(typeof(ValidationException))]
     public async Task UpdateState_WhenInvalidStateString_ShouldThrowValidationException()
     {
-        await _service.UpdateState(Guid.NewGuid(), "InvalidState", Roles.Admin);
+        await _service.UpdateState(Guid.NewGuid(), "Invalid-Action", Roles.Admin);
     }
 
     [TestMethod]
@@ -280,14 +280,14 @@ public class OrderServiceTests
             .Setup(r => r.Get(It.IsAny<Expression<Func<Order, bool>>>()))
             .Returns(order);
 
-        await _service.UpdateState(Guid.NewGuid(), "InTransit", Roles.Admin);
+        await _service.UpdateState(Guid.NewGuid(), "Dispatch", Roles.Admin);
     }
 
     [TestMethod]
     [ExpectedException(typeof(ForbiddenOperationException))]
     public async Task UpdateState_WhenCancelledAndNotAdmin_ShouldThrowForbiddenOperationException()
     {
-        await _service.UpdateState(Guid.NewGuid(), "Cancelled", Roles.Dispatcher);
+        await _service.UpdateState(Guid.NewGuid(), "Cancel", Roles.Dispatcher);
     }
 
     [TestMethod]
