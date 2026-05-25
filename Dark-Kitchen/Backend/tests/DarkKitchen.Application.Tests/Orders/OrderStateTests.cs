@@ -144,4 +144,13 @@ public class OrderStateTests
         order.TransitionTo(OrderAction.Cancel);
         Assert.AreEqual(OrderStatus.Cancelled, order.Status);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(InvalidStateTransitionException))]
+    public void TransitionTo_WhenDelayedAndInvalidAction_ShouldThrowInvalidStateTransitionException()
+    {
+        var order = new Order();
+        order.TransitionTo(OrderAction.Delay);
+        order.TransitionTo(OrderAction.Dispatch);
+    }
 }
