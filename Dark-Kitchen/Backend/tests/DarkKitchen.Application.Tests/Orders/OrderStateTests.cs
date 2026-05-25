@@ -118,4 +118,12 @@ public class OrderStateTests
         order.Status = (OrderStatus)999;
         order.TransitionTo(OrderAction.Prepare);
     }
+
+    [TestMethod]
+    public void TransitionTo_WhenPendingAndDelay_ShouldSetStatusDelayed()
+    {
+        var order = new Order();
+        order.TransitionTo(OrderAction.Delay);
+        Assert.AreEqual(OrderStatus.Delayed, order.Status);
+    }
 }
