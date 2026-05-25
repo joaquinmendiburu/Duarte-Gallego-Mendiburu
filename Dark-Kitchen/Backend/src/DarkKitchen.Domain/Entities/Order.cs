@@ -21,10 +21,10 @@ public sealed class Order
     public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
-    public void TransitionTo(OrderStatus targetStatus)
+    public void TransitionTo(OrderAction action)
     {
         var state = GetState(Status);
-        Status = state.TransitionTo(targetStatus, Status);
+        Status = state.TransitionTo(action, Status);
         UpdatedAt = DateTime.UtcNow;
     }
 
