@@ -7,6 +7,10 @@ public sealed class DelayedState : OrderState
 {
   public override OrderStatus TransitionTo(OrderAction action, OrderStatus current)
   {
-    throw new InvalidStateTransitionException(action, current);
+    return action switch
+        {
+            OrderAction.Prepare => OrderStatus.Prepared,
+            _ => throw new InvalidStateTransitionException(action, current)
+        };
   }
 }
