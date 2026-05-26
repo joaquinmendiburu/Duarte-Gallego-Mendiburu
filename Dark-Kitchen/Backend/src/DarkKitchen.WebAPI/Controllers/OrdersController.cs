@@ -23,7 +23,7 @@ public class OrdersController(IOrderService orderService) : DarkKitchenControlle
         return CreatedAtAction(nameof(CreateOrder), new { id = response.Id }, response);
     }
 
-    [HttpPatch("{id}/state")]
+    [HttpPut("{id}/state")]
     [AuthorizationFilter(Permission.UpdateOrderState)]
     public async Task<IActionResult> UpdateOrderState(Guid id, [FromBody] UpdateOrderStateRequest request)
     {

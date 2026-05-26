@@ -71,7 +71,7 @@ public class OrdersControllerTests
     }
 
     [TestMethod]
-    public async Task Patch_WhenValidTransition_ShouldReturn200()
+    public async Task Put_WhenValidTransition_ShouldReturn200()
     {
         var orderId = Guid.NewGuid();
         _controller.HttpContext.Items[Item.UserLogged] = new User { Id = Guid.NewGuid(), Role = Roles.Admin };
@@ -90,7 +90,7 @@ public class OrdersControllerTests
     }
 
     [TestMethod]
-    public async Task Patch_WhenValidTransition_ShouldPassRoleToService()
+    public async Task Put_WhenValidTransition_ShouldPassRoleToService()
     {
         var orderId = Guid.NewGuid();
         _controller.HttpContext.Items[Item.UserLogged] = new User { Id = Guid.NewGuid(), Role = Roles.Dispatcher };
