@@ -24,6 +24,7 @@ public class ProductServiceTests
     private IProductService _service = null!;
     private CreateProductRequest _validRequest = null!;
     private IReadOnlyList<Stream> _validImageStreams = null!;
+    private Mock<IProductImporterExecutor> _executorMock = null!;
 
     [TestInitialize]
     public void Setup()
@@ -33,12 +34,14 @@ public class ProductServiceTests
         _mapperMock = new Mock<IMapper>();
         _validatorMock = new Mock<IProductValidator>();
         _imageStorageMock = new Mock<IImageStorage>();
+        _executorMock = new Mock<IProductImporterExecutor>();
         _service = new ProductService(
             _productRepositoryMock.Object,
             _productImageRepositoryMock.Object,
             _mapperMock.Object,
             _validatorMock.Object,
-            _imageStorageMock.Object);
+            _imageStorageMock.Object,
+            _executorMock.Object);
 
         _productRepositoryMock
             .Setup(r => r.Add(It.IsAny<Product>()))
@@ -502,5 +505,20 @@ public class ProductServiceTests
 
         await Assert.ThrowsExceptionAsync<InvalidRequestException>(
             () => _service.ImportProductsAsync(request));
+    }
+
+    [TestMethod]
+    public async Task ImportProductsAsync_WhenValidRequest_ShouldCallExecutor()
+    {
+        var request = new ImportProductsRequest
+        {
+            ImporterName = "DarkKitchen.SampleImporter.dll",
+            DataFile = Stream.Null,
+            Images = []
+        };
+
+        await _service.ImportProductsAsync(request);
+
+        _executorMock.Verify(e => e.ExecuteImportsAsync(request.ImporterName, request.DataFile, request.Images), Times.Once);
     }
 }
