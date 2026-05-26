@@ -16,13 +16,15 @@ public class ProductService(
     IRepository<ProductImage> productImageRepository,
     IMapper mapper,
     IProductValidator validator,
-    IImageStorage imageStorage) : IProductService
+    IImageStorage imageStorage,
+    IProductImporterExecutor importerExecutor) : IProductService
 {
     private readonly IRepository<Product> _productRepository = productRepository;
     private readonly IRepository<ProductImage> _productImageRepository = productImageRepository;
     private readonly IMapper _mapper = mapper;
     private readonly IProductValidator _validator = validator;
     private readonly IImageStorage _imageStorage = imageStorage;
+    private readonly IProductImporterExecutor _importerExecutor = importerExecutor;
 
     public async Task<ProductResponse> CreateProduct(CreateProductRequest request, IReadOnlyList<Stream> imageStreams)
     {
@@ -141,7 +143,7 @@ public class ProductService(
         return await _imageStorage.Get(image.FilePath);
     }
 
-    public Task<IEnumerable<ProductResponse>> ImportProductsAsync(ImportProductsRequest request)
+    public async Task<IEnumerable<ProductResponse>> ImportProductsAsync(ImportProductsRequest request)
     {
         if(string.IsNullOrEmpty(request.ImporterName))
         {
@@ -153,6 +155,8 @@ public class ProductService(
             throw new InvalidRequestException("Data file cannot be null");
         }
 
-        return Task.FromResult(Enumerable.Empty<ProductResponse>());
+        await _importerExecutor.ExecuteImportsAsync(request.ImporterName, request.DataFile, request.Images);
+
+        return Enumerable.Empty<ProductResponse>();
     }
 }
