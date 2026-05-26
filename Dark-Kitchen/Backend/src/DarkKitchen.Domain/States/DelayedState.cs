@@ -5,13 +5,13 @@ namespace DarkKitchen.Domain.States;
 
 public sealed class DelayedState : OrderState
 {
-  public override OrderStatus TransitionTo(OrderAction action, OrderStatus current)
-  {
-    return action switch
+    public override OrderStatus TransitionTo(OrderAction action, OrderStatus current)
+    {
+        return action switch
         {
             OrderAction.Prepare => OrderStatus.Prepared,
             OrderAction.Cancel => OrderStatus.Cancelled,
             _ => throw new InvalidStateTransitionException(action, current)
         };
-  }
+    }
 }

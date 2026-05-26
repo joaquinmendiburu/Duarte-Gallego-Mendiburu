@@ -5,7 +5,7 @@ namespace DarkKitchen.Domain.Enums;
 /// </summary>
 public enum OrderAction
 {
-/// <summary>
+    /// <summary>
     /// Mark the order as prepared and ready for dispatch.
     /// </summary>
     Prepare,
