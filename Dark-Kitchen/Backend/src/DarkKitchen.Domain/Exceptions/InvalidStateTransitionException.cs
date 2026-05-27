@@ -2,7 +2,7 @@ using DarkKitchen.Domain.Enums;
 
 namespace DarkKitchen.Domain.Exceptions;
 
-public sealed class InvalidStateTransitionException(OrderStatus target, OrderStatus current)
-    : Exception($"Invalid transition from {current} to {target}")
+public sealed class InvalidStateTransitionException(OrderAction action, OrderStatus current)
+    : Exception($"Invalid action '{action}' from state '{current}'")
 {
 }

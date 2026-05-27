@@ -71,17 +71,17 @@ public class OrdersControllerTests
     }
 
     [TestMethod]
-    public async Task Patch_WhenValidTransition_ShouldReturn200()
+    public async Task Put_WhenValidTransition_ShouldReturn200()
     {
         var orderId = Guid.NewGuid();
         _controller.HttpContext.Items[Item.UserLogged] = new User { Id = Guid.NewGuid(), Role = Roles.Admin };
 
         var expected = new OrderStateResponse { Id = orderId, Status = "Preparado", UpdatedAt = DateTime.UtcNow };
         _orderServiceMock
-            .Setup(s => s.UpdateState(orderId, "Preparado", Roles.Admin))
+            .Setup(s => s.UpdateState(orderId, "Prepare", Roles.Admin))
             .ReturnsAsync(expected);
 
-        var result = await _controller.UpdateOrderState(orderId, new UpdateOrderStateRequest { State = "Preparado" });
+        var result = await _controller.UpdateOrderState(orderId, new UpdateOrderStateRequest { Action = "Prepare" });
 
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         var ok = (OkObjectResult)result;
@@ -90,18 +90,18 @@ public class OrdersControllerTests
     }
 
     [TestMethod]
-    public async Task Patch_WhenValidTransition_ShouldPassRoleToService()
+    public async Task Put_WhenValidTransition_ShouldPassRoleToService()
     {
         var orderId = Guid.NewGuid();
         _controller.HttpContext.Items[Item.UserLogged] = new User { Id = Guid.NewGuid(), Role = Roles.Dispatcher };
 
         _orderServiceMock
-            .Setup(s => s.UpdateState(orderId, "Preparado", Roles.Dispatcher))
+            .Setup(s => s.UpdateState(orderId, "Prepare", Roles.Dispatcher))
             .ReturnsAsync(new OrderStateResponse());
 
-        await _controller.UpdateOrderState(orderId, new UpdateOrderStateRequest { State = "Preparado" });
+        await _controller.UpdateOrderState(orderId, new UpdateOrderStateRequest { Action = "Prepare" });
 
-        _orderServiceMock.Verify(s => s.UpdateState(orderId, "Preparado", Roles.Dispatcher), Times.Once);
+        _orderServiceMock.Verify(s => s.UpdateState(orderId, "Prepare", Roles.Dispatcher), Times.Once);
     }
 
     [TestMethod]

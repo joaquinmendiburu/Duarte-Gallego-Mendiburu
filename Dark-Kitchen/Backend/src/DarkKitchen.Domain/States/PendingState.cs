@@ -5,13 +5,14 @@ namespace DarkKitchen.Domain.States;
 
 public sealed class PendingState : OrderState
 {
-    public override OrderStatus TransitionTo(OrderStatus target, OrderStatus current)
+    public override OrderStatus TransitionTo(OrderAction action, OrderStatus current)
     {
-        return target switch
+        return action switch
         {
-            OrderStatus.Prepared => target,
-            OrderStatus.Cancelled => target,
-            _ => throw new InvalidStateTransitionException(target, current)
+            OrderAction.Prepare => OrderStatus.Prepared,
+            OrderAction.Cancel => OrderStatus.Cancelled,
+            OrderAction.Delay => OrderStatus.Delayed,
+            _ => throw new InvalidStateTransitionException(action, current)
         };
     }
 }
