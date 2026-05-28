@@ -119,4 +119,19 @@ public class AuthenticationFilterAttributeTests
         Assert.AreEqual(user, context.HttpContext.Items[Item.UserLogged]);
         Assert.AreEqual(token, context.HttpContext.Items[Item.SessionToken]);
     }
+
+    [TestMethod]
+    public void OnAuthorization_WhenBearerHasExtraWhitespaceAroundToken_ShouldStoreUserAndTokenInItemsAndNotSetResult()
+    {
+        var token = Guid.NewGuid();
+        var user = new User { Role = Roles.Admin };
+        _sessionServiceMock.Setup(s => s.GetUserByToken(token)).Returns(user);
+        var context = BuildContext($"Bearer    {token}   ");
+
+        _filter.OnAuthorization(context);
+
+        Assert.IsNull(context.Result);
+        Assert.AreEqual(user, context.HttpContext.Items[Item.UserLogged]);
+        Assert.AreEqual(token, context.HttpContext.Items[Item.SessionToken]);
+    }
 }
