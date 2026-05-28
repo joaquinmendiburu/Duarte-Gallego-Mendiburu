@@ -50,7 +50,7 @@ public class OrderProfile : Profile
 
         CreateMap<User, OrderClientBasicResponse>();
 
-        CreateMap<Order, MyOrderSummaryResponse>()
+        CreateMap<Order, ClientOrderSummaryResponse>()
             .ForMember(d => d.Status, o => o.MapFrom(s => s.Status.ToString()))
             .ForMember(d => d.Client, o => o.MapFrom(s => s.Client))
             .ForMember(d => d.TotalProducts, o => o.Ignore());

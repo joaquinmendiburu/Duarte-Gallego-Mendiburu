@@ -51,7 +51,7 @@ public sealed class SessionService(
         Permission.GetPromotions,
         Permission.Logout,
         Permission.CreateOrder,
-        Permission.GetMyOrders,
+        Permission.GetClientOrders,
         Permission.GetDeliveryTypes,
     ],
     };

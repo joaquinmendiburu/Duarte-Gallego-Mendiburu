@@ -1,6 +1,6 @@
 namespace DarkKitchen.Application.DTOs.Order.Response;
 
-public class MyOrderSummaryResponse
+public class ClientOrderSummaryResponse
 {
     public Guid Id { get; set; }
     public DateTime CreatedAt { get; set; }
