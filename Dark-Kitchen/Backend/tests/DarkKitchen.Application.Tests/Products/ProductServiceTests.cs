@@ -545,6 +545,6 @@ public class ProductServiceTests
 
         await _service.ImportProductsAsync(request);
 
-        _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Once);
+        _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Exactly(2));
     }
 }

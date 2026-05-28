@@ -8,6 +8,7 @@ using DarkKitchen.Domain.Entities;
 using DarkKitchen.Domain.Exceptions;
 using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
+using DarkKitchen.Shared;
 
 namespace DarkKitchen.Application.Services.Products;
 
@@ -66,12 +67,7 @@ public class ProductService(
         for(var i = 0; i < imageStreams.Count; i++)
         {
             var path = await _imageStorage.Save(product.Id, i + 1, imageStreams[i]);
-            images.Add(new ProductImage
-            {
-                ProductId = product.Id,
-                Index = i + 1,
-                FilePath = path
-            });
+            images.Add(new ProductImage { ProductId = product.Id, Index = i + 1, FilePath = path });
         }
 
         product.Images = images;
@@ -94,7 +90,8 @@ public class ProductService(
         (request.IsActive == null || p.IsActive == request.IsActive) &&
         (request.Code == null || p.Code == request.Code);
 
-    public async Task<ProductResponse> UpdateProduct(Guid id, UpdateProductRequest request, IReadOnlyList<Stream>? imageStreams)
+    public async Task<ProductResponse> UpdateProduct(Guid id, UpdateProductRequest request,
+        IReadOnlyList<Stream>? imageStreams)
     {
         _validator.ValidateForUpdate(request);
 
@@ -155,7 +152,24 @@ public class ProductService(
             throw new InvalidRequestException("Data file cannot be null");
         }
 
-        await _importerExecutor.ExecuteImportsAsync(request.ImporterName, request.DataFile, request.Images);
+        IEnumerable<ImportedProductData> imports =
+            await _importerExecutor.ExecuteImportsAsync(request.ImporterName, request.DataFile, request.Images);
+
+        foreach(ImportedProductData import in imports)
+        {
+            Product productToAdd = new()
+            {
+                Code = import.Code,
+                Name = import.Name,
+                Description = import.Description,
+                ProductLine = import.ProductLine,
+                Category = import.Category,
+                Price = import.Price,
+                IsActive = true
+            };
+
+            _productRepository.Add(productToAdd);
+        }
 
         return Enumerable.Empty<ProductResponse>();
     }
