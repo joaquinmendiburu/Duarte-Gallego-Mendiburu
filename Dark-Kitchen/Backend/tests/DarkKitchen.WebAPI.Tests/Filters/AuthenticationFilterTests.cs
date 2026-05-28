@@ -134,4 +134,15 @@ public class AuthenticationFilterAttributeTests
         Assert.AreEqual(user, context.HttpContext.Items[Item.UserLogged]);
         Assert.AreEqual(token, context.HttpContext.Items[Item.SessionToken]);
     }
+
+    [TestMethod]
+    public void OnAuthorization_WhenBearerTokenIsEmpty_ShouldReturn401()
+    {
+        var context = BuildContext("Bearer ");
+
+        _filter.OnAuthorization(context);
+
+        Assert.IsInstanceOfType(context.Result, typeof(ObjectResult));
+        Assert.AreEqual(StatusCodes.Status401Unauthorized, ((ObjectResult)context.Result).StatusCode);
+    }
 }
