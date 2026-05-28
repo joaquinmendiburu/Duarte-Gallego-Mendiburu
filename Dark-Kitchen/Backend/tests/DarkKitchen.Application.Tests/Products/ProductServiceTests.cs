@@ -9,6 +9,7 @@ using DarkKitchen.Domain.Entities;
 using DarkKitchen.Domain.Exceptions;
 using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
+using DarkKitchen.Shared;
 using Moq;
 
 namespace DarkKitchen.Application.Tests.Products;
@@ -520,5 +521,30 @@ public class ProductServiceTests
         await _service.ImportProductsAsync(request);
 
         _executorMock.Verify(e => e.ExecuteImportsAsync(request.ImporterName, request.DataFile, request.Images), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task ImportProductsAsync_WhenExecutorReturnsData_ShouldPersistProducts()
+    {
+        var importedData = new List<ImportedProductData>
+        {
+            new("CODE001", "Product 1", "Description 1", "Line A", "Category A", 100m),
+            new("CODE002", "Product 2", "Description 2", "Line B", "Category B", 200m)
+        };
+
+        _executorMock
+            .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>(), It.IsAny<IEnumerable<Stream>>()))
+            .ReturnsAsync(importedData);
+
+        var request = new ImportProductsRequest
+        {
+            ImporterName = "DarkKitchen.SampleImporter.dll",
+            DataFile = Stream.Null,
+            Images = []
+        };
+
+        await _service.ImportProductsAsync(request);
+
+        _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Once);
     }
 }
