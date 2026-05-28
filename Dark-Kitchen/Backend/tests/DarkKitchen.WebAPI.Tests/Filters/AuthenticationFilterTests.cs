@@ -84,7 +84,7 @@ public class AuthenticationFilterAttributeTests
         var token = Guid.NewGuid();
         var user = new User { Role = Roles.Admin };
         _sessionServiceMock.Setup(s => s.GetUserByToken(token)).Returns(user);
-        var context = BuildContext(token.ToString());
+        var context = BuildContext($"Bearer {token}");
 
         _filter.OnAuthorization(context);
 
