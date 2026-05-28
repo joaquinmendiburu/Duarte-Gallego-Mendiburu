@@ -62,9 +62,17 @@ public sealed class AuthenticationFilterAttribute : Attribute, IAuthorizationFil
 
     private bool IsHeaderValidToken(string authorizationHeader, AuthorizationFilterContext context, out Guid token)
     {
-        if(Guid.TryParse(authorizationHeader, out token))
+        token = Guid.Empty;
+        const string bearerPrefix = "Bearer ";
+
+        if(authorizationHeader.StartsWith(bearerPrefix, StringComparison.OrdinalIgnoreCase))
         {
-            return true;
+            var rawToken = authorizationHeader[bearerPrefix.Length..].Trim();
+
+            if(Guid.TryParse(rawToken, out token))
+            {
+                return true;
+            }
         }
 
         context.Result = new ObjectResult(new
