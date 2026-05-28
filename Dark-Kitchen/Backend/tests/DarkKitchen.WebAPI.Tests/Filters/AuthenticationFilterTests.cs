@@ -104,4 +104,19 @@ public class AuthenticationFilterAttributeTests
         Assert.IsInstanceOfType(context.Result, typeof(ObjectResult));
         Assert.AreEqual(StatusCodes.Status401Unauthorized, ((ObjectResult)context.Result).StatusCode);
     }
+
+    [TestMethod]
+    public void OnAuthorization_WhenBearerSchemeIsLowercase_ShouldStoreUserAndTokenInItemsAndNotSetResult()
+    {
+        var token = Guid.NewGuid();
+        var user = new User { Role = Roles.Admin };
+        _sessionServiceMock.Setup(s => s.GetUserByToken(token)).Returns(user);
+        var context = BuildContext($"bearer {token}");
+
+        _filter.OnAuthorization(context);
+
+        Assert.IsNull(context.Result);
+        Assert.AreEqual(user, context.HttpContext.Items[Item.UserLogged]);
+        Assert.AreEqual(token, context.HttpContext.Items[Item.SessionToken]);
+    }
 }
