@@ -56,7 +56,8 @@ public class AuthenticationFilterAttributeTests
     [TestMethod]
     public void OnAuthorization_WhenHeaderIsNotAGuid_ShouldReturn401()
     {
-        var context = BuildContext("not-a-guid");
+        var invalidToken = "not-a-guid";
+        var context = BuildContext($"Bearer {invalidToken}");
 
         _filter.OnAuthorization(context);
 
