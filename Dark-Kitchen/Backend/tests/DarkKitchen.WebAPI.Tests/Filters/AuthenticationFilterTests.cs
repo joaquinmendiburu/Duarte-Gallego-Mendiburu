@@ -90,4 +90,16 @@ public class AuthenticationFilterAttributeTests
         Assert.AreEqual(user, context.HttpContext.Items[Item.UserLogged]);
         Assert.AreEqual(token, context.HttpContext.Items[Item.SessionToken]);
     }
+
+    [TestMethod]
+    public void OnAuthorization_WhenHeaderDoesNotHaveBearerPrefix_ShouldReturn401()
+    {
+        var token = Guid.NewGuid();
+        var context = BuildContext(token.ToString());
+
+        _filter.OnAuthorization(context);
+
+        Assert.IsInstanceOfType(context.Result, typeof(ObjectResult));
+        Assert.AreEqual(StatusCodes.Status401Unauthorized, ((ObjectResult)context.Result).StatusCode);
+    }
 }
