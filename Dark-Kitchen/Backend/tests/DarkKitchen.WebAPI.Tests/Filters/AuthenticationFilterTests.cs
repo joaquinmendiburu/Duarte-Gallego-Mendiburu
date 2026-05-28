@@ -69,7 +69,8 @@ public class AuthenticationFilterAttributeTests
     public void OnAuthorization_WhenSessionNotFound_ShouldReturn401()
     {
         _sessionServiceMock.Setup(s => s.GetUserByToken(It.IsAny<Guid>())).Returns((User?)null);
-        var context = BuildContext(Guid.NewGuid().ToString());
+        var token = Guid.NewGuid();
+        var context = BuildContext($"Bearer {token}");
 
         _filter.OnAuthorization(context);
 
