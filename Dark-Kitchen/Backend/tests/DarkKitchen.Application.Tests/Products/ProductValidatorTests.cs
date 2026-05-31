@@ -1,6 +1,7 @@
 using DarkKitchen.Application.DTOs.Product.Request;
 using DarkKitchen.Application.Services.Products;
 using DarkKitchen.Domain.Exceptions;
+using DarkKitchen.Shared;
 
 namespace DarkKitchen.Application.Tests.Products;
 
@@ -10,6 +11,7 @@ public class ProductValidatorTests
     private ProductValidator _validator = null!;
     private CreateProductRequest _validRequest = null!;
     private UpdateProductRequest _validUpdateRequest = null!;
+    private ImportedProductData _validImportData = null!;
 
     [TestInitialize]
     public void Setup()
@@ -37,6 +39,15 @@ public class ProductValidatorTests
             Price = 490.00m,
             IsActive = true
         };
+
+        _validImportData = new ImportedProductData(
+            Code: "BURG1",
+            Name: "Combo Burger XL",
+            Description: "Hamburguesa doble con papas fritas y bebida a elección",
+            ProductLine: "Combo burgers",
+            Category: "Parrilla",
+            Price: 490.00m
+        );
     }
 
     [TestMethod]
@@ -329,5 +340,15 @@ public class ProductValidatorTests
     public void ValidateForUpdate_WhenValidRequest_ShouldNotThrow()
     {
         _validator.ValidateForUpdate(_validUpdateRequest);
+    }
+
+    [TestMethod]
+    public void ValidateForImport_WhenCodeIsEmpty_ShouldThrowValidationException()
+    {
+        var data = _validImportData with { Code = string.Empty };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data));
+
+        Assert.AreEqual("code", ex.Field);
     }
 }
