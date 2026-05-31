@@ -391,4 +391,14 @@ public class ProductValidatorTests
 
         Assert.AreEqual("name", ex.Field);
     }
+
+    [TestMethod]
+    public void ValidateForImport_WhenNameIsTooShort_ShouldThrowValidationException()
+    {
+        var data = _validImportData with { Name = "Burger" };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data));
+
+        Assert.AreEqual("name", ex.Field);
+    }
 }
