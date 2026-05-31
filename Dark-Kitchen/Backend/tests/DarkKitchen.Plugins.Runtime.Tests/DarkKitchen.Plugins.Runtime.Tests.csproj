@@ -24,8 +24,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="..\..\Plugins\DarkKitchen.NoImporterPlugin.dll" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="..\..\Plugins\DarkKitchen.SampleImporter.dll" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="..\..\samples\DarkKitchen.SampleImporter\DarkKitchen.SampleImporter.csproj" />
+    <ProjectReference Include="..\..\samples\DarkKitchen.NoImporterPlugin\DarkKitchen.NoImporterPlugin.csproj" />
   </ItemGroup>
 
 </Project>
