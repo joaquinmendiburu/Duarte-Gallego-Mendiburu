@@ -361,4 +361,14 @@ public class ProductValidatorTests
 
         Assert.AreEqual("code", ex.Field);
     }
+
+    [TestMethod]
+    public void ValidateForImport_WhenCodeIsTooLong_ShouldThrowValidationException()
+    {
+        var data = _validImportData with { Code = "BURG001BURG001BURG001X" };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data));
+
+        Assert.AreEqual("code", ex.Field);
+    }
 }
