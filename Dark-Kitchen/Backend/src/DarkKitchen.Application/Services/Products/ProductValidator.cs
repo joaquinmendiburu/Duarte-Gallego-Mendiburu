@@ -29,6 +29,7 @@ public sealed class ProductValidator : ValidatorBase, IProductValidator
         ValidateLength(data.Code, "code", 5, 20);
         ValidateRegex(data.Code, "code", "^[a-zA-Z0-9]+$", "Code can only contain letters and numbers");
         ValidateNullOrEmpty(data.Name, "name");
+        ValidateLength(data.Name, "name", 10, 50);
     }
 
     private void ValidateRequiredFields(CreateProductRequest request)
