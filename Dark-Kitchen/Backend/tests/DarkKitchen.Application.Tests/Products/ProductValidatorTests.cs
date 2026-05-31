@@ -431,4 +431,14 @@ public class ProductValidatorTests
 
         Assert.AreEqual("description", ex.Field);
     }
+
+    [TestMethod]
+    public void ValidateForImport_WhenDescriptionIsTooLong_ShouldThrowValidationException()
+    {
+        var data = _validImportData with { Description = new string('A', 501) };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data));
+
+        Assert.AreEqual("description", ex.Field);
+    }
 }
