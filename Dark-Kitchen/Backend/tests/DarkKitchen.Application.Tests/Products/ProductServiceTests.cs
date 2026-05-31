@@ -547,4 +547,45 @@ public class ProductServiceTests
 
         _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Exactly(2));
     }
+
+    [TestMethod]
+    public async Task ImportProductsAsync_WhenExecutorReturnsData_ShouldReturnMappedProducts()
+    {
+        var importedData = new List<ImportedProductData>
+        {
+            new("CODE001", "Product 1", "Description 1", "Line A", "Category A", 100m)
+        };
+
+        var expectedResponse = new ProductResponse
+        {
+            Id = Guid.NewGuid(),
+            Code = "CODE001",
+            Name = "Product 1",
+            Description = "Description 1",
+            ProductLine = "Line A",
+            Category = "Category A",
+            Price = 100m,
+            IsActive = true
+        };
+
+        _executorMock
+            .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>(), It.IsAny<IEnumerable<Stream>>()))
+            .ReturnsAsync(importedData);
+
+        _mapperMock
+            .Setup(m => m.Map<ProductResponse>(It.IsAny<Product>()))
+            .Returns(expectedResponse);
+
+        var request = new ImportProductsRequest
+        {
+            ImporterName = "DarkKitchen.SampleImporter.dll",
+            DataFile = Stream.Null,
+            Images = []
+        };
+
+        var result = await _service.ImportProductsAsync(request);
+
+        Assert.AreEqual(1, result.Count());
+        Assert.AreEqual(expectedResponse.Code, result.First().Code);
+    }
 }
