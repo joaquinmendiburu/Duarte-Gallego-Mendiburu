@@ -1,3 +1,4 @@
+using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Plugins.Runtime.Importers;
 
 namespace DarkKitchen.Plugins.Runtime.Tests.Importers;
@@ -6,12 +7,14 @@ namespace DarkKitchen.Plugins.Runtime.Tests.Importers;
 public class ProductImporterManagerTests
 {
     private string _tempDir = null!;
+    private ProductImporterManager _manager = null!;
 
     [TestInitialize]
     public void Setup()
     {
         _tempDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
         Directory.CreateDirectory(_tempDir);
+        _manager = new ProductImporterManager(_tempDir);
     }
 
     [TestCleanup]
@@ -61,5 +64,12 @@ public class ProductImporterManagerTests
         var result = loader.GetImporters().ToList();
 
         Assert.AreEqual(0, result.Count);
+    }
+
+    [TestMethod]
+    public async Task ExecuteImportsAsync_WhenImporterNotFound_ShouldThrowEntityNotFoundException()
+    {
+        await Assert.ThrowsExceptionAsync<EntityNotFoundException>(
+            () => _manager.ExecuteImportsAsync("Unknown.dll", Stream.Null, []));
     }
 }
