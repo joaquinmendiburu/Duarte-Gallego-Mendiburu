@@ -72,4 +72,14 @@ public class ProductImporterManagerTests
         await Assert.ThrowsExceptionAsync<EntityNotFoundException>(
             () => _manager.ExecuteImportsAsync("Unknown.dll", Stream.Null, []));
     }
+
+    [TestMethod]
+    public async Task ExecuteImportsAsync_WhenDllHasNoValidImporter_ShouldThrowEntityNotFoundException()
+    {
+        var noImporterDll = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "DarkKitchen.NoImporterPlugin.dll");
+        File.Copy(noImporterDll, Path.Combine(_tempDir, "DarkKitchen.NoImporterPlugin.dll"));
+
+        await Assert.ThrowsExceptionAsync<EntityNotFoundException>(
+            () => _manager.ExecuteImportsAsync("DarkKitchen.NoImporterPlugin.dll", Stream.Null, []));
+    }
 }
