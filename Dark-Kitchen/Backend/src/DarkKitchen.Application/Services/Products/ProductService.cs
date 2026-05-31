@@ -142,6 +142,18 @@ public class ProductService(
 
     public async Task<IEnumerable<ProductResponse>> ImportProductsAsync(ImportProductsRequest request)
     {
+        ValidateImportRequest(request);
+
+        IEnumerable<ImportedProductData> imports =
+            await _importerExecutor.ExecuteImportsAsync(request.ImporterName, request.DataFile, request.Images);
+
+        ValidateImports(imports);
+
+        return PersistImports(imports);
+    }
+
+    public void ValidateImportRequest(ImportProductsRequest request)
+    {
         if(string.IsNullOrEmpty(request.ImporterName))
         {
             throw new InvalidRequestException("Importer name cannot be empty");
@@ -151,17 +163,19 @@ public class ProductService(
         {
             throw new InvalidRequestException("Data file cannot be null");
         }
+    }
 
-        IEnumerable<ImportedProductData> imports =
-            await _importerExecutor.ExecuteImportsAsync(request.ImporterName, request.DataFile, request.Images);
-
-        var result = new List<ProductResponse>();
-
+    public void ValidateImports(IEnumerable<ImportedProductData> imports)
+    {
         foreach(ImportedProductData import in imports)
         {
             _validator.ValidateForImport(import);
         }
+    }
 
+    public List<ProductResponse> PersistImports(IEnumerable<ImportedProductData> imports)
+    {
+        List<ProductResponse> result = new List<ProductResponse>();
         foreach(ImportedProductData import in imports)
         {
             Product productToAdd = new()
@@ -175,8 +189,8 @@ public class ProductService(
                 IsActive = true
             };
 
-            var added = _productRepository.Add(productToAdd);
-            result.Add(_mapper.Map<ProductResponse>(added));
+            _productRepository.Add(productToAdd);
+            result.Add(_mapper.Map<ProductResponse>(productToAdd));
         }
 
         return result;
