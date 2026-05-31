@@ -155,6 +155,8 @@ public class ProductService(
         IEnumerable<ImportedProductData> imports =
             await _importerExecutor.ExecuteImportsAsync(request.ImporterName, request.DataFile, request.Images);
 
+        var result = new List<ProductResponse>();
+
         foreach(ImportedProductData import in imports)
         {
             Product productToAdd = new()
@@ -168,9 +170,10 @@ public class ProductService(
                 IsActive = true
             };
 
-            _productRepository.Add(productToAdd);
+            var added = _productRepository.Add(productToAdd);
+            result.Add(_mapper.Map<ProductResponse>(added));
         }
 
-        return Enumerable.Empty<ProductResponse>();
+        return result;
     }
 }
