@@ -10,16 +10,16 @@ using Moq;
 namespace DarkKitchen.WebAPI.Tests.Controllers;
 
 [TestClass]
-public class AuthControllerTests
+public class SessionControllerTests
 {
     private Mock<ISessionService> _sessionServiceMock = null!;
-    private AuthController _controller = null!;
+    private SessionController _controller = null!;
 
     [TestInitialize]
     public void Setup()
     {
         _sessionServiceMock = new Mock<ISessionService>();
-        _controller = new AuthController(_sessionServiceMock.Object)
+        _controller = new SessionController(_sessionServiceMock.Object)
         {
             ControllerContext = new ControllerContext
             {
