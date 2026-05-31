@@ -6,9 +6,12 @@ import { environment } from '../../environments/environment';
 export abstract class ApiRepository {
   protected readonly fullEndpoint: string;
 
-  private get jsonHeaders() {
+  private get headers() {
     return {
-      headers: new HttpHeaders({ accept: 'application/json' }),
+      headers: new HttpHeaders({
+        accept: 'application/json',
+        Authorization: `Bearer ${localStorage.getItem('token') ?? ''}`,
+      }),
     };
   }
 
@@ -21,31 +24,31 @@ export abstract class ApiRepository {
 
   protected get<T>(extraPath = '', params?: HttpParams): Observable<T> {
     return this._http
-      .get<T>(`${this.fullEndpoint}${extraPath}`, { ...this.jsonHeaders, params })
+      .get<T>(`${this.fullEndpoint}${extraPath}`, { ...this.headers, params })
       .pipe(retry(3), catchError((e) => this.handleError(e)));
   }
 
   protected post<T>(body: unknown, extraPath = ''): Observable<T> {
     return this._http
-      .post<T>(`${this.fullEndpoint}${extraPath}`, body, this.jsonHeaders)
+      .post<T>(`${this.fullEndpoint}${extraPath}`, body, this.headers)
       .pipe(retry(3), catchError((e) => this.handleError(e)));
   }
 
   protected put<T>(body: unknown, extraPath = ''): Observable<T> {
     return this._http
-      .put<T>(`${this.fullEndpoint}${extraPath}`, body, this.jsonHeaders)
+      .put<T>(`${this.fullEndpoint}${extraPath}`, body, this.headers)
       .pipe(retry(3), catchError((e) => this.handleError(e)));
   }
 
   protected patch<T>(body: unknown, extraPath = ''): Observable<T> {
     return this._http
-      .patch<T>(`${this.fullEndpoint}${extraPath}`, body, this.jsonHeaders)
+      .patch<T>(`${this.fullEndpoint}${extraPath}`, body, this.headers)
       .pipe(retry(3), catchError((e) => this.handleError(e)));
   }
 
   protected delete<T>(extraPath = ''): Observable<T> {
     return this._http
-      .delete<T>(`${this.fullEndpoint}${extraPath}`, this.jsonHeaders)
+      .delete<T>(`${this.fullEndpoint}${extraPath}`, this.headers)
       .pipe(retry(3), catchError((e) => this.handleError(e)));
   }
 
