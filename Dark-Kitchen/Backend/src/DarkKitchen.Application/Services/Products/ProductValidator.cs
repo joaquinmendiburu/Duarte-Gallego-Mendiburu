@@ -32,6 +32,7 @@ public sealed class ProductValidator : ValidatorBase, IProductValidator
         ValidateLength(data.Name, "name", 10, 50);
         ValidateNullOrEmpty(data.Description, "description");
         ValidateLength(data.Description, "description", 20, 500);
+        ValidateNullOrEmpty(data.ProductLine, "productLine");
     }
 
     private void ValidateRequiredFields(CreateProductRequest request)
