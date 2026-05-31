@@ -1,6 +1,7 @@
 using DarkKitchen.Application.DTOs.Product.Request;
 using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Domain.Exceptions;
+using DarkKitchen.Shared;
 
 namespace DarkKitchen.Application.Services.Products;
 
@@ -20,6 +21,11 @@ public sealed class ProductValidator : ValidatorBase, IProductValidator
         ValidateLengthsForUpdate(request);
         ValidateFormatsForUpdate(request);
         ValidatePrice(request.Price);
+    }
+
+    public void ValidateForImport(ImportedProductData data)
+    {
+        throw new NotImplementedException();
     }
 
     private void ValidateRequiredFields(CreateProductRequest request)

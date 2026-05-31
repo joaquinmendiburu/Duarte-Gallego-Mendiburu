@@ -588,4 +588,33 @@ public class ProductServiceTests
         Assert.AreEqual(1, result.Count());
         Assert.AreEqual(expectedResponse.Code, result.First().Code);
     }
+
+    [TestMethod]
+    public async Task ImportProductsAsync_WhenImportedDataIsInvalid_ShouldThrowValidationException()
+    {
+        var importedData = new List<ImportedProductData>
+        {
+            new("AB", "Short", "Too short desc", "Line A", "Category A", 100m)
+        };
+
+        _executorMock
+            .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>(), It.IsAny<IEnumerable<Stream>>()))
+            .ReturnsAsync(importedData);
+
+        _validatorMock
+            .Setup(v => v.ValidateForImport(It.IsAny<ImportedProductData>()))
+            .Throws(new ValidationException("code", "Code is invalid"));
+
+        var request = new ImportProductsRequest
+        {
+            ImporterName = "DarkKitchen.SampleImporter.dll",
+            DataFile = Stream.Null,
+            Images = []
+        };
+
+        await Assert.ThrowsExceptionAsync<ValidationException>(
+            () => _service.ImportProductsAsync(request));
+
+        _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
+    }
 }
