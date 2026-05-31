@@ -159,6 +159,11 @@ public class ProductService(
 
         foreach(ImportedProductData import in imports)
         {
+            _validator.ValidateForImport(import);
+        }
+
+        foreach(ImportedProductData import in imports)
+        {
             Product productToAdd = new()
             {
                 Code = import.Code,
