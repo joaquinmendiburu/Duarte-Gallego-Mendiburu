@@ -401,4 +401,14 @@ public class ProductValidatorTests
 
         Assert.AreEqual("name", ex.Field);
     }
+
+    [TestMethod]
+    public void ValidateForImport_WhenNameIsTooLong_ShouldThrowValidationException()
+    {
+        var data = _validImportData with { Name = new string('A', 51) };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data));
+
+        Assert.AreEqual("name", ex.Field);
+    }
 }
