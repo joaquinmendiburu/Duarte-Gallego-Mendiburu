@@ -371,4 +371,14 @@ public class ProductValidatorTests
 
         Assert.AreEqual("code", ex.Field);
     }
+
+    [TestMethod]
+    public void ValidateForImport_WhenCodeIsNotAlphanumeric_ShouldThrowValidationException()
+    {
+        var data = _validImportData with { Code = "BURG@01" };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data));
+
+        Assert.AreEqual("code", ex.Field);
+    }
 }
