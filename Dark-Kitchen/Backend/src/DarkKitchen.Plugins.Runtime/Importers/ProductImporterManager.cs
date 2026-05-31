@@ -41,9 +41,10 @@ public class ProductImporterManager(string pluginsPath) : IProductImporterLoader
         return types;
     }
 
-    public Task<IEnumerable<ImportedProductData>> ExecuteImportsAsync(
+    public async Task<IEnumerable<ImportedProductData>> ExecuteImportsAsync(
         string importerName, Stream dataFile, IEnumerable<Stream> imageStreams)
     {
+        IEnumerable<ImportedProductData> result = Enumerable.Empty<ImportedProductData>();
         var dllPath = Path.Combine(_pluginsPath, importerName);
 
         if (!File.Exists(dllPath))
@@ -59,6 +60,11 @@ public class ProductImporterManager(string pluginsPath) : IProductImporterLoader
             throw new EntityNotFoundException($"No valid importer found in '{importerName}'");
         }
 
-        return Task.FromResult(Enumerable.Empty<ImportedProductData>());
+        if(Activator.CreateInstance(types[0]) is IProductImporter importer)
+        {
+            result = await importer.ImportProductsAsync(dataFile, imageStreams);
+        }
+
+        return result;
     }
 }
