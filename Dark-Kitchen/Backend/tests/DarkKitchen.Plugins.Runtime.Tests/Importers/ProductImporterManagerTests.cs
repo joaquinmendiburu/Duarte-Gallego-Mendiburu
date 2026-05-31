@@ -82,4 +82,19 @@ public class ProductImporterManagerTests
         await Assert.ThrowsExceptionAsync<EntityNotFoundException>(
             () => _manager.ExecuteImportsAsync("DarkKitchen.NoImporterPlugin.dll", Stream.Null, []));
     }
+
+    [TestMethod]
+    public async Task ExecuteImportsAsync_WhenImporterFound_ShouldReturnImportedData()
+    {
+        var sampleDll = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "DarkKitchen.SampleImporter.dll");
+        File.Copy(sampleDll, Path.Combine(_tempDir, "DarkKitchen.SampleImporter.dll"));
+
+        var json = """[{"Code":"P001","Name":"Product 1","Description":"Desc","ProductLine":"Line A","Category":"Cat A","Price":100}]""";
+        using var dataFile = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(json));
+
+        var result = await _manager.ExecuteImportsAsync("DarkKitchen.SampleImporter.dll", dataFile, []);
+
+        Assert.AreEqual(1, result.Count());
+        Assert.AreEqual("P001", result.First().Code);
+    }
 }
