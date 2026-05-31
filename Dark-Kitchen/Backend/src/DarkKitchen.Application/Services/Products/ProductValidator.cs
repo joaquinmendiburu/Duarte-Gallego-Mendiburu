@@ -25,7 +25,7 @@ public sealed class ProductValidator : ValidatorBase, IProductValidator
 
     public void ValidateForImport(ImportedProductData data)
     {
-        throw new NotImplementedException();
+        ValidateNullOrEmpty(data.Code, "code");
     }
 
     private void ValidateRequiredFields(CreateProductRequest request)
