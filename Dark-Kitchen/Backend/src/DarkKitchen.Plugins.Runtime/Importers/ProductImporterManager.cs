@@ -45,12 +45,18 @@ public class ProductImporterManager(string pluginsPath) : IProductImporterLoader
         string importerName, Stream dataFile, IEnumerable<Stream> imageStreams)
     {
         var dllPath = Path.Combine(_pluginsPath, importerName);
+
+        if (!File.Exists(dllPath))
+        {
+            throw new EntityNotFoundException($"Importer '{importerName}' was not found");
+        }
+
         Assembly assembly = Assembly.LoadFile(dllPath);
         var types = GetImplementationsTypes<IProductImporter>(assembly);
 
         if (!types.Any())
         {
-            throw new EntityNotFoundException("Importer", importerName);
+            throw new EntityNotFoundException($"No valid importer found in '{importerName}'");
         }
 
         return Task.FromResult(Enumerable.Empty<ImportedProductData>());
