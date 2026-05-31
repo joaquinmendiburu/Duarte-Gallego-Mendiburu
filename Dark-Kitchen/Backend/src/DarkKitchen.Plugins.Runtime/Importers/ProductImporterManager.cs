@@ -1,11 +1,13 @@
 using System.Reflection;
 using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
 using DarkKitchen.Plugins.Contracts;
+using DarkKitchen.Shared;
 
 namespace DarkKitchen.Plugins.Runtime.Importers;
 
-public class ProductImporterManager(string pluginsPath) : IProductImporterLoader
+public class ProductImporterManager(string pluginsPath) : IProductImporterLoader, IProductImporterExecutor
 {
     private readonly string _pluginsPath = pluginsPath;
 
@@ -37,5 +39,18 @@ public class ProductImporterManager(string pluginsPath) : IProductImporterLoader
             .ToList();
 
         return types;
+    }
+
+    public Task<IEnumerable<ImportedProductData>> ExecuteImportsAsync(
+        string importerName, Stream dataFile, IEnumerable<Stream> imageStreams)
+    {
+        var dllPath = Path.Combine(_pluginsPath, importerName);
+
+        if (!File.Exists(dllPath))
+        {
+            throw new EntityNotFoundException("Importer", importerName);
+        }
+
+        return Task.FromResult(Enumerable.Empty<ImportedProductData>());
     }
 }
