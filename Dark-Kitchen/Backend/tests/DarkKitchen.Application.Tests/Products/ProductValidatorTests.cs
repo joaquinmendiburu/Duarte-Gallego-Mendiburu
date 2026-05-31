@@ -421,4 +421,14 @@ public class ProductValidatorTests
 
         Assert.AreEqual("description", ex.Field);
     }
+
+    [TestMethod]
+    public void ValidateForImport_WhenDescriptionIsTooShort_ShouldThrowValidationException()
+    {
+        var data = _validImportData with { Description = "Muy corta" };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data));
+
+        Assert.AreEqual("description", ex.Field);
+    }
 }
