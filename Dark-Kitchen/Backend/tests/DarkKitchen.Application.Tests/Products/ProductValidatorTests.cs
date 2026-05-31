@@ -411,4 +411,14 @@ public class ProductValidatorTests
 
         Assert.AreEqual("name", ex.Field);
     }
+
+    [TestMethod]
+    public void ValidateForImport_WhenDescriptionIsEmpty_ShouldThrowValidationException()
+    {
+        var data = _validImportData with { Description = string.Empty };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data));
+
+        Assert.AreEqual("description", ex.Field);
+    }
 }
