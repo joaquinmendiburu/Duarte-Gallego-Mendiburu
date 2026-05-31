@@ -3,7 +3,7 @@ using DarkKitchen.Plugins.Runtime.Importers;
 namespace DarkKitchen.Plugins.Runtime.Tests.Importers;
 
 [TestClass]
-public class ProductImporterLoaderTests
+public class ProductImporterManagerTests
 {
     private string _tempDir = null!;
 
@@ -29,7 +29,7 @@ public class ProductImporterLoaderTests
     [TestMethod]
     public void GetImporters_WhenDirectoryIsEmpty_ShouldReturnEmptyList()
     {
-        var loader = new ProductImporterLoader(_tempDir);
+        var loader = new ProductImporterManager(_tempDir);
 
         var result = loader.GetImporters();
 
@@ -41,14 +41,14 @@ public class ProductImporterLoaderTests
     {
         var sampleDll = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "DarkKitchen.SampleImporter.dll");
         File.Copy(sampleDll, Path.Combine(_tempDir, "DarkKitchen.SampleImporter.dll"));
-        var loader = new ProductImporterLoader(_tempDir);
+        var loader = new ProductImporterManager(_tempDir);
 
         var result = loader.GetImporters().ToList();
 
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual("DarkKitchen.SampleImporter.dll", result[0].DllName);
         Assert.AreEqual("Sample Importer", result[0].Name);
-        Assert.AreEqual("Importador de muestra para tests", result[0].Description);
+        Assert.AreEqual("Imports products from a JSON file", result[0].Description);
     }
 
     [TestMethod]
@@ -56,7 +56,7 @@ public class ProductImporterLoaderTests
     {
         var noImporterDll = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "DarkKitchen.NoImporterPlugin.dll");
         File.Copy(noImporterDll, Path.Combine(_tempDir, "DarkKitchen.NoImporterPlugin.dll"));
-        var loader = new ProductImporterLoader(_tempDir);
+        var loader = new ProductImporterManager(_tempDir);
 
         var result = loader.GetImporters().ToList();
 

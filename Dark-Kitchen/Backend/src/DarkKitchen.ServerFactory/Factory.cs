@@ -74,7 +74,7 @@ public static class Factory
         services.AddScoped<IImageStorage>(_ => new FileSystemImageStorage(storagePath));
 
         var pluginsPath = Path.Combine(Directory.GetCurrentDirectory(), "Plugins");
-        services.AddScoped<IProductImporterLoader>(_ => new ProductImporterLoader(pluginsPath));
+        services.AddScoped<IProductImporterLoader>(_ => new ProductImporterManager(pluginsPath));
         services.AddScoped<IImporterService, ImporterService>();
 
         return services;

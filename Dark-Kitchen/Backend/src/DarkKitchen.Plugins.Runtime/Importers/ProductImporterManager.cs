@@ -5,7 +5,7 @@ using DarkKitchen.Plugins.Contracts;
 
 namespace DarkKitchen.Plugins.Runtime.Importers;
 
-public class ProductImporterLoader(string pluginsPath) : IProductImporterLoader
+public class ProductImporterManager(string pluginsPath) : IProductImporterLoader
 {
     private readonly string _pluginsPath = pluginsPath;
 
