@@ -175,16 +175,6 @@ public class ProductService(
             {
                 throw new EntityAlreadyExistsException("Product", $"Code '{import.Code}'");
             }
-
-            if(!import.ImageFileNames.Any())
-            {
-                throw new ValidationException("images", "At least one image is required");
-            }
-
-            if(import.ImageFileNames.Count() > 3)
-            {
-                throw new ValidationException("images", "A product cannot have more than 3 images");
-            }
         }
     }
 

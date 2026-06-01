@@ -47,7 +47,10 @@ public class ProductValidatorTests
             ProductLine: "Combo burgers",
             Category: "Parrilla",
             Price: 490.00m
-        );
+        )
+        {
+            ImageFileNames = ["img1.jpg"]
+        };
     }
 
     [TestMethod]
@@ -480,6 +483,26 @@ public class ProductValidatorTests
         var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data));
 
         Assert.AreEqual("price", ex.Field);
+    }
+
+    [TestMethod]
+    public void ValidateForImport_WhenImagesIsEmpty_ShouldThrowValidationException()
+    {
+        var data = _validImportData with { ImageFileNames = [] };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data));
+
+        Assert.AreEqual("images", ex.Field);
+    }
+
+    [TestMethod]
+    public void ValidateForImport_WhenImagesExceedsThree_ShouldThrowValidationException()
+    {
+        var data = _validImportData with { ImageFileNames = ["img1.jpg", "img2.jpg", "img3.jpg", "img4.jpg"] };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data));
+
+        Assert.AreEqual("images", ex.Field);
     }
 
     [TestMethod]

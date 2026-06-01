@@ -29,6 +29,7 @@ public sealed class ProductValidator : ValidatorBase, IProductValidator
         ValidateLengthsForImport(data);
         ValidateFormatsForImport(data);
         ValidatePrice(data.Price);
+        ValidateImagesForImport(data);
     }
 
     private void ValidateRequiredFields(CreateProductRequest request)
@@ -100,5 +101,18 @@ public sealed class ProductValidator : ValidatorBase, IProductValidator
     private void ValidateFormatsForImport(ImportedProductData data)
     {
         ValidateRegex(data.Code, "code", "^[a-zA-Z0-9]+$", "Code can only contain letters and numbers");
+    }
+
+    private static void ValidateImagesForImport(ImportedProductData data)
+    {
+        if(!data.ImageFileNames.Any())
+        {
+            throw new ValidationException("images", "At least one image is required");
+        }
+
+        if(data.ImageFileNames.Count() > 3)
+        {
+            throw new ValidationException("images", "A product cannot have more than 3 images");
+        }
     }
 }

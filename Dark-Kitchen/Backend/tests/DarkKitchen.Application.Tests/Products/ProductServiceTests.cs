@@ -662,6 +662,10 @@ public class ProductServiceTests
             .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>()))
             .ReturnsAsync(importedData);
 
+        _validatorMock
+            .Setup(v => v.ValidateForImport(It.Is<ImportedProductData>(d => !d.ImageFileNames.Any())))
+            .Throws(new ValidationException("images", "At least one image is required"));
+
         var request = new ImportProductsRequest
         {
             ImporterName = "DarkKitchen.SampleImporter.dll",
@@ -689,6 +693,10 @@ public class ProductServiceTests
         _executorMock
             .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>()))
             .ReturnsAsync(importedData);
+
+        _validatorMock
+            .Setup(v => v.ValidateForImport(It.Is<ImportedProductData>(d => d.ImageFileNames.Count() > 3)))
+            .Throws(new ValidationException("images", "A product cannot have more than 3 images"));
 
         var request = new ImportProductsRequest
         {
