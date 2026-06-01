@@ -55,13 +55,13 @@ export abstract class ApiRepository {
   // NO setear Content-Type — el browser lo agrega automáticamente con el boundary
   protected postForm<T>(formData: FormData, extraPath = ''): Observable<T> {
     return this._http
-      .post<T>(`${this.fullEndpoint}${extraPath}`, formData)
+      .post<T>(`${this.fullEndpoint}${extraPath}`, formData, this.headers)
       .pipe(retry(3), catchError((e) => this.handleError(e)));
   }
 
   protected patchForm<T>(formData: FormData, extraPath = ''): Observable<T> {
     return this._http
-      .patch<T>(`${this.fullEndpoint}${extraPath}`, formData)
+      .patch<T>(`${this.fullEndpoint}${extraPath}`, formData, this.headers)
       .pipe(retry(3), catchError((e) => this.handleError(e)));
   }
 
