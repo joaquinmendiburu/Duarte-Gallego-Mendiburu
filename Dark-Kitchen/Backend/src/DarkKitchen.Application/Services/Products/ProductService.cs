@@ -147,7 +147,7 @@ public class ProductService(
         IEnumerable<ImportedProductData> imports =
             await _importerExecutor.ExecuteImportsAsync(request.ImporterName, request.DataFile);
 
-        ValidateImports(imports);
+        ValidateImports(imports, request.Images);
 
         return PersistImports(imports);
     }
@@ -165,7 +165,7 @@ public class ProductService(
         }
     }
 
-    public void ValidateImports(IEnumerable<ImportedProductData> imports)
+    public void ValidateImports(IEnumerable<ImportedProductData> imports, IReadOnlyDictionary<string, Stream> images)
     {
         foreach(ImportedProductData import in imports)
         {
@@ -174,6 +174,14 @@ public class ProductService(
             if(_productRepository.Exist(p => p.Code == import.Code))
             {
                 throw new EntityAlreadyExistsException("Product", $"Code '{import.Code}'");
+            }
+
+            foreach(string fileName in import.ImageFileNames)
+            {
+                if(!images.ContainsKey(fileName))
+                {
+                    throw new ValidationException("images", $"Image file '{fileName}' was not found in the uploaded files");
+                }
             }
         }
     }

@@ -540,7 +540,7 @@ public class ProductServiceTests
         {
             ImporterName = "DarkKitchen.SampleImporter.dll",
             DataFile = Stream.Null,
-            Images = new Dictionary<string, Stream>()
+            Images = new Dictionary<string, Stream> { ["img1.jpg"] = Stream.Null, ["img2.jpg"] = Stream.Null }
         };
 
         await _service.ImportProductsAsync(request);
@@ -580,7 +580,7 @@ public class ProductServiceTests
         {
             ImporterName = "DarkKitchen.SampleImporter.dll",
             DataFile = Stream.Null,
-            Images = new Dictionary<string, Stream>()
+            Images = new Dictionary<string, Stream> { ["img1.jpg"] = Stream.Null }
         };
 
         var result = await _service.ImportProductsAsync(request);
