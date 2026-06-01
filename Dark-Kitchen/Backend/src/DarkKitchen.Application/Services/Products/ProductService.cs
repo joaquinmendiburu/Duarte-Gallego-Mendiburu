@@ -175,6 +175,11 @@ public class ProductService(
             {
                 throw new EntityAlreadyExistsException("Product", $"Code '{import.Code}'");
             }
+
+            if(!import.ImageFileNames.Any())
+            {
+                throw new ValidationException("images", "At least one image is required");
+            }
         }
     }
 

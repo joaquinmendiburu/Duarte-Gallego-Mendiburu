@@ -528,8 +528,8 @@ public class ProductServiceTests
     {
         var importedData = new List<ImportedProductData>
         {
-            new("CODE001", "Product 1", "Description 1", "Line A", "Category A", 100m),
-            new("CODE002", "Product 2", "Description 2", "Line B", "Category B", 200m)
+            new("CODE001", "Product 1", "Description 1", "Line A", "Category A", 100m) { ImageFileNames = ["img1.jpg"] },
+            new("CODE002", "Product 2", "Description 2", "Line B", "Category B", 200m) { ImageFileNames = ["img2.jpg"] }
         };
 
         _executorMock
@@ -553,7 +553,7 @@ public class ProductServiceTests
     {
         var importedData = new List<ImportedProductData>
         {
-            new("CODE001", "Product 1", "Description 1", "Line A", "Category A", 100m)
+            new("CODE001", "Product 1", "Description 1", "Line A", "Category A", 100m) { ImageFileNames = ["img1.jpg"] }
         };
 
         var expectedResponse = new ProductResponse
