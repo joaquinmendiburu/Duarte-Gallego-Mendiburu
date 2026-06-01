@@ -5,10 +5,10 @@ namespace DarkKitchen.Domain.States;
 
 public sealed class InTransitState : OrderState
 {
-    public override OrderStatus TransitionTo(OrderStatus target, OrderStatus current)
+    public override OrderStatus TransitionTo(OrderAction action, OrderStatus current)
     {
-        return target is OrderStatus.Delivered or OrderStatus.NotDelivered
-            ? target
-            : throw new InvalidStateTransitionException(target, current);
+        return action is OrderAction.Deliver or OrderAction.NotDeliver
+            ? action == OrderAction.Deliver ? OrderStatus.Delivered : OrderStatus.NotDelivered
+            : throw new InvalidStateTransitionException(action, current);
     }
 }

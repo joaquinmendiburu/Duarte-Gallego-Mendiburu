@@ -39,7 +39,7 @@ public sealed class ExceptionFilterTests
         yield return Case(new Exception("unexpected"), 500, "INTERNAL_ERROR");
         yield return Case(new InvalidRequestException("Product with code BURG001 not found"), 400, "INVALID_REQUEST");
         yield return Case(new InactiveProductException("BURG001"), 409, "INACTIVE_PRODUCT");
-        yield return Case(new InvalidStateTransitionException(OrderStatus.InTransit, OrderStatus.Pending), 409, "INVALID_STATE_TRANSITION");
+        yield return Case(new InvalidStateTransitionException(OrderAction.Dispatch, OrderStatus.Pending), 409, "INVALID_STATE_TRANSITION");
         yield return Case(new ForbiddenOperationException("Only Admin can cancel orders"), 403, "FORBIDDEN");
 
         static object[] Case(Exception ex, int status, string type) => [ex, status, type];

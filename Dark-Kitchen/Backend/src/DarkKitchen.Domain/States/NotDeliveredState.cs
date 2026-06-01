@@ -5,8 +5,8 @@ namespace DarkKitchen.Domain.States;
 
 public sealed class NotDeliveredState : OrderState
 {
-    public override OrderStatus TransitionTo(OrderStatus target, OrderStatus current)
+    public override OrderStatus TransitionTo(OrderAction action, OrderStatus current)
     {
-        throw new InvalidStateTransitionException(target, current);
+        throw new InvalidStateTransitionException(action, current);
     }
 }
