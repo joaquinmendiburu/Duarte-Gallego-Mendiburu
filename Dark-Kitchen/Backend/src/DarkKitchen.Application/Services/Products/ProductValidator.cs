@@ -25,15 +25,9 @@ public sealed class ProductValidator : ValidatorBase, IProductValidator
 
     public void ValidateForImport(ImportedProductData data)
     {
-        ValidateNullOrEmpty(data.Code, "code");
-        ValidateLength(data.Code, "code", 5, 20);
-        ValidateRegex(data.Code, "code", "^[a-zA-Z0-9]+$", "Code can only contain letters and numbers");
-        ValidateNullOrEmpty(data.Name, "name");
-        ValidateLength(data.Name, "name", 10, 50);
-        ValidateNullOrEmpty(data.Description, "description");
-        ValidateLength(data.Description, "description", 20, 500);
-        ValidateNullOrEmpty(data.ProductLine, "productLine");
-        ValidateNullOrEmpty(data.Category, "category");
+        ValidateRequiredFieldsForImport(data);
+        ValidateLengthsForImport(data);
+        ValidateFormatsForImport(data);
         ValidatePrice(data.Price);
     }
 
@@ -85,5 +79,26 @@ public sealed class ProductValidator : ValidatorBase, IProductValidator
         {
             throw new ValidationException("price", "Price must be greater than 0");
         }
+    }
+
+    private void ValidateRequiredFieldsForImport(ImportedProductData data)
+    {
+        ValidateNullOrEmpty(data.Code, "code");
+        ValidateNullOrEmpty(data.Name, "name");
+        ValidateNullOrEmpty(data.Description, "description");
+        ValidateNullOrEmpty(data.ProductLine, "productLine");
+        ValidateNullOrEmpty(data.Category, "category");
+    }
+
+    private void ValidateLengthsForImport(ImportedProductData data)
+    {
+        ValidateLength(data.Code, "code", 5, 20);
+        ValidateLength(data.Name, "name", 10, 50);
+        ValidateLength(data.Description, "description", 20, 500);
+    }
+
+    private void ValidateFormatsForImport(ImportedProductData data)
+    {
+        ValidateRegex(data.Code, "code", "^[a-zA-Z0-9]+$", "Code can only contain letters and numbers");
     }
 }
