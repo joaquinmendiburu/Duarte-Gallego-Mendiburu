@@ -617,4 +617,33 @@ public class ProductServiceTests
 
         _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
     }
+
+    [TestMethod]
+    public async Task ImportProductsAsync_WhenImportedProductCodeAlreadyExists_ShouldThrowEntityAlreadyExistsException()
+    {
+        var importedData = new List<ImportedProductData>
+        {
+            new("CODE001", "Product One Name", "Description long enough for validation", "Line A", "Category A", 100m)
+        };
+
+        _executorMock
+            .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>(), It.IsAny<IEnumerable<Stream>>()))
+            .ReturnsAsync(importedData);
+
+        _productRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(true);
+
+        var request = new ImportProductsRequest
+        {
+            ImporterName = "DarkKitchen.SampleImporter.dll",
+            DataFile = Stream.Null,
+            Images = []
+        };
+
+        await Assert.ThrowsExceptionAsync<EntityAlreadyExistsException>(
+            () => _service.ImportProductsAsync(request));
+
+        _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
+    }
 }
