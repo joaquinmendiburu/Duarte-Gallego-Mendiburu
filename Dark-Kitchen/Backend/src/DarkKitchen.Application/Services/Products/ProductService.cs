@@ -170,12 +170,18 @@ public class ProductService(
         foreach(ImportedProductData import in imports)
         {
             _validator.ValidateForImport(import);
+
+            if(_productRepository.Exist(p => p.Code == import.Code))
+            {
+                throw new EntityAlreadyExistsException("Product", $"Code '{import.Code}'");
+            }
         }
     }
 
     public List<ProductResponse> PersistImports(IEnumerable<ImportedProductData> imports)
     {
         List<ProductResponse> result = new List<ProductResponse>();
+
         foreach(ImportedProductData import in imports)
         {
             Product productToAdd = new()
