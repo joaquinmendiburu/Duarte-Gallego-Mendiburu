@@ -24,7 +24,7 @@ public class ProductImporterManagerTests
         {
             Directory.Delete(_tempDir, recursive: true);
         }
-        catch (UnauthorizedAccessException)
+        catch(UnauthorizedAccessException)
         {
         }
     }

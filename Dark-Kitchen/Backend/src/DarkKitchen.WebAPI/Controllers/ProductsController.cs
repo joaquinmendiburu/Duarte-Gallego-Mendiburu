@@ -66,7 +66,7 @@ public class ProductsController(IProductService productService) : DarkKitchenCon
                 ImporterName = importerName,
                 DataFile = dataFile.OpenReadStream(),
                 Images = images?.ToDictionary(i => i.FileName, i => i.OpenReadStream())
-                         ?? new Dictionary<string, Stream>()
+                         ?? []
             });
         return Ok(result);
     }

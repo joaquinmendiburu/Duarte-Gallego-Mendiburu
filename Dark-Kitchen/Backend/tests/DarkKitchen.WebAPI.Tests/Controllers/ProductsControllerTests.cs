@@ -4,7 +4,6 @@ using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.WebAPI.Controllers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.CodeAnalysis;
 using Moq;
 
 namespace DarkKitchen.WebAPI.Tests.Controllers;

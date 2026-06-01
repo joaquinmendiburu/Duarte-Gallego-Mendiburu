@@ -180,7 +180,7 @@ public class ProductService(
 
     public async Task<List<ProductResponse>> PersistImports(IEnumerable<ImportedProductData> imports, IReadOnlyDictionary<string, Stream> images)
     {
-        List<ProductResponse> result = new List<ProductResponse>();
+        List<ProductResponse> result = [];
 
         foreach(ImportedProductData import in imports)
         {

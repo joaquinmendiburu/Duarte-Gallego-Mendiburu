@@ -22,7 +22,7 @@ public class ImporterServiceTests
     [TestMethod]
     public void GetImporters_WhenCalled_ShouldCallLoader()
     {
-        _loaderMock.Setup(l => l.GetImporters()).Returns(new List<Importer>());
+        _loaderMock.Setup(l => l.GetImporters()).Returns([]);
 
         _service.GetImporters();
 

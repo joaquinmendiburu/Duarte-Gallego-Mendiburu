@@ -15,13 +15,13 @@ public class ProductImporterManager(string pluginsPath) : IProductImporterLoader
     {
         var importers = new List<Importer>();
 
-        foreach (var dll in Directory.GetFiles(_pluginsPath, "*.dll"))
+        foreach(var dll in Directory.GetFiles(_pluginsPath, "*.dll"))
         {
-            Assembly assembly = Assembly.LoadFile(dll);
+            var assembly = Assembly.LoadFile(dll);
             var implementationTypes = GetImplementationsTypes<IProductImporter>(assembly);
-            foreach (var type in implementationTypes)
+            foreach(var type in implementationTypes)
             {
-                if (Activator.CreateInstance(type) is IProductImporter importer)
+                if(Activator.CreateInstance(type) is IProductImporter importer)
                 {
                     importers.Add(new Importer(Path.GetFileName(dll), importer.Name, importer.Description));
                 }
@@ -47,15 +47,15 @@ public class ProductImporterManager(string pluginsPath) : IProductImporterLoader
         IEnumerable<ImportedProductData> result = Enumerable.Empty<ImportedProductData>();
         var dllPath = Path.Combine(_pluginsPath, Path.GetFileName(importerName));
 
-        if (!File.Exists(dllPath))
+        if(!File.Exists(dllPath))
         {
             throw new EntityNotFoundException($"Importer '{importerName}' was not found");
         }
 
-        Assembly assembly = Assembly.LoadFile(dllPath);
+        var assembly = Assembly.LoadFile(dllPath);
         var types = GetImplementationsTypes<IProductImporter>(assembly);
 
-        if (!types.Any())
+        if(!types.Any())
         {
             throw new EntityNotFoundException($"No valid importer found in '{importerName}'");
         }
