@@ -6,5 +6,5 @@ public interface IProductImporter
 {
     string Name { get; }
     string Description { get; }
-    Task<IEnumerable<ImportedProductData>> ImportProductsAsync(Stream dataFile, IEnumerable<Stream> images);
+    Task<IEnumerable<ImportedProductData>> ImportProductsAsync(Stream dataFile);
 }

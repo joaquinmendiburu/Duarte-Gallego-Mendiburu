@@ -24,8 +24,21 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\samples\DarkKitchen.SampleImporter\DarkKitchen.SampleImporter.csproj" />
-    <ProjectReference Include="..\..\samples\DarkKitchen.NoImporterPlugin\DarkKitchen.NoImporterPlugin.csproj" />
+    <ProjectReference Include="..\..\samples\DarkKitchen.SampleImporter\DarkKitchen.SampleImporter.csproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+    <ProjectReference Include="..\..\samples\DarkKitchen.NoImporterPlugin\DarkKitchen.NoImporterPlugin.csproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
   </ItemGroup>
+
+  <Target Name="CopyPluginDlls" AfterTargets="Build">
+    <Copy SourceFiles="..\..\samples\DarkKitchen.SampleImporter\bin\$(Configuration)\$(TargetFramework)\DarkKitchen.SampleImporter.dll"
+          DestinationFolder="$(OutputPath)"
+          SkipUnchangedFiles="true" />
+    <Copy SourceFiles="..\..\samples\DarkKitchen.NoImporterPlugin\bin\$(Configuration)\$(TargetFramework)\DarkKitchen.NoImporterPlugin.dll"
+          DestinationFolder="$(OutputPath)"
+          SkipUnchangedFiles="true" />
+  </Target>
 
 </Project>

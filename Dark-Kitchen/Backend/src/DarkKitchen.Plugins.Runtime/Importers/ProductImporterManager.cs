@@ -42,7 +42,7 @@ public class ProductImporterManager(string pluginsPath) : IProductImporterLoader
     }
 
     public async Task<IEnumerable<ImportedProductData>> ExecuteImportsAsync(
-        string importerName, Stream dataFile, IEnumerable<Stream> imageStreams)
+        string importerName, Stream dataFile)
     {
         IEnumerable<ImportedProductData> result = Enumerable.Empty<ImportedProductData>();
         var dllPath = Path.Combine(_pluginsPath, Path.GetFileName(importerName));
@@ -62,7 +62,7 @@ public class ProductImporterManager(string pluginsPath) : IProductImporterLoader
 
         if(Activator.CreateInstance(types[0]) is IProductImporter importer)
         {
-            result = await importer.ImportProductsAsync(dataFile, imageStreams);
+            result = await importer.ImportProductsAsync(dataFile);
         }
 
         return result;

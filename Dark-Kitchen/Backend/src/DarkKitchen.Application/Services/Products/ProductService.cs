@@ -145,7 +145,7 @@ public class ProductService(
         ValidateImportRequest(request);
 
         IEnumerable<ImportedProductData> imports =
-            await _importerExecutor.ExecuteImportsAsync(request.ImporterName, request.DataFile, request.Images);
+            await _importerExecutor.ExecuteImportsAsync(request.ImporterName, request.DataFile);
 
         ValidateImports(imports);
 

@@ -487,7 +487,7 @@ public class ProductServiceTests
         {
             ImporterName = string.Empty,
             DataFile = Stream.Null,
-            Images = []
+            Images = new Dictionary<string, Stream>()
         };
 
         await Assert.ThrowsExceptionAsync<InvalidRequestException>(
@@ -501,7 +501,7 @@ public class ProductServiceTests
         {
             ImporterName = "DarkKitchen.SampleImporter.dll",
             DataFile = null!,
-            Images = []
+            Images = new Dictionary<string, Stream>()
         };
 
         await Assert.ThrowsExceptionAsync<InvalidRequestException>(
@@ -515,12 +515,12 @@ public class ProductServiceTests
         {
             ImporterName = "DarkKitchen.SampleImporter.dll",
             DataFile = Stream.Null,
-            Images = []
+            Images = new Dictionary<string, Stream>()
         };
 
         await _service.ImportProductsAsync(request);
 
-        _executorMock.Verify(e => e.ExecuteImportsAsync(request.ImporterName, request.DataFile, request.Images), Times.Once);
+        _executorMock.Verify(e => e.ExecuteImportsAsync(request.ImporterName, request.DataFile), Times.Once);
     }
 
     [TestMethod]
@@ -533,14 +533,14 @@ public class ProductServiceTests
         };
 
         _executorMock
-            .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>(), It.IsAny<IEnumerable<Stream>>()))
+            .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>()))
             .ReturnsAsync(importedData);
 
         var request = new ImportProductsRequest
         {
             ImporterName = "DarkKitchen.SampleImporter.dll",
             DataFile = Stream.Null,
-            Images = []
+            Images = new Dictionary<string, Stream>()
         };
 
         await _service.ImportProductsAsync(request);
@@ -569,7 +569,7 @@ public class ProductServiceTests
         };
 
         _executorMock
-            .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>(), It.IsAny<IEnumerable<Stream>>()))
+            .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>()))
             .ReturnsAsync(importedData);
 
         _mapperMock
@@ -580,7 +580,7 @@ public class ProductServiceTests
         {
             ImporterName = "DarkKitchen.SampleImporter.dll",
             DataFile = Stream.Null,
-            Images = []
+            Images = new Dictionary<string, Stream>()
         };
 
         var result = await _service.ImportProductsAsync(request);
@@ -598,7 +598,7 @@ public class ProductServiceTests
         };
 
         _executorMock
-            .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>(), It.IsAny<IEnumerable<Stream>>()))
+            .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>()))
             .ReturnsAsync(importedData);
 
         _validatorMock
@@ -609,7 +609,7 @@ public class ProductServiceTests
         {
             ImporterName = "DarkKitchen.SampleImporter.dll",
             DataFile = Stream.Null,
-            Images = []
+            Images = new Dictionary<string, Stream>()
         };
 
         await Assert.ThrowsExceptionAsync<ValidationException>(
@@ -627,7 +627,7 @@ public class ProductServiceTests
         };
 
         _executorMock
-            .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>(), It.IsAny<IEnumerable<Stream>>()))
+            .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>()))
             .ReturnsAsync(importedData);
 
         _productRepositoryMock
@@ -638,7 +638,7 @@ public class ProductServiceTests
         {
             ImporterName = "DarkKitchen.SampleImporter.dll",
             DataFile = Stream.Null,
-            Images = []
+            Images = new Dictionary<string, Stream>()
         };
 
         await Assert.ThrowsExceptionAsync<EntityAlreadyExistsException>(
