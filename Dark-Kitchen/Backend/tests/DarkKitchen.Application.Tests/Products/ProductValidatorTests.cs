@@ -46,8 +46,7 @@ public class ProductValidatorTests
             Description: "Hamburguesa doble con papas fritas y bebida a elección",
             ProductLine: "Combo burgers",
             Category: "Parrilla",
-            Price: 490.00m
-        )
+            Price: 490.00m)
         {
             ImageFileNames = ["img1.jpg"]
         };
