@@ -674,4 +674,32 @@ public class ProductServiceTests
 
         _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
     }
+
+    [TestMethod]
+    public async Task ImportProductsAsync_WhenImportedProductHasMoreThanThreeImages_ShouldThrowValidationException()
+    {
+        var importedData = new List<ImportedProductData>
+        {
+            new("CODE01", "Product One Name", "Description long enough for validation", "Line A", "Category A", 100m)
+            {
+                ImageFileNames = ["img1.jpg", "img2.jpg", "img3.jpg", "img4.jpg"]
+            }
+        };
+
+        _executorMock
+            .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>()))
+            .ReturnsAsync(importedData);
+
+        var request = new ImportProductsRequest
+        {
+            ImporterName = "DarkKitchen.SampleImporter.dll",
+            DataFile = Stream.Null,
+            Images = new Dictionary<string, Stream>()
+        };
+
+        await Assert.ThrowsExceptionAsync<ValidationException>(
+            () => _service.ImportProductsAsync(request));
+
+        _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
+    }
 }
