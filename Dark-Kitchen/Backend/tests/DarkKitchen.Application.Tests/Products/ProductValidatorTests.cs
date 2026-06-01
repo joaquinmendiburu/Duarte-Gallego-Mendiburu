@@ -350,7 +350,7 @@ public class ProductValidatorTests
     {
         var data = _validImportData with { Code = string.Empty };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data, new Dictionary<string, Stream>()));
 
         Assert.AreEqual("code", ex.Field);
     }
@@ -360,7 +360,7 @@ public class ProductValidatorTests
     {
         var data = _validImportData with { Code = "BUR" };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data, new Dictionary<string, Stream>()));
 
         Assert.AreEqual("code", ex.Field);
     }
@@ -370,7 +370,7 @@ public class ProductValidatorTests
     {
         var data = _validImportData with { Code = "BURG001BURG001BURG001X" };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data, new Dictionary<string, Stream>()));
 
         Assert.AreEqual("code", ex.Field);
     }
@@ -380,7 +380,7 @@ public class ProductValidatorTests
     {
         var data = _validImportData with { Code = "BURG@01" };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data, new Dictionary<string, Stream>()));
 
         Assert.AreEqual("code", ex.Field);
     }
@@ -390,7 +390,7 @@ public class ProductValidatorTests
     {
         var data = _validImportData with { Name = string.Empty };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data, new Dictionary<string, Stream>()));
 
         Assert.AreEqual("name", ex.Field);
     }
@@ -400,7 +400,7 @@ public class ProductValidatorTests
     {
         var data = _validImportData with { Name = "Burger" };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data, new Dictionary<string, Stream>()));
 
         Assert.AreEqual("name", ex.Field);
     }
@@ -410,7 +410,7 @@ public class ProductValidatorTests
     {
         var data = _validImportData with { Name = new string('A', 51) };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data, new Dictionary<string, Stream>()));
 
         Assert.AreEqual("name", ex.Field);
     }
@@ -420,7 +420,7 @@ public class ProductValidatorTests
     {
         var data = _validImportData with { Description = string.Empty };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data, new Dictionary<string, Stream>()));
 
         Assert.AreEqual("description", ex.Field);
     }
@@ -430,7 +430,7 @@ public class ProductValidatorTests
     {
         var data = _validImportData with { Description = "Muy corta" };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data, new Dictionary<string, Stream>()));
 
         Assert.AreEqual("description", ex.Field);
     }
@@ -440,7 +440,7 @@ public class ProductValidatorTests
     {
         var data = _validImportData with { Description = new string('A', 501) };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data, new Dictionary<string, Stream>()));
 
         Assert.AreEqual("description", ex.Field);
     }
@@ -450,7 +450,7 @@ public class ProductValidatorTests
     {
         var data = _validImportData with { ProductLine = string.Empty };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data, new Dictionary<string, Stream>()));
 
         Assert.AreEqual("productLine", ex.Field);
     }
@@ -460,7 +460,7 @@ public class ProductValidatorTests
     {
         var data = _validImportData with { Category = string.Empty };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data, new Dictionary<string, Stream>()));
 
         Assert.AreEqual("category", ex.Field);
     }
@@ -470,7 +470,7 @@ public class ProductValidatorTests
     {
         var data = _validImportData with { Price = 0m };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data, new Dictionary<string, Stream>()));
 
         Assert.AreEqual("price", ex.Field);
     }
@@ -480,7 +480,7 @@ public class ProductValidatorTests
     {
         var data = _validImportData with { Price = -1m };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data, new Dictionary<string, Stream>()));
 
         Assert.AreEqual("price", ex.Field);
     }
@@ -490,7 +490,7 @@ public class ProductValidatorTests
     {
         var data = _validImportData with { ImageFileNames = [] };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data, new Dictionary<string, Stream>()));
 
         Assert.AreEqual("images", ex.Field);
     }
@@ -500,7 +500,17 @@ public class ProductValidatorTests
     {
         var data = _validImportData with { ImageFileNames = ["img1.jpg", "img2.jpg", "img3.jpg", "img4.jpg"] };
 
-        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data));
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data, new Dictionary<string, Stream>()));
+
+        Assert.AreEqual("images", ex.Field);
+    }
+
+    [TestMethod]
+    public void ValidateForImport_WhenImageFilenameNotFoundInDictionary_ShouldThrowValidationException()
+    {
+        var images = new Dictionary<string, Stream>();
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(_validImportData, images));
 
         Assert.AreEqual("images", ex.Field);
     }
@@ -508,6 +518,7 @@ public class ProductValidatorTests
     [TestMethod]
     public void ValidateForImport_WhenValidData_ShouldNotThrow()
     {
-        _validator.ValidateForImport(_validImportData);
+        var images = new Dictionary<string, Stream> { ["img1.jpg"] = Stream.Null };
+        _validator.ValidateForImport(_validImportData, images);
     }
 }

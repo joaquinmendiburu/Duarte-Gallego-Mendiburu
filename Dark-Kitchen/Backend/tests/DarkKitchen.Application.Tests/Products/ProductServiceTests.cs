@@ -602,7 +602,7 @@ public class ProductServiceTests
             .ReturnsAsync(importedData);
 
         _validatorMock
-            .Setup(v => v.ValidateForImport(It.IsAny<ImportedProductData>()))
+            .Setup(v => v.ValidateForImport(It.IsAny<ImportedProductData>(), It.IsAny<IReadOnlyDictionary<string, Stream>>()))
             .Throws(new ValidationException("code", "Code is invalid"));
 
         var request = new ImportProductsRequest
@@ -663,7 +663,7 @@ public class ProductServiceTests
             .ReturnsAsync(importedData);
 
         _validatorMock
-            .Setup(v => v.ValidateForImport(It.Is<ImportedProductData>(d => !d.ImageFileNames.Any())))
+            .Setup(v => v.ValidateForImport(It.Is<ImportedProductData>(d => !d.ImageFileNames.Any()), It.IsAny<IReadOnlyDictionary<string, Stream>>()))
             .Throws(new ValidationException("images", "At least one image is required"));
 
         var request = new ImportProductsRequest
@@ -695,7 +695,7 @@ public class ProductServiceTests
             .ReturnsAsync(importedData);
 
         _validatorMock
-            .Setup(v => v.ValidateForImport(It.Is<ImportedProductData>(d => d.ImageFileNames.Count() > 3)))
+            .Setup(v => v.ValidateForImport(It.Is<ImportedProductData>(d => d.ImageFileNames.Count() > 3), It.IsAny<IReadOnlyDictionary<string, Stream>>()))
             .Throws(new ValidationException("images", "A product cannot have more than 3 images"));
 
         var request = new ImportProductsRequest
@@ -727,7 +727,10 @@ public class ProductServiceTests
             .ReturnsAsync(importedData);
 
         _validatorMock
-            .Setup(v => v.ValidateForImport(It.IsAny<ImportedProductData>()));
+            .Setup(v => v.ValidateForImport(
+                It.IsAny<ImportedProductData>(),
+                It.Is<IReadOnlyDictionary<string, Stream>>(d => !d.ContainsKey("img1.jpg"))))
+            .Throws(new ValidationException("images", "Image file 'img1.jpg' was not found in the uploaded files"));
 
         var request = new ImportProductsRequest
         {

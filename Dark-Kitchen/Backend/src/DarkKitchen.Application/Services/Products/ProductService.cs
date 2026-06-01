@@ -169,19 +169,11 @@ public class ProductService(
     {
         foreach(ImportedProductData import in imports)
         {
-            _validator.ValidateForImport(import);
+            _validator.ValidateForImport(import, images);
 
             if(_productRepository.Exist(p => p.Code == import.Code))
             {
                 throw new EntityAlreadyExistsException("Product", $"Code '{import.Code}'");
-            }
-
-            foreach(string fileName in import.ImageFileNames)
-            {
-                if(!images.ContainsKey(fileName))
-                {
-                    throw new ValidationException("images", $"Image file '{fileName}' was not found in the uploaded files");
-                }
             }
         }
     }

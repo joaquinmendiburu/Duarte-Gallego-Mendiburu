@@ -23,13 +23,14 @@ public sealed class ProductValidator : ValidatorBase, IProductValidator
         ValidatePrice(request.Price);
     }
 
-    public void ValidateForImport(ImportedProductData data)
+    public void ValidateForImport(ImportedProductData data, IReadOnlyDictionary<string, Stream> images)
     {
         ValidateRequiredFieldsForImport(data);
         ValidateLengthsForImport(data);
         ValidateFormatsForImport(data);
         ValidatePrice(data.Price);
         ValidateImagesForImport(data);
+        ValidateImagesExistence(data, images);
     }
 
     private void ValidateRequiredFields(CreateProductRequest request)
@@ -113,6 +114,17 @@ public sealed class ProductValidator : ValidatorBase, IProductValidator
         if(data.ImageFileNames.Count() > 3)
         {
             throw new ValidationException("images", "A product cannot have more than 3 images");
+        }
+    }
+
+    private static void ValidateImagesExistence(ImportedProductData data, IReadOnlyDictionary<string, Stream> images)
+    {
+        foreach(var fileName in data.ImageFileNames)
+        {
+            if(!images.ContainsKey(fileName))
+            {
+                throw new ValidationException("images", $"Image file '{fileName}' was not found in the uploaded files");
+            }
         }
     }
 }

@@ -7,5 +7,5 @@ public interface IProductValidator
 {
     void ValidateForCreation(CreateProductRequest request);
     void ValidateForUpdate(UpdateProductRequest request);
-    void ValidateForImport(ImportedProductData data);
+    void ValidateForImport(ImportedProductData data, IReadOnlyDictionary<string, Stream> images);
 }
