@@ -198,7 +198,7 @@ public class ProductService(
             var productImages = new List<ProductImage>();
             var fileNames = import.ImageFileNames.ToList();
 
-            for(int i = 0; i < fileNames.Count; i++)
+            for(var i = 0; i < fileNames.Count; i++)
             {
                 var path = await _imageStorage.Save(productToAdd.Id, i + 1, images[fileNames[i]]);
                 productImages.Add(new ProductImage { ProductId = productToAdd.Id, Index = i + 1, FilePath = path });
