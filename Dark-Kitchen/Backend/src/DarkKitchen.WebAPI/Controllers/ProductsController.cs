@@ -53,17 +53,20 @@ public class ProductsController(IProductService productService) : DarkKitchenCon
     }
 
     [HttpPost("imports")]
+    [ValidateProductImages]
     [AuthorizationFilter(Permission.ImportProducts)]
     public async Task<IActionResult> ImportProducts(
         [FromForm] string importerName,
         [FromForm] IFormFile dataFile,
-        [FromForm] IFormFile[]? images)
+        [FromForm] IReadOnlyList<IFormFile>? images)
     {
         var result = await _productService.ImportProductsAsync(
             new ImportProductsRequest
             {
                 ImporterName = importerName,
-                DataFile = dataFile.OpenReadStream()
+                DataFile = dataFile.OpenReadStream(),
+                Images = images?.ToDictionary(i => i.FileName, i => i.OpenReadStream())
+                         ?? new Dictionary<string, Stream>()
             });
         return Ok(result);
     }
