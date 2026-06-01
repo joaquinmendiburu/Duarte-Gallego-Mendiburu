@@ -75,6 +75,7 @@ public static class Factory
 
         var pluginsPath = Path.Combine(Directory.GetCurrentDirectory(), "Plugins");
         services.AddScoped<IProductImporterLoader>(_ => new ProductImporterManager(pluginsPath));
+        services.AddScoped<IProductImporterExecutor>(_ => new ProductImporterManager(pluginsPath));
         services.AddScoped<IImporterService, ImporterService>();
 
         return services;
