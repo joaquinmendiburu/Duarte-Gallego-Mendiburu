@@ -19,4 +19,21 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <Target Name="CopyPluginDlls" AfterTargets="Build">
+    <MSBuild Projects="..\..\samples\DarkKitchen.SampleImporter\DarkKitchen.SampleImporter.csproj"
+             Properties="Configuration=$(Configuration)" />
+    <MakeDir Directories="$(OutputPath)Plugins" />
+    <Copy SourceFiles="..\..\samples\DarkKitchen.SampleImporter\bin\$(Configuration)\$(TargetFramework)\DarkKitchen.SampleImporter.dll"
+          DestinationFolder="$(OutputPath)Plugins" SkipUnchangedFiles="true" />
+  </Target>
+
+  <Target Name="IncludePluginsInPublish" BeforeTargets="PrepareForPublish">
+    <ItemGroup>
+      <ResolvedFileToPublish Include="$(OutputPath)Plugins\DarkKitchen.SampleImporter.dll">
+        <RelativePath>Plugins\DarkKitchen.SampleImporter.dll</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+
 </Project>
