@@ -471,4 +471,20 @@ public class ProductValidatorTests
 
         Assert.AreEqual("price", ex.Field);
     }
+
+    [TestMethod]
+    public void ValidateForImport_WhenPriceIsNegative_ShouldThrowValidationException()
+    {
+        var data = _validImportData with { Price = -1m };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data));
+
+        Assert.AreEqual("price", ex.Field);
+    }
+
+    [TestMethod]
+    public void ValidateForImport_WhenValidData_ShouldNotThrow()
+    {
+        _validator.ValidateForImport(_validImportData);
+    }
 }
