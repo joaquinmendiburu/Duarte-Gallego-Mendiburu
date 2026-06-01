@@ -744,4 +744,35 @@ public class ProductServiceTests
 
         _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
     }
+
+    [TestMethod]
+    public async Task ImportProductsAsync_WhenImagesAreValid_ShouldPersistImagesToStorage()
+    {
+        var importedData = new List<ImportedProductData>
+        {
+            new("CODE01", "Product One Name", "Description long enough for validation", "Line A", "Category A", 100m)
+            {
+                ImageFileNames = ["img1.jpg", "img2.jpg"]
+            }
+        };
+
+        _executorMock
+            .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>()))
+            .ReturnsAsync(importedData);
+
+        var request = new ImportProductsRequest
+        {
+            ImporterName = "DarkKitchen.SampleImporter.dll",
+            DataFile = Stream.Null,
+            Images = new Dictionary<string, Stream>
+            {
+                ["img1.jpg"] = Stream.Null,
+                ["img2.jpg"] = Stream.Null
+            }
+        };
+
+        await _service.ImportProductsAsync(request);
+
+        _imageStorageMock.Verify(s => s.Save(It.IsAny<Guid>(), It.IsAny<int>(), It.IsAny<Stream>()), Times.Exactly(2));
+    }
 }
