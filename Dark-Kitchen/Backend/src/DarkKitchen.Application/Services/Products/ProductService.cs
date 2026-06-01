@@ -180,6 +180,11 @@ public class ProductService(
             {
                 throw new ValidationException("images", "At least one image is required");
             }
+
+            if(import.ImageFileNames.Count() > 3)
+            {
+                throw new ValidationException("images", "A product cannot have more than 3 images");
+            }
         }
     }
 
