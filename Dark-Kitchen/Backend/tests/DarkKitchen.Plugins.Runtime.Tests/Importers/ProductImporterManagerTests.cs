@@ -97,4 +97,22 @@ public class ProductImporterManagerTests
         Assert.AreEqual(1, result.Count());
         Assert.AreEqual("P001", result.First().Code);
     }
+
+    [TestMethod]
+    public async Task ExecuteImportsAsync_WhenImporterNameContainsPathTraversal_ShouldThrowEntityNotFoundException()
+    {
+        var outsidePath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.dll");
+        var sourceDll = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "DarkKitchen.SampleImporter.dll");
+        File.Copy(sourceDll, outsidePath);
+
+        try
+        {
+            await Assert.ThrowsExceptionAsync<EntityNotFoundException>(
+                () => _manager.ExecuteImportsAsync(outsidePath, Stream.Null, []));
+        }
+        finally
+        {
+            File.Delete(outsidePath);
+        }
+    }
 }
