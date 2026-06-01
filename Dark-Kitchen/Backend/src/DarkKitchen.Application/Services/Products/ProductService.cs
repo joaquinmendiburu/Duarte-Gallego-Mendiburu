@@ -149,7 +149,7 @@ public class ProductService(
 
         ValidateImports(imports, request.Images);
 
-        return PersistImports(imports);
+        return await PersistImports(imports, request.Images);
     }
 
     public void ValidateImportRequest(ImportProductsRequest request)
@@ -178,7 +178,7 @@ public class ProductService(
         }
     }
 
-    public List<ProductResponse> PersistImports(IEnumerable<ImportedProductData> imports)
+    public async Task<List<ProductResponse>> PersistImports(IEnumerable<ImportedProductData> imports, IReadOnlyDictionary<string, Stream> images)
     {
         List<ProductResponse> result = new List<ProductResponse>();
 
@@ -195,6 +195,16 @@ public class ProductService(
                 IsActive = true
             };
 
+            var productImages = new List<ProductImage>();
+            var fileNames = import.ImageFileNames.ToList();
+
+            for(int i = 0; i < fileNames.Count; i++)
+            {
+                var path = await _imageStorage.Save(productToAdd.Id, i + 1, images[fileNames[i]]);
+                productImages.Add(new ProductImage { ProductId = productToAdd.Id, Index = i + 1, FilePath = path });
+            }
+
+            productToAdd.Images = productImages;
             _productRepository.Add(productToAdd);
             result.Add(_mapper.Map<ProductResponse>(productToAdd));
         }
