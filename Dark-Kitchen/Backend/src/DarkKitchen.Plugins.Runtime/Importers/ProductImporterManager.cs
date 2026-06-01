@@ -45,7 +45,7 @@ public class ProductImporterManager(string pluginsPath) : IProductImporterLoader
         string importerName, Stream dataFile, IEnumerable<Stream> imageStreams)
     {
         IEnumerable<ImportedProductData> result = Enumerable.Empty<ImportedProductData>();
-        var dllPath = Path.Combine(_pluginsPath, importerName);
+        var dllPath = Path.Combine(_pluginsPath, Path.GetFileName(importerName));
 
         if (!File.Exists(dllPath))
         {
