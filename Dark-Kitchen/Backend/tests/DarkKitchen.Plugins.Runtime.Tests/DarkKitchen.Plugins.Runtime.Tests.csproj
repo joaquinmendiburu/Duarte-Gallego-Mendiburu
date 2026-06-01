@@ -26,9 +26,11 @@
   <ItemGroup>
     <ProjectReference Include="..\..\samples\DarkKitchen.SampleImporter\DarkKitchen.SampleImporter.csproj">
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <SetConfiguration>Configuration=$(Configuration)</SetConfiguration>
     </ProjectReference>
     <ProjectReference Include="..\..\samples\DarkKitchen.NoImporterPlugin\DarkKitchen.NoImporterPlugin.csproj">
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <SetConfiguration>Configuration=$(Configuration)</SetConfiguration>
     </ProjectReference>
   </ItemGroup>
 
