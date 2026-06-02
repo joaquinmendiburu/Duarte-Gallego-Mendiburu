@@ -150,4 +150,35 @@ public class ProductsControllerTests
         Assert.AreEqual(200, ok.StatusCode);
         Assert.AreEqual(expectedResponse, ok.Value);
     }
+
+    [TestMethod]
+    public async Task ImportProducts_WhenValidRequest_ShouldReturnOk()
+    {
+        _productServiceMock
+            .Setup(s => s.ImportProductsAsync(It.IsAny<ImportProductsRequest>()))
+            .ReturnsAsync([]);
+
+        var result = await _controller.ImportProducts(
+            importerName: "DarkKitchen.SampleImporter.dll",
+            dataFile: new Mock<IFormFile>().Object,
+            images: null);
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+    }
+
+    [TestMethod]
+    public async Task ImportProducts_WhenCalled_ShouldReturnImportedProductsList()
+    {
+        var expectedProduct = new List<ProductResponse>();
+        _productServiceMock
+            .Setup(s => s.ImportProductsAsync(It.IsAny<ImportProductsRequest>()))
+            .ReturnsAsync(expectedProduct);
+
+        var result = await _controller.ImportProducts(
+            importerName: "DarkKitchen.SampleImporter.dll",
+            dataFile: new Mock<IFormFile>().Object,
+            images: null) as OkObjectResult;
+
+        Assert.AreEqual(expectedProduct, result!.Value);
+    }
 }

@@ -8,6 +8,7 @@ using DarkKitchen.Domain.Entities;
 using DarkKitchen.Domain.Exceptions;
 using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
+using DarkKitchen.Shared;
 
 namespace DarkKitchen.Application.Services.Products;
 
@@ -16,13 +17,15 @@ public class ProductService(
     IRepository<ProductImage> productImageRepository,
     IMapper mapper,
     IProductValidator validator,
-    IImageStorage imageStorage) : IProductService
+    IImageStorage imageStorage,
+    IProductImporterExecutor importerExecutor) : IProductService
 {
     private readonly IRepository<Product> _productRepository = productRepository;
     private readonly IRepository<ProductImage> _productImageRepository = productImageRepository;
     private readonly IMapper _mapper = mapper;
     private readonly IProductValidator _validator = validator;
     private readonly IImageStorage _imageStorage = imageStorage;
+    private readonly IProductImporterExecutor _importerExecutor = importerExecutor;
 
     public async Task<ProductResponse> CreateProduct(CreateProductRequest request, IReadOnlyList<Stream> imageStreams)
     {
@@ -64,12 +67,7 @@ public class ProductService(
         for(var i = 0; i < imageStreams.Count; i++)
         {
             var path = await _imageStorage.Save(product.Id, i + 1, imageStreams[i]);
-            images.Add(new ProductImage
-            {
-                ProductId = product.Id,
-                Index = i + 1,
-                FilePath = path
-            });
+            images.Add(new ProductImage { ProductId = product.Id, Index = i + 1, FilePath = path });
         }
 
         product.Images = images;
@@ -92,7 +90,8 @@ public class ProductService(
         (request.IsActive == null || p.IsActive == request.IsActive) &&
         (request.Code == null || p.Code == request.Code);
 
-    public async Task<ProductResponse> UpdateProduct(Guid id, UpdateProductRequest request, IReadOnlyList<Stream>? imageStreams)
+    public async Task<ProductResponse> UpdateProduct(Guid id, UpdateProductRequest request,
+        IReadOnlyList<Stream>? imageStreams)
     {
         _validator.ValidateForUpdate(request);
 
@@ -139,5 +138,77 @@ public class ProductService(
         }
 
         return await _imageStorage.Get(image.FilePath);
+    }
+
+    public async Task<IEnumerable<ProductResponse>> ImportProductsAsync(ImportProductsRequest request)
+    {
+        ValidateImportRequest(request);
+
+        IEnumerable<ImportedProductData> imports =
+            await _importerExecutor.ExecuteImportsAsync(request.ImporterName, request.DataFile);
+
+        ValidateImports(imports, request.Images);
+
+        return await PersistImports(imports, request.Images);
+    }
+
+    public void ValidateImportRequest(ImportProductsRequest request)
+    {
+        if(string.IsNullOrEmpty(request.ImporterName))
+        {
+            throw new InvalidRequestException("Importer name cannot be empty");
+        }
+
+        if(request.DataFile is null)
+        {
+            throw new InvalidRequestException("Data file cannot be null");
+        }
+    }
+
+    public void ValidateImports(IEnumerable<ImportedProductData> imports, IReadOnlyDictionary<string, Stream> images)
+    {
+        foreach(ImportedProductData import in imports)
+        {
+            _validator.ValidateForImport(import, images);
+
+            if(_productRepository.Exist(p => p.Code == import.Code))
+            {
+                throw new EntityAlreadyExistsException("Product", $"Code '{import.Code}'");
+            }
+        }
+    }
+
+    public async Task<List<ProductResponse>> PersistImports(IEnumerable<ImportedProductData> imports, IReadOnlyDictionary<string, Stream> images)
+    {
+        List<ProductResponse> result = [];
+
+        foreach(ImportedProductData import in imports)
+        {
+            Product productToAdd = new()
+            {
+                Code = import.Code,
+                Name = import.Name,
+                Description = import.Description,
+                ProductLine = import.ProductLine,
+                Category = import.Category,
+                Price = import.Price,
+                IsActive = true
+            };
+
+            var productImages = new List<ProductImage>();
+            var fileNames = import.ImageFileNames.ToList();
+
+            for(var i = 0; i < fileNames.Count; i++)
+            {
+                var path = await _imageStorage.Save(productToAdd.Id, i + 1, images[fileNames[i]]);
+                productImages.Add(new ProductImage { ProductId = productToAdd.Id, Index = i + 1, FilePath = path });
+            }
+
+            productToAdd.Images = productImages;
+            _productRepository.Add(productToAdd);
+            result.Add(_mapper.Map<ProductResponse>(productToAdd));
+        }
+
+        return result;
     }
 }

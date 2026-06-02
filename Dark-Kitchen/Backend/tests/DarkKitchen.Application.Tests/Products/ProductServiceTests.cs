@@ -9,6 +9,7 @@ using DarkKitchen.Domain.Entities;
 using DarkKitchen.Domain.Exceptions;
 using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
+using DarkKitchen.Shared;
 using Moq;
 
 namespace DarkKitchen.Application.Tests.Products;
@@ -24,6 +25,7 @@ public class ProductServiceTests
     private IProductService _service = null!;
     private CreateProductRequest _validRequest = null!;
     private IReadOnlyList<Stream> _validImageStreams = null!;
+    private Mock<IProductImporterExecutor> _executorMock = null!;
 
     [TestInitialize]
     public void Setup()
@@ -33,12 +35,14 @@ public class ProductServiceTests
         _mapperMock = new Mock<IMapper>();
         _validatorMock = new Mock<IProductValidator>();
         _imageStorageMock = new Mock<IImageStorage>();
+        _executorMock = new Mock<IProductImporterExecutor>();
         _service = new ProductService(
             _productRepositoryMock.Object,
             _productImageRepositoryMock.Object,
             _mapperMock.Object,
             _validatorMock.Object,
-            _imageStorageMock.Object);
+            _imageStorageMock.Object,
+            _executorMock.Object);
 
         _productRepositoryMock
             .Setup(r => r.Add(It.IsAny<Product>()))
@@ -474,5 +478,301 @@ public class ProductServiceTests
         await _service.GetProducts(new GetProductsRequest());
 
         Assert.IsTrue(capturedIncludes.Length > 0, "GetAll debe llamarse con al menos un include para cargar las imágenes");
+    }
+
+    [TestMethod]
+    public async Task ImportProductsAsync_WhenImporterNameIsEmpty_ShouldThrowInvalidRequestException()
+    {
+        var request = new ImportProductsRequest()
+        {
+            ImporterName = string.Empty,
+            DataFile = Stream.Null,
+            Images = new Dictionary<string, Stream>()
+        };
+
+        await Assert.ThrowsExceptionAsync<InvalidRequestException>(
+            () => _service.ImportProductsAsync(request));
+    }
+
+    [TestMethod]
+    public async Task ImportProductsAsync_WhenDataFileIsNull_ShouldThrowInvalidRequestException()
+    {
+        var request = new ImportProductsRequest()
+        {
+            ImporterName = "DarkKitchen.SampleImporter.dll",
+            DataFile = null!,
+            Images = new Dictionary<string, Stream>()
+        };
+
+        await Assert.ThrowsExceptionAsync<InvalidRequestException>(
+            () => _service.ImportProductsAsync(request));
+    }
+
+    [TestMethod]
+    public async Task ImportProductsAsync_WhenValidRequest_ShouldCallExecutor()
+    {
+        var request = new ImportProductsRequest
+        {
+            ImporterName = "DarkKitchen.SampleImporter.dll",
+            DataFile = Stream.Null,
+            Images = new Dictionary<string, Stream>()
+        };
+
+        await _service.ImportProductsAsync(request);
+
+        _executorMock.Verify(e => e.ExecuteImportsAsync(request.ImporterName, request.DataFile), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task ImportProductsAsync_WhenExecutorReturnsData_ShouldPersistProducts()
+    {
+        var importedData = new List<ImportedProductData>
+        {
+            new("CODE001", "Product 1", "Description 1", "Line A", "Category A", 100m) { ImageFileNames = ["img1.jpg"] },
+            new("CODE002", "Product 2", "Description 2", "Line B", "Category B", 200m) { ImageFileNames = ["img2.jpg"] }
+        };
+
+        _executorMock
+            .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>()))
+            .ReturnsAsync(importedData);
+
+        var request = new ImportProductsRequest
+        {
+            ImporterName = "DarkKitchen.SampleImporter.dll",
+            DataFile = Stream.Null,
+            Images = new Dictionary<string, Stream> { ["img1.jpg"] = Stream.Null, ["img2.jpg"] = Stream.Null }
+        };
+
+        await _service.ImportProductsAsync(request);
+
+        _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Exactly(2));
+    }
+
+    [TestMethod]
+    public async Task ImportProductsAsync_WhenExecutorReturnsData_ShouldReturnMappedProducts()
+    {
+        var importedData = new List<ImportedProductData>
+        {
+            new("CODE001", "Product 1", "Description 1", "Line A", "Category A", 100m) { ImageFileNames = ["img1.jpg"] }
+        };
+
+        var expectedResponse = new ProductResponse
+        {
+            Id = Guid.NewGuid(),
+            Code = "CODE001",
+            Name = "Product 1",
+            Description = "Description 1",
+            ProductLine = "Line A",
+            Category = "Category A",
+            Price = 100m,
+            IsActive = true
+        };
+
+        _executorMock
+            .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>()))
+            .ReturnsAsync(importedData);
+
+        _mapperMock
+            .Setup(m => m.Map<ProductResponse>(It.IsAny<Product>()))
+            .Returns(expectedResponse);
+
+        var request = new ImportProductsRequest
+        {
+            ImporterName = "DarkKitchen.SampleImporter.dll",
+            DataFile = Stream.Null,
+            Images = new Dictionary<string, Stream> { ["img1.jpg"] = Stream.Null }
+        };
+
+        var result = await _service.ImportProductsAsync(request);
+
+        Assert.AreEqual(1, result.Count());
+        Assert.AreEqual(expectedResponse.Code, result.First().Code);
+    }
+
+    [TestMethod]
+    public async Task ImportProductsAsync_WhenImportedDataIsInvalid_ShouldThrowValidationException()
+    {
+        var importedData = new List<ImportedProductData>
+        {
+            new("AB", "Short", "Too short desc", "Line A", "Category A", 100m)
+        };
+
+        _executorMock
+            .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>()))
+            .ReturnsAsync(importedData);
+
+        _validatorMock
+            .Setup(v => v.ValidateForImport(It.IsAny<ImportedProductData>(), It.IsAny<IReadOnlyDictionary<string, Stream>>()))
+            .Throws(new ValidationException("code", "Code is invalid"));
+
+        var request = new ImportProductsRequest
+        {
+            ImporterName = "DarkKitchen.SampleImporter.dll",
+            DataFile = Stream.Null,
+            Images = new Dictionary<string, Stream>()
+        };
+
+        await Assert.ThrowsExceptionAsync<ValidationException>(
+            () => _service.ImportProductsAsync(request));
+
+        _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task ImportProductsAsync_WhenImportedProductCodeAlreadyExists_ShouldThrowEntityAlreadyExistsException()
+    {
+        var importedData = new List<ImportedProductData>
+        {
+            new("CODE001", "Product One Name", "Description long enough for validation", "Line A", "Category A", 100m)
+        };
+
+        _executorMock
+            .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>()))
+            .ReturnsAsync(importedData);
+
+        _productRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(true);
+
+        var request = new ImportProductsRequest
+        {
+            ImporterName = "DarkKitchen.SampleImporter.dll",
+            DataFile = Stream.Null,
+            Images = new Dictionary<string, Stream>()
+        };
+
+        await Assert.ThrowsExceptionAsync<EntityAlreadyExistsException>(
+            () => _service.ImportProductsAsync(request));
+
+        _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task ImportProductsAsync_WhenImportedProductHasNoImages_ShouldThrowValidationException()
+    {
+        var importedData = new List<ImportedProductData>
+        {
+            new("CODE01", "Product One Name", "Description long enough for validation", "Line A", "Category A", 100m)
+            {
+                ImageFileNames = []
+            }
+        };
+
+        _executorMock
+            .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>()))
+            .ReturnsAsync(importedData);
+
+        _validatorMock
+            .Setup(v => v.ValidateForImport(It.Is<ImportedProductData>(d => !d.ImageFileNames.Any()), It.IsAny<IReadOnlyDictionary<string, Stream>>()))
+            .Throws(new ValidationException("images", "At least one image is required"));
+
+        var request = new ImportProductsRequest
+        {
+            ImporterName = "DarkKitchen.SampleImporter.dll",
+            DataFile = Stream.Null,
+            Images = new Dictionary<string, Stream>()
+        };
+
+        await Assert.ThrowsExceptionAsync<ValidationException>(
+            () => _service.ImportProductsAsync(request));
+
+        _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task ImportProductsAsync_WhenImportedProductHasMoreThanThreeImages_ShouldThrowValidationException()
+    {
+        var importedData = new List<ImportedProductData>
+        {
+            new("CODE01", "Product One Name", "Description long enough for validation", "Line A", "Category A", 100m)
+            {
+                ImageFileNames = ["img1.jpg", "img2.jpg", "img3.jpg", "img4.jpg"]
+            }
+        };
+
+        _executorMock
+            .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>()))
+            .ReturnsAsync(importedData);
+
+        _validatorMock
+            .Setup(v => v.ValidateForImport(It.Is<ImportedProductData>(d => d.ImageFileNames.Count() > 3), It.IsAny<IReadOnlyDictionary<string, Stream>>()))
+            .Throws(new ValidationException("images", "A product cannot have more than 3 images"));
+
+        var request = new ImportProductsRequest
+        {
+            ImporterName = "DarkKitchen.SampleImporter.dll",
+            DataFile = Stream.Null,
+            Images = new Dictionary<string, Stream>()
+        };
+
+        await Assert.ThrowsExceptionAsync<ValidationException>(
+            () => _service.ImportProductsAsync(request));
+
+        _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task ImportProductsAsync_WhenImageFilenameNotFoundInDictionary_ShouldThrowValidationException()
+    {
+        var importedData = new List<ImportedProductData>
+        {
+            new("CODE01", "Product One Name", "Description long enough for validation", "Line A", "Category A", 100m)
+            {
+                ImageFileNames = ["img1.jpg"]
+            }
+        };
+
+        _executorMock
+            .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>()))
+            .ReturnsAsync(importedData);
+
+        _validatorMock
+            .Setup(v => v.ValidateForImport(
+                It.IsAny<ImportedProductData>(),
+                It.Is<IReadOnlyDictionary<string, Stream>>(d => !d.ContainsKey("img1.jpg"))))
+            .Throws(new ValidationException("images", "Image file 'img1.jpg' was not found in the uploaded files"));
+
+        var request = new ImportProductsRequest
+        {
+            ImporterName = "DarkKitchen.SampleImporter.dll",
+            DataFile = Stream.Null,
+            Images = new Dictionary<string, Stream>()
+        };
+
+        await Assert.ThrowsExceptionAsync<ValidationException>(
+            () => _service.ImportProductsAsync(request));
+
+        _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task ImportProductsAsync_WhenImagesAreValid_ShouldPersistImagesToStorage()
+    {
+        var importedData = new List<ImportedProductData>
+        {
+            new("CODE01", "Product One Name", "Description long enough for validation", "Line A", "Category A", 100m)
+            {
+                ImageFileNames = ["img1.jpg", "img2.jpg"]
+            }
+        };
+
+        _executorMock
+            .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>()))
+            .ReturnsAsync(importedData);
+
+        var request = new ImportProductsRequest
+        {
+            ImporterName = "DarkKitchen.SampleImporter.dll",
+            DataFile = Stream.Null,
+            Images = new Dictionary<string, Stream>
+            {
+                ["img1.jpg"] = Stream.Null,
+                ["img2.jpg"] = Stream.Null
+            }
+        };
+
+        await _service.ImportProductsAsync(request);
+
+        _imageStorageMock.Verify(s => s.Save(It.IsAny<Guid>(), It.IsAny<int>(), It.IsAny<Stream>()), Times.Exactly(2));
     }
 }
