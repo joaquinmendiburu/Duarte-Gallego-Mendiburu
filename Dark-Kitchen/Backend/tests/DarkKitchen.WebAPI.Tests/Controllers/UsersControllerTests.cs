@@ -2,6 +2,7 @@ using DarkKitchen.Application.DTOs.User.Request;
 using DarkKitchen.Application.DTOs.User.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.Enums;
 using DarkKitchen.WebAPI.Controllers;
 using DarkKitchen.WebAPI.Filters.Authentication;
 using Microsoft.AspNetCore.Http;
@@ -15,6 +16,7 @@ public class UsersControllerTests
 {
     private Mock<IUserService> _userServiceMock = null!;
     private UsersController _controller = null!;
+    private ClientsController _clientController = null!;
     private CreateUserRequest _validRequest = null!;
 
     [TestInitialize]
@@ -22,6 +24,13 @@ public class UsersControllerTests
     {
         _userServiceMock = new Mock<IUserService>();
         _controller = new UsersController(_userServiceMock.Object)
+        {
+            ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext()
+            }
+        };
+        _clientController = new ClientsController(_userServiceMock.Object)
         {
             ControllerContext = new ControllerContext
             {
@@ -153,5 +162,42 @@ public class UsersControllerTests
         Assert.IsInstanceOfType<NoContentResult>(result);
         Assert.AreEqual(204, ((NoContentResult)result).StatusCode);
         _userServiceMock.Verify(s => s.DeleteUser(id, currentUser.Id), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task GetClientOrders_WhenCalled_ShouldReturn200WithServiceResult()
+    {
+        var clientId = Guid.NewGuid();
+        _clientController.HttpContext.Items[Item.UserLogged] = new User { Id = clientId, Role = Roles.Client };
+        var expected = new List<ClientOrderSummaryResponse> { new() { Id = Guid.NewGuid() } };
+
+        _userServiceMock
+            .Setup(s => s.GetClientOrders(clientId, It.IsAny<GetClientOrdersRequest>(), clientId))
+            .ReturnsAsync(expected);
+
+        var result = await _clientController.GetClientOrders(clientId, new GetClientOrdersRequest());
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var ok = (OkObjectResult)result;
+        Assert.AreEqual(200, ok.StatusCode);
+        Assert.AreEqual(expected, ok.Value);
+    }
+
+    [TestMethod]
+    public async Task GetClientOrders_WhenCalled_ShouldPassPathIdAndCurrentUserIdToService()
+    {
+        var pathId = Guid.NewGuid();
+        var currentUserId = Guid.NewGuid();
+        _clientController.HttpContext.Items[Item.UserLogged] = new User { Id = currentUserId, Role = Roles.Client };
+
+        _userServiceMock
+            .Setup(s => s.GetClientOrders(It.IsAny<Guid>(), It.IsAny<GetClientOrdersRequest>(), It.IsAny<Guid>()))
+            .ReturnsAsync([]);
+
+        await _clientController.GetClientOrders(pathId, new GetClientOrdersRequest());
+
+        _userServiceMock.Verify(
+            s => s.GetClientOrders(pathId, It.IsAny<GetClientOrdersRequest>(), currentUserId),
+            Times.Once);
     }
 }

@@ -14,10 +14,12 @@ namespace DarkKitchen.Application.Services.Users;
 
 public class UserService(
     IRepository<User> userRepository,
+    IRepository<Order> orderRepository,
     IMapper mapper,
     IUserValidator validator) : IUserService
 {
     private readonly IRepository<User> _userRepository = userRepository;
+    private readonly IRepository<Order> _orderRepository = orderRepository;
     private readonly IMapper _mapper = mapper;
     private readonly IUserValidator _validator = validator;
 
@@ -114,6 +116,48 @@ public class UserService(
         user.IsDeleted = true;
         _userRepository.Update(user);
         await Task.CompletedTask;
+    }
+
+    public Task<IEnumerable<ClientOrderSummaryResponse>> GetClientOrders(Guid id, GetClientOrdersRequest request, Guid currentUserId)
+    {
+        if(id != currentUserId)
+        {
+            throw new ForbiddenOperationException($"You can only access your own orders");
+        }
+
+        if(request.DateFrom.HasValue && request.DateTo.HasValue && request.DateTo.Value < request.DateFrom.Value)
+        {
+            throw new ValidationException("dateTo", "dateTo must be greater than or equal to dateFrom");
+        }
+
+        OrderStatus? statusFilter = null;
+        if(request.Status is not null)
+        {
+            if(!Enum.TryParse<OrderStatus>(request.Status, out var parsed))
+            {
+                throw new ValidationException("status", $"Invalid status: {request.Status}");
+            }
+
+            statusFilter = parsed;
+        }
+
+        var dateFrom = request.DateFrom?.ToDateTime(TimeOnly.MinValue);
+        var dateTo = request.DateTo?.ToDateTime(TimeOnly.MaxValue);
+
+        var orders = _orderRepository.GetAll(
+            o => o.ClientId == id
+                && (statusFilter == null || o.Status == statusFilter)
+                && (dateFrom == null || o.CreatedAt >= dateFrom)
+                && (dateTo == null || o.CreatedAt <= dateTo),
+            o => o.Client,
+            o => o.Items);
+
+        return Task.FromResult(orders.Select(o =>
+        {
+            var response = _mapper.Map<ClientOrderSummaryResponse>(o);
+            response.TotalProducts = o.Items.Sum(i => i.Quantity);
+            return response;
+        }));
     }
 
     private static Expression<Func<User, bool>> BuildUsersFilter(string[]? roles, string? firstName, string? lastName)

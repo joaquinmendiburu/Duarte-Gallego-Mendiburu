@@ -133,43 +133,6 @@ public sealed class OrderService(
         return Task.FromResult(_mapper.Map<OrderDetailResponse>(order));
     }
 
-    public Task<IEnumerable<MyOrderSummaryResponse>> GetMyOrders(GetMyOrdersRequest request, Guid clientId)
-    {
-        if(request.DateFrom.HasValue && request.DateTo.HasValue && request.DateTo < request.DateFrom)
-        {
-            throw new ValidationException("dateTo", "dateTo must be greater than or equal to dateFrom");
-        }
-
-        OrderStatus? statusFilter = null;
-        if(request.Status is not null)
-        {
-            if(!Enum.TryParse<OrderStatus>(request.Status, out var parsed))
-            {
-                throw new ValidationException("status", $"Invalid status: {request.Status}");
-            }
-
-            statusFilter = parsed;
-        }
-
-        var dateFrom = request.DateFrom?.ToDateTime(TimeOnly.MinValue);
-        var dateTo = request.DateTo?.ToDateTime(TimeOnly.MaxValue);
-
-        var orders = _orderRepository.GetAll(
-            o => o.ClientId == clientId
-                && (statusFilter == null || o.Status == statusFilter)
-                && (dateFrom == null || o.CreatedAt >= dateFrom)
-                && (dateTo == null || o.CreatedAt <= dateTo),
-            o => o.Client,
-            o => o.Items);
-
-        return Task.FromResult(orders.Select(o =>
-        {
-            var response = _mapper.Map<MyOrderSummaryResponse>(o);
-            response.TotalProducts = o.Items.Sum(i => i.Quantity);
-            return response;
-        }));
-    }
-
     public Task<IEnumerable<OrderSummaryResponse>> GetOrders(GetOrdersRequest request)
     {
         if(request.DateTo < request.DateFrom)
