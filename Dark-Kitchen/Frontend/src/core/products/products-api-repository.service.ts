@@ -1,0 +1,45 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { ApiRepository } from '../services/api-repository';
+import { CreateProductRequest } from './models/create-product-request.model';
+import { UpdateProductRequest } from './models/update-product-request.model';
+import { GetProductsRequest } from './models/get-products-request.model';
+import { ProductResponse } from './models/product-response.model';
+
+@Injectable({ providedIn: 'root' })
+export class ProductsApiRepositoryService extends ApiRepository {
+  constructor(http: HttpClient) {
+    super('api/v1/products', http);
+  }
+
+  create(request: CreateProductRequest, images: File[]): Observable<ProductResponse> {
+    const formData = new FormData();
+    Object.entries(request).forEach(([key, val]) => formData.append(key, String(val)));
+    images.forEach((img) => formData.append('images', img, img.name));
+    return this.postForm<ProductResponse>(formData);
+  }
+
+  getAll(request?: GetProductsRequest): Observable<ProductResponse[]> {
+    let params = new HttpParams();
+    if (request?.category) {
+      request.category.forEach((c) => (params = params.append('category', c)));
+    }
+    if (request?.productLine) params = params.set('productLine', request.productLine);
+    if (request?.name) params = params.set('name', request.name);
+    if (request?.code) params = params.set('code', request.code);
+    if (request?.isActive !== undefined) params = params.set('isActive', String(request.isActive));
+    return this.get<ProductResponse[]>('', params);
+  }
+
+  update(id: string, request: UpdateProductRequest, images?: File[]): Observable<ProductResponse> {
+    const formData = new FormData();
+    Object.entries(request).forEach(([key, val]) => formData.append(key, String(val)));
+    images?.forEach((img) => formData.append('images', img, img.name));
+    return this.patchForm<ProductResponse>(formData, `/${id}`);
+  }
+
+  getImage(id: string, index: number): Observable<Blob> {
+    return this.getBlob(`/${id}/images/${index}`);
+  }
+}
