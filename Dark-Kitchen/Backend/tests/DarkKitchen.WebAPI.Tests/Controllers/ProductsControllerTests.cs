@@ -1,7 +1,10 @@
 using DarkKitchen.Application.DTOs.Product.Request;
 using DarkKitchen.Application.DTOs.Product.Response;
 using DarkKitchen.Application.Interfaces.Services;
+using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.Enums;
 using DarkKitchen.WebAPI.Controllers;
+using DarkKitchen.WebAPI.Filters.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
@@ -15,11 +18,18 @@ public class ProductsControllerTests
     private ProductsController _controller = null!;
     private CreateProductRequest _validRequest = null!;
     private IReadOnlyList<IFormFile> _validImages = null!;
+    private User _adminUser = null!;
 
     [TestInitialize]
     public void Setup()
     {
         _productServiceMock = new Mock<IProductService>();
+        _adminUser = new User
+        {
+            Id = Guid.NewGuid(),
+            Email = "admin@darkkitchen.com",
+            Role = Roles.Admin,
+        };
         _controller = new ProductsController(_productServiceMock.Object)
         {
             ControllerContext = new ControllerContext
@@ -27,6 +37,7 @@ public class ProductsControllerTests
                 HttpContext = new DefaultHttpContext()
             }
         };
+        _controller.ControllerContext.HttpContext.Items[Item.UserLogged] = _adminUser;
 
         var imageMock = new Mock<IFormFile>();
         imageMock.Setup(f => f.Length).Returns(1024);
@@ -64,7 +75,7 @@ public class ProductsControllerTests
         };
 
         _productServiceMock
-            .Setup(s => s.CreateProduct(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<Stream>>()))
+            .Setup(s => s.CreateProduct(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<Stream>>(), It.IsAny<User>()))
             .ReturnsAsync(expectedResponse);
 
         var result = await _controller.CreateProduct(_validRequest, _validImages);
@@ -140,7 +151,7 @@ public class ProductsControllerTests
         };
 
         _productServiceMock
-            .Setup(s => s.UpdateProduct(productId, It.IsAny<UpdateProductRequest>(), It.IsAny<IReadOnlyList<Stream>?>()))
+            .Setup(s => s.UpdateProduct(productId, It.IsAny<UpdateProductRequest>(), It.IsAny<IReadOnlyList<Stream>?>(), It.IsAny<User>()))
             .ReturnsAsync(expectedResponse);
 
         var result = await _controller.UpdateProduct(productId, updateRequest, _validImages);

@@ -4,6 +4,7 @@ using DarkKitchen.Application.DTOs.Promotion.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.Enums;
 using DarkKitchen.Domain.Exceptions;
 using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
@@ -14,15 +15,17 @@ public class PromotionService(
     IRepository<Promotion> promotionRepository,
     IRepository<Product> productRepository,
     IMapper mapper,
-    IPromotionValidator validator
+    IPromotionValidator validator,
+    IAuditLogService auditLogService
 ) : IPromotionService
 {
     private readonly IRepository<Promotion> _promotionRepository = promotionRepository;
     private readonly IRepository<Product> _productRepository = productRepository;
     private readonly IMapper _mapper = mapper;
     private readonly IPromotionValidator _validator = validator;
+    private readonly IAuditLogService _auditLogService = auditLogService;
 
-    public async Task<PromotionResponse> CreatePromotion(CreatePromotionRequest request)
+    public async Task<PromotionResponse> CreatePromotion(CreatePromotionRequest request, User currentUser)
     {
         _validator.ValidateForCreation(request);
 
@@ -35,14 +38,31 @@ public class PromotionService(
         };
 
         var addedPromotion = _promotionRepository.Add(promotion);
+
+        _auditLogService.Log(
+            AuditedEntity.Promotion,
+            addedPromotion.Id,
+            AuditAction.Create,
+            BuildCreateDescription(addedPromotion),
+            currentUser);
+
         return await Task.FromResult(_mapper.Map<PromotionResponse>(addedPromotion));
     }
 
-    public async Task<PromotionResponse> UpdatePromotion(Guid id, UpdatePromotionRequest request)
+    public async Task<PromotionResponse> UpdatePromotion(Guid id, UpdatePromotionRequest request, User currentUser)
     {
         _validator.ValidateForUpdate(request);
 
         var promotion = _promotionRepository.Get(p => p.Id == id);
+
+        var snapshot = new Promotion
+        {
+            Id = promotion.Id,
+            Name = promotion.Name,
+            ValidFrom = promotion.ValidFrom,
+            ValidTo = promotion.ValidTo,
+            DiscountPercentage = promotion.DiscountPercentage,
+        };
 
         promotion.Name = request.Name;
         promotion.ValidFrom = DateOnly.ParseExact(request.ValidFrom, "yyyy-MM-dd", null);
@@ -50,6 +70,14 @@ public class PromotionService(
         promotion.DiscountPercentage = request.DiscountPercentage;
 
         _promotionRepository.Update(promotion);
+
+        _auditLogService.Log(
+            AuditedEntity.Promotion,
+            promotion.Id,
+            AuditAction.Update,
+            BuildUpdateDescription(snapshot, promotion),
+            currentUser);
+
         return await Task.FromResult(_mapper.Map<PromotionResponse>(promotion));
     }
 
@@ -135,5 +163,39 @@ public class PromotionService(
         }
 
         return parsed;
+    }
+
+    private static string BuildCreateDescription(Promotion promotion)
+    {
+        return $"Promotion created. Name: '{promotion.Name}'.";
+    }
+
+    private static string BuildUpdateDescription(Promotion before, Promotion after)
+    {
+        var changes = new List<string>();
+
+        if(before.Name != after.Name)
+        {
+            changes.Add($"Name: '{before.Name}' -> '{after.Name}'");
+        }
+
+        if(before.ValidFrom != after.ValidFrom)
+        {
+            changes.Add($"ValidFrom: {before.ValidFrom:yyyy-MM-dd} -> {after.ValidFrom:yyyy-MM-dd}");
+        }
+
+        if(before.ValidTo != after.ValidTo)
+        {
+            changes.Add($"ValidTo: {before.ValidTo:yyyy-MM-dd} -> {after.ValidTo:yyyy-MM-dd}");
+        }
+
+        if(before.DiscountPercentage != after.DiscountPercentage)
+        {
+            changes.Add($"DiscountPercentage: {before.DiscountPercentage} -> {after.DiscountPercentage}");
+        }
+
+        return changes.Count == 0
+            ? "Promotion updated. No field changes detected."
+            : $"Promotion updated. {string.Join("; ", changes)}.";
     }
 }

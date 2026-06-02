@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using DarkKitchen.Application.Automappers;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Interfaces.Validators;
+using DarkKitchen.Application.Services.AuditLogs;
 using DarkKitchen.Application.Services.DeliveryTypes;
 using DarkKitchen.Application.Services.Orders;
 using DarkKitchen.Application.Services.Products;
@@ -38,6 +39,7 @@ public static class Factory
             cfg.AddProfile<PromotionProfile>();
             cfg.AddProfile<OrderProfile>();
             cfg.AddProfile<DeliveryTypeProfile>();
+            cfg.AddProfile<AuditLogProfile>();
         });
 
         services.AddScoped<IRepository<Session>, Repository<Session>>();
@@ -48,6 +50,7 @@ public static class Factory
         services.AddScoped<IRepository<OrderItem>, Repository<OrderItem>>();
         services.AddScoped<IRepository<Promotion>, Repository<Promotion>>();
         services.AddScoped<IRepository<DeliveryType>, Repository<DeliveryType>>();
+        services.AddScoped<IRepository<AuditLog>, Repository<AuditLog>>();
 
         services.AddScoped<ISessionService, SessionService>();
         services.AddScoped<IUserValidator, UserValidator>();
@@ -67,6 +70,9 @@ public static class Factory
 
         services.AddScoped<IDeliveryTypeValidator, DeliveryTypeValidator>();
         services.AddScoped<IDeliveryTypeService, DeliveryTypeService>();
+
+        services.AddScoped<IAuditLogValidator, AuditLogValidator>();
+        services.AddScoped<IAuditLogService, AuditLogService>();
 
         var storagePath = Path.Combine(Directory.GetCurrentDirectory(), "storage");
         services.AddScoped<IImageStorage>(_ => new FileSystemImageStorage(storagePath));

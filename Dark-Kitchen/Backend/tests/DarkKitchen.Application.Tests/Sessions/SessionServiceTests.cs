@@ -283,4 +283,22 @@ public class SessionServiceTests
     {
         Assert.IsFalse(_service.HasPermission(Roles.Dispatcher, Permission.EditDeliveryType));
     }
+
+    [TestMethod]
+    public void HasPermission_WhenAdminGetAuditLogs_ShouldReturnTrue()
+    {
+        Assert.IsTrue(_service.HasPermission(Roles.Admin, Permission.GetAuditLogs));
+    }
+
+    [TestMethod]
+    public void HasPermission_WhenClientGetAuditLogs_ShouldReturnFalse()
+    {
+        Assert.IsFalse(_service.HasPermission(Roles.Client, Permission.GetAuditLogs));
+    }
+
+    [TestMethod]
+    public void HasPermission_WhenDispatcherGetAuditLogs_ShouldReturnFalse()
+    {
+        Assert.IsFalse(_service.HasPermission(Roles.Dispatcher, Permission.GetAuditLogs));
+    }
 }

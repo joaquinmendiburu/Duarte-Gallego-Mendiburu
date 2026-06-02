@@ -15,6 +15,7 @@ public class DarkKitchenDbContext(DbContextOptions<DarkKitchenDbContext> options
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
     public DbSet<DeliveryType> DeliveryTypes => Set<DeliveryType>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -31,5 +32,13 @@ public class DarkKitchenDbContext(DbContextOptions<DarkKitchenDbContext> options
 
         modelBuilder.Entity<Order>()
             .OwnsOne(o => o.Address);
+
+        modelBuilder.Entity<AuditLog>()
+            .Property(a => a.EntityName)
+            .HasConversion<string>();
+
+        modelBuilder.Entity<AuditLog>()
+            .Property(a => a.Action)
+            .HasConversion<string>();
     }
 }

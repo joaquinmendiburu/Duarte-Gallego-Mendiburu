@@ -20,14 +20,23 @@ public class PromotionsControllerTests
     private PromotionsController _controller = null!;
     private CreatePromotionRequest _validRequest = null!;
 
+    private User _adminUser = null!;
+
     [TestInitialize]
     public void Setup()
     {
         _promotionServiceMock = new Mock<IPromotionService>();
+        _adminUser = new User
+        {
+            Id = Guid.NewGuid(),
+            Email = "admin@darkkitchen.com",
+            Role = Roles.Admin,
+        };
         _controller = new PromotionsController(_promotionServiceMock.Object)
         {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
         };
+        _controller.ControllerContext.HttpContext.Items[Item.UserLogged] = _adminUser;
         _validRequest = new CreatePromotionRequest
         {
             Name = "Black Friday",
@@ -50,7 +59,7 @@ public class PromotionsControllerTests
         };
 
         _promotionServiceMock
-            .Setup(s => s.CreatePromotion(It.IsAny<CreatePromotionRequest>()))
+            .Setup(s => s.CreatePromotion(It.IsAny<CreatePromotionRequest>(), It.IsAny<User>()))
             .ReturnsAsync(expectedResponse);
 
         var result = await _controller.CreatePromotion(_validRequest);
@@ -82,7 +91,7 @@ public class PromotionsControllerTests
         };
 
         _promotionServiceMock
-            .Setup(s => s.UpdatePromotion(id, It.IsAny<UpdatePromotionRequest>()))
+            .Setup(s => s.UpdatePromotion(id, It.IsAny<UpdatePromotionRequest>(), It.IsAny<User>()))
             .ReturnsAsync(expectedResponse);
 
         var result = await _controller.UpdatePromotion(id, request);
