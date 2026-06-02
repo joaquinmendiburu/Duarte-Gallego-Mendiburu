@@ -1,5 +1,7 @@
 using DarkKitchen.Application.DTOs.User.Request;
 using DarkKitchen.Application.Interfaces.Services;
+using DarkKitchen.Application.Services.Sessions;
+using DarkKitchen.WebAPI.Filters.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DarkKitchen.WebAPI.Controllers;
@@ -15,5 +17,14 @@ public class ClientsController(IUserService userService) : DarkKitchenController
     {
         var response = await _userService.CreateClient(request);
         return CreatedAtAction(nameof(CreateNewClient), new { firstName = response.FirstName }, response);
+    }
+
+    [HttpGet("{id}/orders")]
+    [AuthorizationFilter(Permission.GetClientOrders)]
+    public async Task<IActionResult> GetClientOrders(Guid id, [FromQuery] GetClientOrdersRequest request)
+    {
+        var currentUser = GetUserLogged();
+        var response = await _userService.GetClientOrders(id, request, currentUser.Id);
+        return Ok(response);
     }
 }
