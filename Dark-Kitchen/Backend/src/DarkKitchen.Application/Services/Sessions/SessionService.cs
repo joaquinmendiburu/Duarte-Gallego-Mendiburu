@@ -39,6 +39,8 @@ public sealed class SessionService(
         Permission.GetDeliveryTypes,
         Permission.CreateDeliveryType,
         Permission.EditDeliveryType,
+        Permission.GetImporters,
+        Permission.ImportProducts,
     ],
         [Roles.Dispatcher] = [
         Permission.Logout,
@@ -51,7 +53,7 @@ public sealed class SessionService(
         Permission.GetPromotions,
         Permission.Logout,
         Permission.CreateOrder,
-        Permission.GetMyOrders,
+        Permission.GetClientOrders,
         Permission.GetDeliveryTypes,
     ],
     };

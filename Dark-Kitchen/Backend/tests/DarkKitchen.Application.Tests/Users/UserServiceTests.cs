@@ -18,6 +18,7 @@ namespace DarkKitchen.Application.Tests.Users;
 public class UserServiceTests
 {
     private Mock<IRepository<User>> _userRepositoryMock = null!;
+    private Mock<IRepository<Order>> _orderRepositoryMock = null!;
     private Mock<IMapper> _mapperMock = null!;
     private Mock<IUserValidator> _validatorMock = null!;
     private IUserService _service = null!;
@@ -27,9 +28,10 @@ public class UserServiceTests
     public void Setup()
     {
         _userRepositoryMock = new Mock<IRepository<User>>();
+        _orderRepositoryMock = new Mock<IRepository<Order>>();
         _mapperMock = new Mock<IMapper>();
         _validatorMock = new Mock<IUserValidator>();
-        _service = new UserService(_userRepositoryMock.Object, _mapperMock.Object, _validatorMock.Object);
+        _service = new UserService(_userRepositoryMock.Object, _orderRepositoryMock.Object, _mapperMock.Object, _validatorMock.Object);
 
         _userRepositoryMock
             .Setup(r => r.Add(It.IsAny<User>()))
@@ -135,6 +137,7 @@ public class UserServiceTests
 
         var service = new UserService(
             _userRepositoryMock.Object,
+            _orderRepositoryMock.Object,
             _mapperMock.Object,
             validatorMock.Object);
 
@@ -764,5 +767,213 @@ public class UserServiceTests
         var userId = Guid.NewGuid();
 
         await _service.DeleteUser(userId, userId);
+    }
+
+    [TestMethod]
+    public async Task GetClientOrders_WhenCalled_ShouldComputeTotalProducts()
+    {
+        var clientId = Guid.NewGuid();
+        var order = new Order
+        {
+            ClientId = clientId,
+            Items =
+            [
+                new OrderItem { Quantity = 2 },
+                new OrderItem { Quantity = 3 }
+            ]
+        };
+
+        _orderRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()))
+            .Returns([order]);
+
+        _mapperMock
+            .Setup(m => m.Map<ClientOrderSummaryResponse>(order))
+            .Returns(new ClientOrderSummaryResponse { Id = order.Id });
+
+        var result = await _service.GetClientOrders(clientId, new GetClientOrdersRequest(), clientId);
+
+        Assert.AreEqual(5, result.First().TotalProducts);
+    }
+
+    [TestMethod]
+    public async Task GetClientOrders_WhenDateToIsBeforeDateFrom_ShouldThrowValidationException()
+    {
+        var clientId = Guid.NewGuid();
+        await Assert.ThrowsExceptionAsync<ValidationException>(() =>
+            _service.GetClientOrders(clientId, new GetClientOrdersRequest
+            {
+                DateFrom = new DateOnly(2026, 1, 31),
+                DateTo = new DateOnly(2026, 1, 1)
+            }, clientId));
+    }
+
+    [TestMethod]
+    public async Task GetClientOrders_WhenDateRangeProvided_ShouldFilterByDateRange()
+    {
+        var clientId = Guid.NewGuid();
+        var dateFrom = new DateOnly(2026, 1, 1);
+        var dateTo = new DateOnly(2026, 1, 31);
+
+        var insideRange = new Order { ClientId = clientId, CreatedAt = new DateTime(2026, 1, 15) };
+        var outsideRange = new Order { ClientId = clientId, CreatedAt = new DateTime(2026, 2, 1) };
+        var orders = new List<Order> { insideRange, outsideRange };
+
+        _orderRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()))
+            .Returns(
+                (Expression<Func<Order, bool>> pred, Expression<Func<Order, object>>[] _) =>
+                    orders.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<ClientOrderSummaryResponse>(insideRange))
+            .Returns(new ClientOrderSummaryResponse { Id = insideRange.Id });
+
+        var result = await _service.GetClientOrders(
+            clientId,
+            new GetClientOrdersRequest { DateFrom = dateFrom, DateTo = dateTo },
+            clientId);
+
+        var list = result.ToList();
+        Assert.AreEqual(1, list.Count);
+        Assert.AreEqual(insideRange.Id, list[0].Id);
+    }
+
+    [TestMethod]
+    public async Task GetClientOrders_WhenStatusIsInvalid_ShouldThrowValidationException()
+    {
+        var clientId = Guid.NewGuid();
+        await Assert.ThrowsExceptionAsync<ValidationException>(() =>
+            _service.GetClientOrders(clientId, new GetClientOrdersRequest { Status = "EstadoInvalido" }, clientId));
+    }
+
+    [TestMethod]
+    public async Task GetClientOrders_WhenStatusProvided_ShouldFilterByStatus()
+    {
+        var clientId = Guid.NewGuid();
+
+        var pending = new Order { ClientId = clientId, Status = OrderStatus.Pending };
+        var prepared = new Order { ClientId = clientId, Status = OrderStatus.Prepared };
+        var orders = new List<Order> { pending, prepared };
+
+        _orderRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()))
+            .Returns(
+                (Expression<Func<Order, bool>> pred, Expression<Func<Order, object>>[] _) =>
+                    orders.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<ClientOrderSummaryResponse>(pending))
+            .Returns(new ClientOrderSummaryResponse { Id = pending.Id });
+
+        var result = await _service.GetClientOrders(
+            clientId,
+            new GetClientOrdersRequest { Status = "Pending" },
+            clientId);
+
+        var list = result.ToList();
+        Assert.AreEqual(1, list.Count);
+        Assert.AreEqual(pending.Id, list[0].Id);
+    }
+
+    [TestMethod]
+    public async Task GetClientOrders_WhenCalled_ShouldFilterByClientId()
+    {
+        var clientId = Guid.NewGuid();
+        var otherId = Guid.NewGuid();
+
+        var myOrder = new Order { ClientId = clientId };
+        var otherOrder = new Order { ClientId = otherId };
+        var orders = new List<Order> { myOrder, otherOrder };
+
+        _orderRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()))
+            .Returns(
+                (Expression<Func<Order, bool>> pred, Expression<Func<Order, object>>[] _) =>
+                    orders.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<ClientOrderSummaryResponse>(myOrder))
+            .Returns(new ClientOrderSummaryResponse { Id = myOrder.Id });
+
+        var result = await _service.GetClientOrders(clientId, new GetClientOrdersRequest(), clientId);
+
+        var list = result.ToList();
+        Assert.AreEqual(1, list.Count);
+        Assert.AreEqual(myOrder.Id, list[0].Id);
+    }
+
+    [TestMethod]
+    public async Task GetClientOrders_WhenIdDoesNotMatchCurrentUserId_ShouldThrowForbiddenOperationException()
+    {
+        var requestedId = Guid.NewGuid();
+        var currentUserId = Guid.NewGuid();
+
+        await Assert.ThrowsExceptionAsync<ForbiddenOperationException>(() =>
+            _service.GetClientOrders(requestedId, new GetClientOrdersRequest(), currentUserId));
+
+        _orderRepositoryMock.Verify(
+            r => r.GetAll(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()),
+            Times.Never);
+    }
+
+    [TestMethod]
+    public async Task GetClientOrders_WhenOnlyDateFromProvided_ShouldSkipDateRangeValidationAndFilter()
+    {
+        var clientId = Guid.NewGuid();
+        var dateFrom = new DateOnly(2026, 1, 1);
+
+        var insideRange = new Order { ClientId = clientId, CreatedAt = new DateTime(2026, 1, 15) };
+        var beforeRange = new Order { ClientId = clientId, CreatedAt = new DateTime(2025, 12, 31) };
+        var orders = new List<Order> { insideRange, beforeRange };
+
+        _orderRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()))
+            .Returns(
+                (Expression<Func<Order, bool>> pred, Expression<Func<Order, object>>[] _) =>
+                    orders.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<ClientOrderSummaryResponse>(insideRange))
+            .Returns(new ClientOrderSummaryResponse { Id = insideRange.Id });
+
+        var result = await _service.GetClientOrders(
+            clientId,
+            new GetClientOrdersRequest { DateFrom = dateFrom },
+            clientId);
+
+        var list = result.ToList();
+        Assert.AreEqual(1, list.Count);
+        Assert.AreEqual(insideRange.Id, list[0].Id);
+    }
+
+    [TestMethod]
+    public async Task GetClientOrders_WhenOnlyDateToProvided_ShouldSkipDateRangeValidationAndFilter()
+    {
+        var clientId = Guid.NewGuid();
+        var dateTo = new DateOnly(2026, 1, 31);
+
+        var insideRange = new Order { ClientId = clientId, CreatedAt = new DateTime(2026, 1, 15) };
+        var afterRange = new Order { ClientId = clientId, CreatedAt = new DateTime(2026, 2, 1) };
+        var orders = new List<Order> { insideRange, afterRange };
+
+        _orderRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()))
+            .Returns(
+                (Expression<Func<Order, bool>> pred, Expression<Func<Order, object>>[] _) =>
+                    orders.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<ClientOrderSummaryResponse>(insideRange))
+            .Returns(new ClientOrderSummaryResponse { Id = insideRange.Id });
+
+        var result = await _service.GetClientOrders(
+            clientId,
+            new GetClientOrdersRequest { DateTo = dateTo },
+            clientId);
+
+        var list = result.ToList();
+        Assert.AreEqual(1, list.Count);
+        Assert.AreEqual(insideRange.Id, list[0].Id);
     }
 }

@@ -1,6 +1,6 @@
-namespace DarkKitchen.Application.DTOs.Order.Request;
+namespace DarkKitchen.Application.DTOs.User.Request;
 
-public class GetMyOrdersRequest
+public class GetClientOrdersRequest
 {
     public string? Status { get; set; }
     public DateOnly? DateFrom { get; set; }

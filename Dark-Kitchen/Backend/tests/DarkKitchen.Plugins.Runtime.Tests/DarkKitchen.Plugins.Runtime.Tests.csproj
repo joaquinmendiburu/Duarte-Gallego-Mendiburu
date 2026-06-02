@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
+    <PackageReference Include="MSTest.TestAdapter" Version="3.1.1" />
+    <PackageReference Include="MSTest.TestFramework" Version="3.1.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DarkKitchen.Plugins.Runtime\DarkKitchen.Plugins.Runtime.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\samples\DarkKitchen.SampleImporter\DarkKitchen.SampleImporter.csproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+    <ProjectReference Include="..\..\samples\DarkKitchen.NoImporterPlugin\DarkKitchen.NoImporterPlugin.csproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+  </ItemGroup>
+
+  <Target Name="CopyPluginDlls" AfterTargets="Build">
+    <MSBuild Projects="..\..\samples\DarkKitchen.SampleImporter\DarkKitchen.SampleImporter.csproj;..\..\samples\DarkKitchen.NoImporterPlugin\DarkKitchen.NoImporterPlugin.csproj"
+             Properties="Configuration=$(Configuration)"
+             BuildInParallel="true" />
+    <Copy SourceFiles="..\..\samples\DarkKitchen.SampleImporter\bin\$(Configuration)\$(TargetFramework)\DarkKitchen.SampleImporter.dll"
+          DestinationFolder="$(OutputPath)"
+          SkipUnchangedFiles="true" />
+    <Copy SourceFiles="..\..\samples\DarkKitchen.NoImporterPlugin\bin\$(Configuration)\$(TargetFramework)\DarkKitchen.NoImporterPlugin.dll"
+          DestinationFolder="$(OutputPath)"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

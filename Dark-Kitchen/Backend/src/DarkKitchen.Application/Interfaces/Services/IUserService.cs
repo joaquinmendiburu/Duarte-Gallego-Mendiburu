@@ -10,4 +10,5 @@ public interface IUserService
     Task<List<UserResponse>> GetAllUsers(string[]? roles = null, string? firstName = null, string? lastName = null);
     Task<UserResponse> UpdateUser(Guid id, UpdateUserRequest request, Guid currentUserId);
     Task DeleteUser(Guid id, Guid currentUserId);
+    Task<IEnumerable<ClientOrderSummaryResponse>> GetClientOrders(Guid id, GetClientOrdersRequest request, Guid currentUserId);
 }
