@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { catchError, retry } from 'rxjs/operators';
 import { ApiRepository } from '../services/api-repository';
 import { CreateProductRequest } from './models/create-product-request.model';
 import { UpdateProductRequest } from './models/update-product-request.model';
@@ -40,6 +41,12 @@ export class ProductsApiRepositoryService extends ApiRepository {
   }
 
   getImage(id: string, index: number): Observable<Blob> {
-    return this.getBlob(`/${id}/images/${index}`);
+    const token = localStorage.getItem('token') ?? '';
+    return this._http
+      .get(`${this.fullEndpoint}/${id}/images/${index}`, {
+        headers: new HttpHeaders({ accept: 'image/jpeg', Authorization: token }),
+        responseType: 'blob',
+      })
+      .pipe(retry(3), catchError((e) => this.handleError(e)));
   }
 }

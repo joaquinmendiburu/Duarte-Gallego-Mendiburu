@@ -65,13 +65,7 @@ export abstract class ApiRepository {
       .pipe(retry(3), catchError((e) => this.handleError(e)));
   }
 
-  protected getBlob(extraPath = ''): Observable<Blob> {
-    return this._http
-      .get(`${this.fullEndpoint}${extraPath}`, { responseType: 'blob' })
-      .pipe(retry(3), catchError((e) => this.handleError(e)));
-  }
-
-  private handleError(error: HttpErrorResponse): Observable<never> {
+  protected handleError(error: HttpErrorResponse): Observable<never> {
     let message = 'An unexpected error occurred';
     if (error.status === 0) {
       message = 'Network error — check your connection';
