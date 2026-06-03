@@ -40,6 +40,14 @@ export class ProductsApiRepositoryService extends ApiRepository {
     return this.patchForm<ProductResponse>(formData, `/${id}`);
   }
 
+  importProducts(importerName: string, dataFile: File, images?: File[]): Observable<ProductResponse[]> {
+    const formData = new FormData();
+    formData.append('importerName', importerName);
+    formData.append('dataFile', dataFile, dataFile.name);
+    images?.forEach((img) => formData.append('images', img, img.name));
+    return this.postForm<ProductResponse[]>(formData, '/imports');
+  }
+
   getImage(id: string, index: number): Observable<Blob> {
     const token = localStorage.getItem('token') ?? '';
     return this._http

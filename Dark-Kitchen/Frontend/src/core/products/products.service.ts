@@ -22,6 +22,10 @@ export class ProductsService {
     return this._repository.update(id, request, images);
   }
 
+  importProducts(importerName: string, dataFile: File, images?: File[]): Observable<ProductResponse[]> {
+    return this._repository.importProducts(importerName, dataFile, images);
+  }
+
   getProductImage(id: string, index: number): Observable<Blob> {
     return this._repository.getImage(id, index);
   }
