@@ -1,5 +1,6 @@
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Domain.Entities;
+using DarkKitchen.WebAPI.Filters;
 using DarkKitchen.WebAPI.Filters.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
@@ -20,14 +21,7 @@ public sealed class AuthorizationFilterAttribute(string permission) : Attribute,
 
         if(userLogged is null)
         {
-            context.Result = new ObjectResult(new
-            {
-                type = "UNAUTHENTICATED",
-                message = "You are not authenticated"
-            })
-            {
-                StatusCode = StatusCodes.Status401Unauthorized
-            };
+            context.Result = FilterResults.Unauthorized("You are not authenticated");
             return;
         }
 
@@ -36,14 +30,7 @@ public sealed class AuthorizationFilterAttribute(string permission) : Attribute,
 
         if(!sessionService.HasPermission(user.Role, permission))
         {
-            context.Result = new ObjectResult(new
-            {
-                type = "FORBIDDEN",
-                message = "You do not have permission to perform this action"
-            })
-            {
-                StatusCode = StatusCodes.Status403Forbidden
-            };
+            context.Result = FilterResults.Forbidden("You do not have permission to perform this action");
         }
     }
 }
