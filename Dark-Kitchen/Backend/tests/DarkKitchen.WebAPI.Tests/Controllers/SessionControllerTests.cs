@@ -29,7 +29,7 @@ public class SessionControllerTests
     }
 
     [TestMethod]
-    public void Login_WhenValidCredentials_ShouldReturnOk()
+    public void Login_WhenValidCredentials_ShouldReturnCreated()
     {
         var request = new LoginRequest { Email = "admin@demo.com", Password = "Secure@Password1!" };
         var expectedResponse = new LoginResponse { Token = Guid.NewGuid() };
@@ -40,21 +40,21 @@ public class SessionControllerTests
 
         var result = _controller.Login(request);
 
-        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
-        var ok = (OkObjectResult)result;
-        Assert.AreEqual(200, ok.StatusCode);
-        Assert.AreEqual(expectedResponse, ok.Value);
+        Assert.IsInstanceOfType(result, typeof(CreatedAtActionResult));
+        var created = (CreatedAtActionResult)result;
+        Assert.AreEqual(201, created.StatusCode);
+        Assert.AreEqual(expectedResponse, created.Value);
     }
 
     [TestMethod]
-    public void Logout_WhenValidSession_ShouldReturnOk()
+    public void Logout_WhenValidSession_ShouldReturnNoContent()
     {
         var token = Guid.NewGuid();
         _controller.HttpContext.Items[Item.SessionToken] = token;
 
         var result = _controller.Logout();
 
-        Assert.IsInstanceOfType(result, typeof(OkResult));
+        Assert.IsInstanceOfType(result, typeof(NoContentResult));
         _sessionServiceMock.Verify(s => s.Logout(token), Times.Once);
     }
 }
