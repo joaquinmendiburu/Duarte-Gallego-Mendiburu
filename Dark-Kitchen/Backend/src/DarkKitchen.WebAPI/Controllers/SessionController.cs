@@ -8,25 +8,25 @@ using Microsoft.AspNetCore.Mvc;
 namespace DarkKitchen.WebAPI.Controllers;
 
 [ApiController]
-[Route("api/v1/auth")]
-public class AuthController(ISessionService sessionService) : DarkKitchenControllerBase
+[Route("api/v1/sessions")]
+public class SessionController(ISessionService sessionService) : DarkKitchenControllerBase
 {
     private readonly ISessionService _sessionService = sessionService;
 
-    [HttpPost("login")]
+    [HttpPost]
     public IActionResult Login([FromBody] LoginRequest request)
     {
         var response = _sessionService.Login(request);
-        return Ok(response);
+        return CreatedAtAction(nameof(Login), response);
     }
 
-    [HttpPost("logout")]
+    [HttpDelete]
     [AuthenticationFilter]
     [AuthorizationFilter(Permission.Logout)]
     public IActionResult Logout()
     {
         var token = (Guid)HttpContext.Items[Item.SessionToken]!;
         _sessionService.Logout(token);
-        return Ok();
+        return NoContent();
     }
 }
