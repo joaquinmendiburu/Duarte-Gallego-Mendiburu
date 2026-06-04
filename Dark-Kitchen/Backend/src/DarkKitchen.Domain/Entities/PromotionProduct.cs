@@ -13,4 +13,6 @@ public sealed class PromotionProduct
     public Guid Id { get; private set; } = Guid.NewGuid();
     public Guid PromotionId { get; private set; }
     public Guid ProductId { get; private set; }
+    public Promotion Promotion { get; private set; } = null!;
+    public Product Product { get; private set; } = null!;
 }
