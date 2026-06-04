@@ -24,12 +24,9 @@ public class UsersController(IUserService userService) : DarkKitchenControllerBa
 
     [HttpGet]
     [AuthorizationFilter(Permission.GetUsers)]
-    public async Task<IActionResult> GetAllUsers(
-        [FromQuery] string[]? roles = null,
-        [FromQuery] string? firstName = null,
-        [FromQuery] string? lastName = null)
+    public async Task<IActionResult> GetAllUsers([FromQuery] GetUsersRequest request)
     {
-        var response = await _userService.GetAllUsers(roles, firstName, lastName);
+        var response = await _userService.GetAllUsers(request);
         return Ok(response);
     }
 

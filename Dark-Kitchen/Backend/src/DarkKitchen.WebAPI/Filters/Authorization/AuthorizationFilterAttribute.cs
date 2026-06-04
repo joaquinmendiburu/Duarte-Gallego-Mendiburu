@@ -1,8 +1,6 @@
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Domain.Entities;
-using DarkKitchen.WebAPI.Filters;
 using DarkKitchen.WebAPI.Filters.Authentication;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace DarkKitchen.WebAPI.Filters.Authorization;
