@@ -181,37 +181,4 @@ public class UserService(
     {
         return string.IsNullOrWhiteSpace(input) ? null : input.Trim().ToUpper();
     }
-
-    private static void ApplyUpdates(User user, UpdateUserRequest request)
-    {
-        if(!string.IsNullOrEmpty(request.FirstName))
-        {
-            user.FirstName = request.FirstName;
-        }
-
-        if(!string.IsNullOrEmpty(request.LastName))
-        {
-            user.LastName = request.LastName;
-        }
-
-        if(!string.IsNullOrEmpty(request.Email))
-        {
-            user.Email = request.Email;
-        }
-
-        if(!string.IsNullOrEmpty(request.CountryCode))
-        {
-            user.CountryCode = request.CountryCode;
-        }
-
-        if(!string.IsNullOrEmpty(request.Phone))
-        {
-            user.Phone = request.Phone;
-        }
-
-        if(!string.IsNullOrEmpty(request.Password))
-        {
-            user.Password = request.Password;
-        }
-    }
 }

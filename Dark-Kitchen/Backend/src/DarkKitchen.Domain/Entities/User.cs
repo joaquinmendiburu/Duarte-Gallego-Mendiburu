@@ -17,11 +17,34 @@ public sealed class User
 
     public void ApplyUpdates(UserUpdate update)
     {
-        if(!string.IsNullOrEmpty(update.FirstName))   FirstName = update.FirstName;
-        if(!string.IsNullOrEmpty(update.LastName))    LastName = update.LastName;
-        if(!string.IsNullOrEmpty(update.Email))       Email = update.Email;
-        if(!string.IsNullOrEmpty(update.CountryCode)) CountryCode = update.CountryCode;
-        if(!string.IsNullOrEmpty(update.Phone))       Phone = update.Phone;
-        if(!string.IsNullOrEmpty(update.Password))    Password = update.Password;
+        if(!string.IsNullOrEmpty(update.FirstName))
+        {
+            FirstName = update.FirstName;
+        }
+
+        if(!string.IsNullOrEmpty(update.LastName))
+        {
+            LastName = update.LastName;
+        }
+
+        if(!string.IsNullOrEmpty(update.Email))
+        {
+            Email = update.Email;
+        }
+
+        if(!string.IsNullOrEmpty(update.CountryCode))
+        {
+            CountryCode = update.CountryCode;
+        }
+
+        if(!string.IsNullOrEmpty(update.Phone))
+        {
+            Phone = update.Phone;
+        }
+
+        if(!string.IsNullOrEmpty(update.Password))
+        {
+            Password = update.Password;
+        }
     }
 }
