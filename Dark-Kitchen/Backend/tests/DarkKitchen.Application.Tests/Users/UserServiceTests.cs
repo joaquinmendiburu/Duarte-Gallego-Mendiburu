@@ -311,7 +311,7 @@ public class UserServiceTests
             .Setup(m => m.Map<List<UserResponse>>(users))
             .Returns(users.Select(u => new UserResponse { FirstName = u.FirstName, Role = u.Role.ToString() }).ToList());
 
-        var result = await _service.GetAllUsers();
+        var result = await _service.GetAllUsers(new GetUsersRequest());
 
         Assert.AreEqual(3, result.Count);
     }
@@ -327,7 +327,7 @@ public class UserServiceTests
             .Setup(m => m.Map<List<UserResponse>>(It.IsAny<List<User>>()))
             .Returns([]);
 
-        var result = await _service.GetAllUsers();
+        var result = await _service.GetAllUsers(new GetUsersRequest());
 
         Assert.AreEqual(0, result.Count);
     }
@@ -343,7 +343,7 @@ public class UserServiceTests
             .Setup(m => m.Map<List<UserResponse>>(It.IsAny<List<User>>()))
             .Returns([]);
 
-        await _service.GetAllUsers();
+        await _service.GetAllUsers(new GetUsersRequest());
 
         _userRepositoryMock.Verify(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>(), It.IsAny<Expression<Func<User, object>>[]>()), Times.Once);
     }
@@ -365,7 +365,7 @@ public class UserServiceTests
             .Setup(m => m.Map<List<UserResponse>>(It.IsAny<List<User>>()))
             .Returns((List<User> u) => u.Select(x => new UserResponse { FirstName = x.FirstName }).ToList());
 
-        var result = await _service.GetAllUsers();
+        var result = await _service.GetAllUsers(new GetUsersRequest());
 
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual("Ana", result[0].FirstName);
@@ -389,7 +389,7 @@ public class UserServiceTests
             .Setup(m => m.Map<List<UserResponse>>(It.IsAny<List<User>>()))
             .Returns((List<User> u) => u.Select(x => new UserResponse { FirstName = x.FirstName, Role = x.Role.ToString() }).ToList());
 
-        var result = await _service.GetAllUsers(["Admin"], null, null);
+        var result = await _service.GetAllUsers(new GetUsersRequest { Roles = ["Admin"] });
 
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual("Admin", result[0].Role);
@@ -412,7 +412,7 @@ public class UserServiceTests
             .Setup(m => m.Map<List<UserResponse>>(It.IsAny<List<User>>()))
             .Returns((List<User> u) => u.Select(x => new UserResponse { FirstName = x.FirstName }).ToList());
 
-        var result = await _service.GetAllUsers(null, "mar", null);
+        var result = await _service.GetAllUsers(new GetUsersRequest { FirstName = "mar" });
 
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual("Maria", result[0].FirstName);
@@ -435,7 +435,7 @@ public class UserServiceTests
             .Setup(m => m.Map<List<UserResponse>>(It.IsAny<List<User>>()))
             .Returns((List<User> u) => u.Select(x => new UserResponse { LastName = x.LastName }).ToList());
 
-        var result = await _service.GetAllUsers(null, null, "gom");
+        var result = await _service.GetAllUsers(new GetUsersRequest { LastName = "gom" });
 
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual("Gomez", result[0].LastName);
@@ -459,7 +459,7 @@ public class UserServiceTests
             .Setup(m => m.Map<List<UserResponse>>(It.IsAny<List<User>>()))
             .Returns((List<User> u) => u.Select(x => new UserResponse { Role = x.Role.ToString() }).ToList());
 
-        var result = await _service.GetAllUsers(["Admin", "Dispatcher"], null, null);
+        var result = await _service.GetAllUsers(new GetUsersRequest { Roles = ["Admin", "Dispatcher"] });
 
         Assert.AreEqual(2, result.Count);
     }
@@ -482,7 +482,7 @@ public class UserServiceTests
             .Setup(m => m.Map<List<UserResponse>>(It.IsAny<List<User>>()))
             .Returns((List<User> u) => u.Select(x => new UserResponse { FirstName = x.FirstName, LastName = x.LastName }).ToList());
 
-        var result = await _service.GetAllUsers(null, "carlos", "gom");
+        var result = await _service.GetAllUsers(new GetUsersRequest { FirstName = "carlos", LastName = "gom" });
 
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual("Carlos", result[0].FirstName);

@@ -31,7 +31,8 @@ public class RepositoryTests
     public void Exist_WhenEntityExists_ShouldReturnTrue()
     {
         var entity = new TestEntity { Name = "existe" };
-        _repository.Add(entity);
+        _context.Set<TestEntity>().Add(entity);
+        _context.SaveChanges();
 
         var result = _repository.Exist(e => e.Name == "existe");
 
@@ -63,8 +64,8 @@ public class RepositoryTests
     {
         var entity1 = new TestEntity { Name = "test1" };
         var entity2 = new TestEntity { Name = "test2" };
-        _repository.Add(entity1);
-        _repository.Add(entity2);
+        _context.Set<TestEntity>().AddRange(entity1, entity2);
+        _context.SaveChanges();
 
         var result = _repository.GetAll();
 
@@ -74,9 +75,11 @@ public class RepositoryTests
     [TestMethod]
     public void GetAll_WhenPredicateProvided_ShouldReturnMatchingEntities()
     {
-        _repository.Add(new TestEntity { Name = "test1" });
-        _repository.Add(new TestEntity { Name = "test2" });
-        _repository.Add(new TestEntity { Name = "other" });
+        _context.Set<TestEntity>().AddRange(
+            new TestEntity { Name = "test1" },
+            new TestEntity { Name = "test2" },
+            new TestEntity { Name = "other" });
+        _context.SaveChanges();
 
         var result = _repository.GetAll(e => e.Name.StartsWith("test"));
 
@@ -87,7 +90,8 @@ public class RepositoryTests
     public void Get_WhenEntityExists_ShouldReturnEntity()
     {
         var entity = new TestEntity { Name = "test" };
-        _repository.Add(entity);
+        _context.Set<TestEntity>().Add(entity);
+        _context.SaveChanges();
 
         var result = _repository.Get(e => e.Name == "test");
 
@@ -106,7 +110,8 @@ public class RepositoryTests
     public void Update_WhenEntityExists_ShouldPersistChanges()
     {
         var entity = new TestEntity { Name = "original" };
-        _repository.Add(entity);
+        _context.Set<TestEntity>().Add(entity);
+        _context.SaveChanges();
 
         entity.Name = "modificado";
         _repository.Update(entity);
@@ -118,7 +123,8 @@ public class RepositoryTests
     public void Delete_WhenEntityExists_ShouldRemoveEntity()
     {
         var entity = new TestEntity { Name = "to delete" };
-        _repository.Add(entity);
+        _context.Set<TestEntity>().Add(entity);
+        _context.SaveChanges();
 
         _repository.Delete(entity);
 
@@ -134,7 +140,8 @@ public class RepositoryTests
             Child = new TestChildEntity { Value = "child-test" }
         };
 
-        _repository.Add(entity);
+        _context.Set<TestEntity>().Add(entity);
+        _context.SaveChanges();
 
         var result = _repository.GetAll(null, e => e.Child);
 
@@ -146,17 +153,10 @@ public class RepositoryTests
     [TestMethod]
     public void GetAll_WhenPredicateAndIncludesProvided_ShouldReturnMatchingEntitiesWithIncludedNavigation()
     {
-        _repository.Add(new TestEntity
-        {
-            Name = "test1",
-            Child = new TestChildEntity { Value = "included" }
-        });
-
-        _repository.Add(new TestEntity
-        {
-            Name = "other",
-            Child = new TestChildEntity { Value = "not-included" }
-        });
+        _context.Set<TestEntity>().AddRange(
+            new TestEntity { Name = "test1", Child = new TestChildEntity { Value = "included" } },
+            new TestEntity { Name = "other", Child = new TestChildEntity { Value = "not-included" } });
+        _context.SaveChanges();
 
         var result = _repository.GetAll(e => e.Name.StartsWith("test"), e => e.Child);
 
@@ -175,7 +175,8 @@ public class RepositoryTests
             Child = new TestChildEntity { Value = "child-test" }
         };
 
-        _repository.Add(entity);
+        _context.Set<TestEntity>().Add(entity);
+        _context.SaveChanges();
 
         var result = _repository.Get(e => e.Name == "test", e => e.Child);
 

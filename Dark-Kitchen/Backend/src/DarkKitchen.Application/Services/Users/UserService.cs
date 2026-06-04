@@ -9,6 +9,7 @@ using DarkKitchen.Domain.Enums;
 using DarkKitchen.Domain.Exceptions;
 using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
+using DarkKitchen.Domain.ValueObjects;
 
 namespace DarkKitchen.Application.Services.Users;
 
@@ -75,9 +76,9 @@ public class UserService(
         return await Task.FromResult(_mapper.Map<UserResponse>(addedUser));
     }
 
-    public async Task<List<UserResponse>> GetAllUsers(string[]? roles = null, string? firstName = null, string? lastName = null)
+    public async Task<List<UserResponse>> GetAllUsers(GetUsersRequest request)
     {
-        var users = _userRepository.GetAll(BuildUsersFilter(roles, firstName, lastName));
+        var users = _userRepository.GetAll(BuildUsersFilter(request));
         return await Task.FromResult(_mapper.Map<List<UserResponse>>(users));
     }
 
@@ -98,7 +99,10 @@ public class UserService(
             throw new EntityAlreadyExistsException("User", $"Email '{request.Email}'");
         }
 
-        ApplyUpdates(user, request);
+        var update = new UserUpdate(
+            request.FirstName, request.LastName, request.Email,
+            request.CountryCode, request.Phone, request.Password);
+        user.ApplyUpdates(update);
 
         _userRepository.Update(user);
         return await Task.FromResult(_mapper.Map<UserResponse>(user));
@@ -160,45 +164,21 @@ public class UserService(
         }));
     }
 
-    private static Expression<Func<User, bool>> BuildUsersFilter(string[]? roles, string? firstName, string? lastName)
+    private static Expression<Func<User, bool>> BuildUsersFilter(GetUsersRequest request)
     {
+        var firstName = NormalizeFilter(request.FirstName);
+        var lastName = NormalizeFilter(request.LastName);
+        var roles = request.Roles ?? [];
+
         return u =>
-        !u.IsDeleted &&
-        (roles == null || roles.Length == 0 || roles.Contains(u.Role.ToString())) &&
-        (string.IsNullOrWhiteSpace(firstName) || u.FirstName.ToUpper().Contains(firstName.ToUpper())) &&
-        (string.IsNullOrWhiteSpace(lastName) || u.LastName.ToUpper().Contains(lastName.ToUpper()));
+            !u.IsDeleted &&
+            (roles.Length == 0 || roles.Contains(u.Role.ToString())) &&
+            (firstName == null || u.FirstName.ToUpper().Contains(firstName)) &&
+            (lastName == null || u.LastName.ToUpper().Contains(lastName));
     }
 
-    private static void ApplyUpdates(User user, UpdateUserRequest request)
+    private static string? NormalizeFilter(string? input)
     {
-        if(!string.IsNullOrEmpty(request.FirstName))
-        {
-            user.FirstName = request.FirstName;
-        }
-
-        if(!string.IsNullOrEmpty(request.LastName))
-        {
-            user.LastName = request.LastName;
-        }
-
-        if(!string.IsNullOrEmpty(request.Email))
-        {
-            user.Email = request.Email;
-        }
-
-        if(!string.IsNullOrEmpty(request.CountryCode))
-        {
-            user.CountryCode = request.CountryCode;
-        }
-
-        if(!string.IsNullOrEmpty(request.Phone))
-        {
-            user.Phone = request.Phone;
-        }
-
-        if(!string.IsNullOrEmpty(request.Password))
-        {
-            user.Password = request.Password;
-        }
+        return string.IsNullOrWhiteSpace(input) ? null : input.Trim().ToUpper();
     }
 }
