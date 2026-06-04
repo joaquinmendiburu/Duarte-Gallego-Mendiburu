@@ -1,4 +1,4 @@
-using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.ValueObjects;
 
 namespace DarkKitchen.Domain.Interfaces;
 

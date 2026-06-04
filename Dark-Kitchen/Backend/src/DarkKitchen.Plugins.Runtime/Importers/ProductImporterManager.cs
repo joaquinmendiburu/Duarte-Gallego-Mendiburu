@@ -1,7 +1,7 @@
 using System.Reflection;
-using DarkKitchen.Domain.Entities;
 using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
+using DarkKitchen.Domain.ValueObjects;
 using DarkKitchen.Plugins.Contracts;
 using DarkKitchen.Shared;
 

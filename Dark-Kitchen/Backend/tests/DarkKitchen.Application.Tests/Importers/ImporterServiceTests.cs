@@ -1,7 +1,7 @@
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Services.Importers;
-using DarkKitchen.Domain.Entities;
 using DarkKitchen.Domain.Interfaces;
+using DarkKitchen.Domain.ValueObjects;
 using Moq;
 
 namespace DarkKitchen.Application.Tests.Importers;
