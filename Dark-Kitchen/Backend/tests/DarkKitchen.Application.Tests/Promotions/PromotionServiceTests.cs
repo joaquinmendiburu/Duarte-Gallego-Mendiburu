@@ -8,6 +8,7 @@ using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Application.Services.Promotions;
 using DarkKitchen.Domain.Entities;
 using DarkKitchen.Domain.Exceptions;
+using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
 using Moq;
 
