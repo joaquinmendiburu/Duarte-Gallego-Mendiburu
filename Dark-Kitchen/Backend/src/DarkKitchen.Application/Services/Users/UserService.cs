@@ -9,6 +9,7 @@ using DarkKitchen.Domain.Enums;
 using DarkKitchen.Domain.Exceptions;
 using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
+using DarkKitchen.Domain.ValueObjects;
 
 namespace DarkKitchen.Application.Services.Users;
 
@@ -98,7 +99,10 @@ public class UserService(
             throw new EntityAlreadyExistsException("User", $"Email '{request.Email}'");
         }
 
-        ApplyUpdates(user, request);
+        var update = new UserUpdate(
+            request.FirstName, request.LastName, request.Email,
+            request.CountryCode, request.Phone, request.Password);
+        user.ApplyUpdates(update);
 
         _userRepository.Update(user);
         return await Task.FromResult(_mapper.Map<UserResponse>(user));

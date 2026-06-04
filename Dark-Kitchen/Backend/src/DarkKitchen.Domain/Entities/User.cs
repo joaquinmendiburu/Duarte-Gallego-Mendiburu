@@ -1,4 +1,5 @@
 using DarkKitchen.Domain.Enums;
+using DarkKitchen.Domain.ValueObjects;
 
 namespace DarkKitchen.Domain.Entities;
 
@@ -13,4 +14,14 @@ public sealed class User
     public string Password { get; set; } = string.Empty;
     public Roles Role { get; set; } = Roles.Client;
     public bool IsDeleted { get; set; } = false;
+
+    public void ApplyUpdates(UserUpdate update)
+    {
+        if(!string.IsNullOrEmpty(update.FirstName))   FirstName = update.FirstName;
+        if(!string.IsNullOrEmpty(update.LastName))    LastName = update.LastName;
+        if(!string.IsNullOrEmpty(update.Email))       Email = update.Email;
+        if(!string.IsNullOrEmpty(update.CountryCode)) CountryCode = update.CountryCode;
+        if(!string.IsNullOrEmpty(update.Phone))       Phone = update.Phone;
+        if(!string.IsNullOrEmpty(update.Password))    Password = update.Password;
+    }
 }
