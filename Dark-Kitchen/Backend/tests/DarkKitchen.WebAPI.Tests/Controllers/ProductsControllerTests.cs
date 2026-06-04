@@ -76,24 +76,6 @@ public class ProductsControllerTests
     }
 
     [TestMethod]
-    public async Task GetProductImage_WhenProductImageExists_ShouldReturnOk()
-    {
-        var productId = Guid.NewGuid();
-        var imageBytes = new byte[] { 1, 2, 3 };
-
-        _productServiceMock
-            .Setup(s => s.GetProductImage(productId, 1))
-            .ReturnsAsync(imageBytes);
-
-        var result = await _controller.GetProductImage(productId, 1);
-
-        Assert.IsInstanceOfType(result, typeof(FileContentResult));
-        var fileResult = (FileContentResult)result;
-        Assert.AreEqual("image/jpeg", fileResult.ContentType);
-        Assert.AreEqual(imageBytes, fileResult.FileContents);
-    }
-
-    [TestMethod]
     public async Task GetProducts_WhenCalled_ShouldReturnOk()
     {
         var expectedProducts = new List<ProductResponse>

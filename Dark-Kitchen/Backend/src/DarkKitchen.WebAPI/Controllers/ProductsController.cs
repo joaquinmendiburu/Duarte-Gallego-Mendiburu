@@ -44,14 +44,6 @@ public class ProductsController(IProductService productService) : DarkKitchenCon
         return Ok(response);
     }
 
-    [HttpGet("{id}/images/{index}")]
-    [AuthorizationFilter(Permission.GetProductImage)]
-    public async Task<IActionResult> GetProductImage(Guid id, int index)
-    {
-        var bytes = await _productService.GetProductImage(id, index);
-        return File(bytes, "image/jpeg");
-    }
-
     [HttpPost("imports")]
     [ValidateProductImages]
     [AuthorizationFilter(Permission.ImportProducts)]
