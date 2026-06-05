@@ -15,6 +15,7 @@ public class PromotionProfile : Profile
         CreateMap<Product, ProductSummaryResponse>();
         CreateMap<PromotionProduct, ProductSummaryResponse>()
             .ForMember(dest => dest.AssociationId, opt => opt.MapFrom(src => src.Id))
+            .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Product.Id))
             .IncludeMembers(src => src.Product);
         CreateMap<Promotion, PromotionResponse>()
             .ForMember(dest => dest.Products, opt => opt.MapFrom(src => src.PromotionProducts));
