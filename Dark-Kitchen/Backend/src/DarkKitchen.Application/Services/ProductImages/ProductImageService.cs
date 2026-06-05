@@ -18,7 +18,7 @@ public class ProductImageService(
             .GetAll(i => i.Id == imageId)
             .FirstOrDefault();
 
-        if (image == null)
+        if(image == null)
         {
             throw new EntityNotFoundException("ProductImage", imageId.ToString());
         }

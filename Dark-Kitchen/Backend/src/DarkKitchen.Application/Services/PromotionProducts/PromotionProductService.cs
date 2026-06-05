@@ -24,7 +24,7 @@ public class PromotionProductService(
         var promotion = _promotionRepository.Get(p => p.Id == request.PromotionId);
         var product = _productRepository.Get(p => p.Id == request.ProductId);
 
-        if (_promotionProductRepository.Exist(pp => pp.PromotionId == promotion.Id && pp.ProductId == product.Id))
+        if(_promotionProductRepository.Exist(pp => pp.PromotionId == promotion.Id && pp.ProductId == product.Id))
         {
             throw new EntityAlreadyAssociatedException(product.Code);
         }

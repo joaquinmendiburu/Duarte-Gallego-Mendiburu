@@ -2,7 +2,9 @@ namespace DarkKitchen.Domain.Entities;
 
 public sealed class PromotionProduct
 {
-    private PromotionProduct() { }
+    private PromotionProduct()
+    {
+    }
 
     public PromotionProduct(Guid promotionId, Guid productId)
     {
