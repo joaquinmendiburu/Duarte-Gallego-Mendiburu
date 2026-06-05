@@ -126,20 +126,6 @@ public class ProductService(
         return _mapper.Map<ProductResponse>(product);
     }
 
-    public async Task<byte[]> GetProductImage(Guid productId, int index)
-    {
-        var image = _productImageRepository
-            .GetAll(i => i.ProductId == productId && i.Index == index)
-            .FirstOrDefault();
-
-        if(image == null)
-        {
-            throw new EntityNotFoundException("ProductImage", productId.ToString());
-        }
-
-        return await _imageStorage.Get(image.FilePath);
-    }
-
     public async Task<IEnumerable<ProductResponse>> ImportProductsAsync(ImportProductsRequest request)
     {
         ValidateImportRequest(request);

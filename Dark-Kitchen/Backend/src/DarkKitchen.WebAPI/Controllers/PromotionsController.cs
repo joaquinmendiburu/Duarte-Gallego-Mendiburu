@@ -33,22 +33,6 @@ public class PromotionsController(IPromotionService promotionService) : DarkKitc
         return Ok(response);
     }
 
-    [HttpPost("{id}/products")]
-    [AuthorizationFilter(Permission.AssociateProductToPromotion)]
-    public async Task<IActionResult> AssociateProduct(Guid id, [FromBody] AssociateProductRequest request)
-    {
-        var response = await _promotionService.AssociateProduct(id, request);
-        return Ok(response);
-    }
-
-    [HttpDelete("{id}/products/{productId}")]
-    [AuthorizationFilter(Permission.DisassociateProductFromPromotion)]
-    public async Task<IActionResult> DisassociateProduct(Guid id, Guid productId)
-    {
-        await _promotionService.DisassociateProduct(id, productId);
-        return NoContent();
-    }
-
     [HttpGet]
     [AuthorizationFilter(Permission.GetPromotions)]
     public async Task<IActionResult> GetPromotions([FromQuery] GetPromotionsRequest request)

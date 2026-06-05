@@ -5,7 +5,9 @@ using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Application.Services.DeliveryTypes;
 using DarkKitchen.Application.Services.Importers;
 using DarkKitchen.Application.Services.Orders;
+using DarkKitchen.Application.Services.ProductImages;
 using DarkKitchen.Application.Services.Products;
+using DarkKitchen.Application.Services.PromotionProducts;
 using DarkKitchen.Application.Services.Promotions;
 using DarkKitchen.Application.Services.Reports;
 using DarkKitchen.Application.Services.Sessions;
@@ -57,9 +59,12 @@ public static class Factory
 
         services.AddScoped<IProductValidator, ProductValidator>();
         services.AddScoped<IProductService, ProductService>();
+        services.AddScoped<IProductImageService, ProductImageService>();
 
         services.AddScoped<IPromotionValidator, PromotionValidator>();
         services.AddScoped<IPromotionService, PromotionService>();
+        services.AddScoped<IRepository<PromotionProduct>, Repository<PromotionProduct>>();
+        services.AddScoped<IPromotionProductService, PromotionProductService>();
 
         services.AddScoped<IOrderValidator, OrderValidator>();
         services.AddScoped<IOrderService, OrderService>();

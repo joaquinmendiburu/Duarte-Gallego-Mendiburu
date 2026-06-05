@@ -15,7 +15,7 @@ public class ProductProfile : Profile
                 dest => dest.ImageUrls,
                 opt => opt.MapFrom(src => src.Images
                     .OrderBy(i => i.Index)
-                    .Select(i => $"/api/v1/products/{src.Id}/images/{i.Index}")
+                    .Select(i => $"/api/v1/product-images/{i.Id}")
                     .ToList()));
     }
 }

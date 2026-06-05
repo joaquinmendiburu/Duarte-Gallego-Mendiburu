@@ -153,39 +153,6 @@ public class ProductServiceTests
     }
 
     [TestMethod]
-    public async Task GetProductImage_WhenProductImageExists_ShouldReturnImageBytes()
-    {
-        var productId = Guid.NewGuid();
-        var filePath = $"products/{productId}/1.jpg";
-        var expectedBytes = new byte[] { 1, 2, 3 };
-
-        _productImageRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<ProductImage, bool>>>(), It.IsAny<Expression<Func<ProductImage, object>>[]>()))
-            .Returns([new ProductImage { ProductId = productId, Index = 1, FilePath = filePath }]);
-
-        _imageStorageMock
-            .Setup(s => s.Get(filePath))
-            .ReturnsAsync(expectedBytes);
-
-        var result = await _service.GetProductImage(productId, 1);
-
-        Assert.AreEqual(expectedBytes, result);
-    }
-
-    [TestMethod]
-    public async Task GetProductImage_WhenProductImageNotFound_ShouldThrowEntityNotFoundException()
-    {
-        var productId = Guid.NewGuid();
-
-        _productImageRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<ProductImage, bool>>>(), It.IsAny<Expression<Func<ProductImage, object>>[]>()))
-            .Returns([]);
-
-        await Assert.ThrowsExceptionAsync<EntityNotFoundException>(
-            () => _service.GetProductImage(productId, 1));
-    }
-
-    [TestMethod]
     public async Task GetProducts_WhenCalled_ShouldReturnMappedProducts()
     {
         var product = new Product { Id = Guid.NewGuid(), Code = "BURG001", Name = "Combo Burger XL" };
