@@ -58,7 +58,7 @@ public class PromotionService(
         var effectiveDate = includeAll
             ? DateOnly.MinValue
             : ParseEffectiveDate(request.Date);
-        var promotions = _promotionRepository.GetAll(
+        var promotions = _promotionRepository.GetAll<PromotionProduct, Product>(
             p => (includeAll || (effectiveDate >= p.ValidFrom && effectiveDate <= p.ValidTo))
                 && (
                     (productLine == null && productCode == null)
@@ -66,7 +66,8 @@ public class PromotionService(
                         (productLine == null || prod.ProductLine == productLine)
                         && (productCode == null || prod.Code == productCode))
                 ),
-            p => p.Products);
+            p => p.PromotionProducts,
+            pp => pp.Product);
         return Task.FromResult(promotions.Select(_mapper.Map<PromotionResponse>).ToList());
     }
 

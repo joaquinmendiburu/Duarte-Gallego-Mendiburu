@@ -8,4 +8,5 @@ public sealed class Promotion
     public DateOnly ValidTo { get; set; }
     public decimal DiscountPercentage { get; set; }
     public IList<Product> Products { get; set; } = [];
+    public ICollection<PromotionProduct> PromotionProducts { get; set; } = [];
 }

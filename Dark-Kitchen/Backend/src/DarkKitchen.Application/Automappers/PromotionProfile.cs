@@ -13,7 +13,11 @@ public class PromotionProfile : Profile
     public PromotionProfile()
     {
         CreateMap<Product, ProductSummaryResponse>();
-        CreateMap<Promotion, PromotionResponse>();
+        CreateMap<PromotionProduct, ProductSummaryResponse>()
+            .ForMember(dest => dest.AssociationId, opt => opt.MapFrom(src => src.Id))
+            .IncludeMembers(src => src.Product);
+        CreateMap<Promotion, PromotionResponse>()
+            .ForMember(dest => dest.Products, opt => opt.MapFrom(src => src.PromotionProducts));
         CreateMap<Promotion, PromotionWithProductsResponse>();
         CreateMap<PromotionProduct, PromotionProductResponse>();
     }

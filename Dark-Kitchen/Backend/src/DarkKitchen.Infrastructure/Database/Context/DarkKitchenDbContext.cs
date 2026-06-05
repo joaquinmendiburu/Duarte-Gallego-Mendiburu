@@ -24,7 +24,7 @@ public class DarkKitchenDbContext(DbContextOptions<DarkKitchenDbContext> options
             .WithMany()
             .UsingEntity<PromotionProduct>(
                 r => r.HasOne(pp => pp.Product).WithMany().HasForeignKey(pp => pp.ProductId),
-                l => l.HasOne(pp => pp.Promotion).WithMany().HasForeignKey(pp => pp.PromotionId),
+                l => l.HasOne(pp => pp.Promotion).WithMany(p => p.PromotionProducts).HasForeignKey(pp => pp.PromotionId),
                 j => j.HasKey(pp => pp.Id));
 
         modelBuilder.Entity<Order>()

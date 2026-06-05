@@ -184,4 +184,51 @@ public class RepositoryTests
         Assert.IsNotNull(result.Child);
         Assert.AreEqual("child-test", result.Child!.Value);
     }
+
+    [TestMethod]
+    public void GetAll_WithThenInclude_ShouldReturnEntitiesWithNestedNavigation()
+    {
+        var grandChild = new TestGrandChildEntity { Value = "grand-child-value" };
+        var child = new TestChildEntity { Value = "child-value", GrandChild = grandChild };
+        var entity = new TestEntity
+        {
+            Name = "test",
+            Children = [child],
+        };
+
+        _context.Set<TestEntity>().Add(entity);
+        _context.SaveChanges();
+
+        var result = _repository.GetAll<TestChildEntity, TestGrandChildEntity>(
+            null,
+            e => e.Children,
+            c => c.GrandChild);
+
+        Assert.AreEqual(1, result.Count);
+        Assert.AreEqual(1, result[0].Children.Count);
+        Assert.IsNotNull(result[0].Children.First().GrandChild);
+        Assert.AreEqual("grand-child-value", result[0].Children.First().GrandChild!.Value);
+    }
+
+    [TestMethod]
+    public void GetAll_WithPredicateAndThenInclude_ShouldFilterAndReturnEntitiesWithNestedNavigation()
+    {
+        var grandChild = new TestGrandChildEntity { Value = "grand-child-value" };
+        var child = new TestChildEntity { Value = "child-value", GrandChild = grandChild };
+        _context.Set<TestEntity>().AddRange(
+            new TestEntity { Name = "match", Children = [child] },
+            new TestEntity { Name = "other" });
+        _context.SaveChanges();
+
+        var result = _repository.GetAll<TestChildEntity, TestGrandChildEntity>(
+            e => e.Name == "match",
+            e => e.Children,
+            c => c.GrandChild);
+
+        Assert.AreEqual(1, result.Count);
+        Assert.AreEqual("match", result[0].Name);
+        Assert.AreEqual(1, result[0].Children.Count);
+        Assert.IsNotNull(result[0].Children.First().GrandChild);
+        Assert.AreEqual("grand-child-value", result[0].Children.First().GrandChild!.Value);
+    }
 }

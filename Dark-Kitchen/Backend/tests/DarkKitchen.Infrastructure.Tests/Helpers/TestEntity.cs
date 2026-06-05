@@ -7,4 +7,5 @@ public class TestEntity
 
     public Guid? ChildId { get; set; }
     public TestChildEntity? Child { get; set; }
+    public ICollection<TestChildEntity> Children { get; set; } = [];
 }
