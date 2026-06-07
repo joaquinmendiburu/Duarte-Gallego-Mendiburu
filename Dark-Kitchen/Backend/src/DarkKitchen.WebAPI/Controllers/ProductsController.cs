@@ -60,7 +60,8 @@ public class ProductsController(IProductService productService) : DarkKitchenCon
                 DataFile = dataFile.OpenReadStream(),
                 Images = images?.ToDictionary(i => i.FileName, i => i.OpenReadStream())
                          ?? []
-            });
+            },
+            GetUserLogged());
         return Ok(result);
     }
 }

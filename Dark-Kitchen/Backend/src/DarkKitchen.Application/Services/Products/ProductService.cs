@@ -156,7 +156,7 @@ public class ProductService(
         return _mapper.Map<ProductResponse>(product);
     }
 
-    public async Task<IEnumerable<ProductResponse>> ImportProductsAsync(ImportProductsRequest request)
+    public async Task<IEnumerable<ProductResponse>> ImportProductsAsync(ImportProductsRequest request, User currentUser)
     {
         ValidateImportRequest(request);
 
@@ -165,7 +165,7 @@ public class ProductService(
 
         ValidateImports(imports, request.Images);
 
-        return await PersistImports(imports, request.Images);
+        return await PersistImports(imports, request.Images, currentUser);
     }
 
     public void ValidateImportRequest(ImportProductsRequest request)
@@ -194,7 +194,7 @@ public class ProductService(
         }
     }
 
-    public async Task<List<ProductResponse>> PersistImports(IEnumerable<ImportedProductData> imports, IReadOnlyDictionary<string, Stream> images)
+    public async Task<List<ProductResponse>> PersistImports(IEnumerable<ImportedProductData> imports, IReadOnlyDictionary<string, Stream> images, User currentUser)
     {
         List<ProductResponse> result = [];
 
@@ -221,8 +221,16 @@ public class ProductService(
             }
 
             productToAdd.Images = productImages;
-            _productRepository.Add(productToAdd);
-            result.Add(_mapper.Map<ProductResponse>(productToAdd));
+            var added = _productRepository.Add(productToAdd);
+
+            _auditLogService.Log(
+                AuditedEntity.Product,
+                added.Id,
+                AuditAction.Create,
+                BuildCreateDescription(added),
+                currentUser);
+
+            result.Add(_mapper.Map<ProductResponse>(added));
         }
 
         return result;

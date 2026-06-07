@@ -150,7 +150,7 @@ public class ProductsControllerTests
     public async Task ImportProducts_WhenValidRequest_ShouldReturnOk()
     {
         _productServiceMock
-            .Setup(s => s.ImportProductsAsync(It.IsAny<ImportProductsRequest>()))
+            .Setup(s => s.ImportProductsAsync(It.IsAny<ImportProductsRequest>(), It.IsAny<User>()))
             .ReturnsAsync([]);
 
         var result = await _controller.ImportProducts(
@@ -166,7 +166,7 @@ public class ProductsControllerTests
     {
         var expectedProduct = new List<ProductResponse>();
         _productServiceMock
-            .Setup(s => s.ImportProductsAsync(It.IsAny<ImportProductsRequest>()))
+            .Setup(s => s.ImportProductsAsync(It.IsAny<ImportProductsRequest>(), It.IsAny<User>()))
             .ReturnsAsync(expectedProduct);
 
         var result = await _controller.ImportProducts(

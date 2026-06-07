@@ -12,5 +12,5 @@ public interface IProductService
 
     Task<ProductResponse> UpdateProduct(Guid id, UpdateProductRequest request, IReadOnlyList<Stream>? imageStreams, User currentUser);
 
-    Task<IEnumerable<ProductResponse>> ImportProductsAsync(ImportProductsRequest request);
+    Task<IEnumerable<ProductResponse>> ImportProductsAsync(ImportProductsRequest request, User currentUser);
 }
