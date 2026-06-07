@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using AutoMapper;
 using DarkKitchen.Application.DTOs.Promotion.Request;
 using DarkKitchen.Application.DTOs.Promotion.Response;
@@ -87,16 +88,20 @@ public class PromotionService(
             ? DateOnly.MinValue
             : ParseEffectiveDate(request.Date);
         var promotions = _promotionRepository.GetAll<PromotionProduct, Product>(
-            p => (includeAll || (effectiveDate >= p.ValidFrom && effectiveDate <= p.ValidTo))
-                && (
-                    (productLine == null && productCode == null)
-                    || p.Products.Any(prod =>
-                        (productLine == null || prod.ProductLine == productLine)
-                        && (productCode == null || prod.Code == productCode))
-                ),
+            BuildPromotionsFilter(includeAll, effectiveDate, productLine, productCode),
             p => p.PromotionProducts,
             pp => pp.Product);
         return Task.FromResult(promotions.Select(_mapper.Map<PromotionResponse>).ToList());
+    }
+
+    private static Expression<Func<Promotion, bool>> BuildPromotionsFilter(
+        bool includeAll, DateOnly effectiveDate, string? productLine, string? productCode)
+    {
+        return p => (includeAll || (effectiveDate >= p.ValidFrom && effectiveDate <= p.ValidTo))
+            && ((productLine == null && productCode == null)
+                || p.Products.Any(prod =>
+                    (productLine == null || prod.ProductLine == productLine)
+                    && (productCode == null || prod.Code == productCode)));
     }
 
     private static string? NormalizeOptionalFilter(string? value)
