@@ -41,6 +41,7 @@ public sealed class SessionService(
         Permission.EditDeliveryType,
         Permission.GetImporters,
         Permission.ImportProducts,
+        Permission.GetAuditLogs,
     ],
         [Roles.Dispatcher] = [
         Permission.Logout,

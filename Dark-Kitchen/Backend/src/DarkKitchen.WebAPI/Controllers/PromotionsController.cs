@@ -19,7 +19,7 @@ public class PromotionsController(IPromotionService promotionService) : DarkKitc
     [AuthorizationFilter(Permission.CreatePromotion)]
     public async Task<IActionResult> CreatePromotion([FromBody] CreatePromotionRequest request)
     {
-        var response = await _promotionService.CreatePromotion(request);
+        var response = await _promotionService.CreatePromotion(request, GetUserLogged());
         return CreatedAtAction(nameof(CreatePromotion), new { id = response.Id }, response);
     }
 
@@ -29,7 +29,7 @@ public class PromotionsController(IPromotionService promotionService) : DarkKitc
         Guid id,
         [FromBody] UpdatePromotionRequest request)
     {
-        var response = await _promotionService.UpdatePromotion(id, request);
+        var response = await _promotionService.UpdatePromotion(id, request, GetUserLogged());
         return Ok(response);
     }
 
