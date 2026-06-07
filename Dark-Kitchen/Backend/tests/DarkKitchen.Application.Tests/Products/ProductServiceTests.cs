@@ -778,7 +778,7 @@ public class ProductServiceTests
         };
 
         await Assert.ThrowsExceptionAsync<InvalidRequestException>(
-            () => _service.ImportProductsAsync(request));
+            () => _service.ImportProductsAsync(request, _currentUser));
     }
 
     [TestMethod]
@@ -792,7 +792,7 @@ public class ProductServiceTests
         };
 
         await Assert.ThrowsExceptionAsync<InvalidRequestException>(
-            () => _service.ImportProductsAsync(request));
+            () => _service.ImportProductsAsync(request, _currentUser));
     }
 
     [TestMethod]
@@ -805,7 +805,7 @@ public class ProductServiceTests
             Images = new Dictionary<string, Stream>()
         };
 
-        await _service.ImportProductsAsync(request);
+        await _service.ImportProductsAsync(request, _currentUser);
 
         _executorMock.Verify(e => e.ExecuteImportsAsync(request.ImporterName, request.DataFile), Times.Once);
     }
@@ -830,7 +830,7 @@ public class ProductServiceTests
             Images = new Dictionary<string, Stream> { ["img1.jpg"] = Stream.Null, ["img2.jpg"] = Stream.Null }
         };
 
-        await _service.ImportProductsAsync(request);
+        await _service.ImportProductsAsync(request, _currentUser);
 
         _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Exactly(2));
     }
@@ -870,7 +870,7 @@ public class ProductServiceTests
             Images = new Dictionary<string, Stream> { ["img1.jpg"] = Stream.Null }
         };
 
-        var result = await _service.ImportProductsAsync(request);
+        var result = await _service.ImportProductsAsync(request, _currentUser);
 
         Assert.AreEqual(1, result.Count());
         Assert.AreEqual(expectedResponse.Code, result.First().Code);
@@ -900,7 +900,7 @@ public class ProductServiceTests
         };
 
         await Assert.ThrowsExceptionAsync<ValidationException>(
-            () => _service.ImportProductsAsync(request));
+            () => _service.ImportProductsAsync(request, _currentUser));
 
         _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
     }
@@ -929,7 +929,7 @@ public class ProductServiceTests
         };
 
         await Assert.ThrowsExceptionAsync<EntityAlreadyExistsException>(
-            () => _service.ImportProductsAsync(request));
+            () => _service.ImportProductsAsync(request, _currentUser));
 
         _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
     }
@@ -961,7 +961,7 @@ public class ProductServiceTests
         };
 
         await Assert.ThrowsExceptionAsync<ValidationException>(
-            () => _service.ImportProductsAsync(request));
+            () => _service.ImportProductsAsync(request, _currentUser));
 
         _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
     }
@@ -993,7 +993,7 @@ public class ProductServiceTests
         };
 
         await Assert.ThrowsExceptionAsync<ValidationException>(
-            () => _service.ImportProductsAsync(request));
+            () => _service.ImportProductsAsync(request, _currentUser));
 
         _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
     }
@@ -1027,7 +1027,7 @@ public class ProductServiceTests
         };
 
         await Assert.ThrowsExceptionAsync<ValidationException>(
-            () => _service.ImportProductsAsync(request));
+            () => _service.ImportProductsAsync(request, _currentUser));
 
         _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
     }
@@ -1058,8 +1058,129 @@ public class ProductServiceTests
             }
         };
 
-        await _service.ImportProductsAsync(request);
+        await _service.ImportProductsAsync(request, _currentUser);
 
         _imageStorageMock.Verify(s => s.Save(It.IsAny<Guid>(), It.IsAny<int>(), It.IsAny<Stream>()), Times.Exactly(2));
+    }
+
+    [TestMethod]
+    public async Task ImportProductsAsync_WhenProductsPersisted_ShouldLogAuditForEachProduct()
+    {
+        var importedData = new List<ImportedProductData>
+        {
+            new("CODE001", "Product 1", "Description 1", "Line A", "Category A", 100m) { ImageFileNames = ["img1.jpg"] },
+            new("CODE002", "Product 2", "Description 2", "Line B", "Category B", 200m) { ImageFileNames = ["img2.jpg"] }
+        };
+
+        _executorMock
+            .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>()))
+            .ReturnsAsync(importedData);
+
+        var request = new ImportProductsRequest
+        {
+            ImporterName = "DarkKitchen.SampleImporter.dll",
+            DataFile = Stream.Null,
+            Images = new Dictionary<string, Stream> { ["img1.jpg"] = Stream.Null, ["img2.jpg"] = Stream.Null }
+        };
+
+        await _service.ImportProductsAsync(request, _currentUser);
+
+        _auditLogServiceMock.Verify(a => a.Log(
+            AuditedEntity.Product,
+            It.IsAny<Guid>(),
+            AuditAction.Create,
+            It.IsAny<string>(),
+            _currentUser), Times.Exactly(2));
+    }
+
+    [TestMethod]
+    public async Task ImportProductsAsync_WhenProductPersisted_ShouldLogAuditWithKeyFields()
+    {
+        var importedData = new List<ImportedProductData>
+        {
+            new("CODE001", "Product One Name", "Description long enough", "Line A", "Category A", 100m) { ImageFileNames = ["img1.jpg"] }
+        };
+
+        _executorMock
+            .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>()))
+            .ReturnsAsync(importedData);
+
+        var request = new ImportProductsRequest
+        {
+            ImporterName = "DarkKitchen.SampleImporter.dll",
+            DataFile = Stream.Null,
+            Images = new Dictionary<string, Stream> { ["img1.jpg"] = Stream.Null }
+        };
+
+        await _service.ImportProductsAsync(request, _currentUser);
+
+        _auditLogServiceMock.Verify(a => a.Log(
+            AuditedEntity.Product,
+            It.IsAny<Guid>(),
+            AuditAction.Create,
+            "Product created. Code: 'CODE001', Name: 'Product One Name'.",
+            _currentUser), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task ImportProductsAsync_WhenValidationFails_ShouldNotLogAudit()
+    {
+        var importedData = new List<ImportedProductData>
+        {
+            new("AB", "Short", "Too short desc", "Line A", "Category A", 100m)
+        };
+
+        _executorMock
+            .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>()))
+            .ReturnsAsync(importedData);
+
+        _validatorMock
+            .Setup(v => v.ValidateForImport(It.IsAny<ImportedProductData>(), It.IsAny<IReadOnlyDictionary<string, Stream>>()))
+            .Throws(new ValidationException("code", "Code is invalid"));
+
+        var request = new ImportProductsRequest
+        {
+            ImporterName = "DarkKitchen.SampleImporter.dll",
+            DataFile = Stream.Null,
+            Images = new Dictionary<string, Stream>()
+        };
+
+        await Assert.ThrowsExceptionAsync<ValidationException>(
+            () => _service.ImportProductsAsync(request, _currentUser));
+
+        _auditLogServiceMock.Verify(a => a.Log(
+            It.IsAny<AuditedEntity>(), It.IsAny<Guid>(), It.IsAny<AuditAction>(),
+            It.IsAny<string>(), It.IsAny<User>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task ImportProductsAsync_WhenCodeAlreadyExists_ShouldNotLogAudit()
+    {
+        var importedData = new List<ImportedProductData>
+        {
+            new("CODE001", "Product One Name", "Description long enough for validation", "Line A", "Category A", 100m) { ImageFileNames = ["img1.jpg"] }
+        };
+
+        _executorMock
+            .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>()))
+            .ReturnsAsync(importedData);
+
+        _productRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(true);
+
+        var request = new ImportProductsRequest
+        {
+            ImporterName = "DarkKitchen.SampleImporter.dll",
+            DataFile = Stream.Null,
+            Images = new Dictionary<string, Stream>()
+        };
+
+        await Assert.ThrowsExceptionAsync<EntityAlreadyExistsException>(
+            () => _service.ImportProductsAsync(request, _currentUser));
+
+        _auditLogServiceMock.Verify(a => a.Log(
+            It.IsAny<AuditedEntity>(), It.IsAny<Guid>(), It.IsAny<AuditAction>(),
+            It.IsAny<string>(), It.IsAny<User>()), Times.Never);
     }
 }
