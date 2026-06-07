@@ -7,6 +7,7 @@ using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Application.Services.Promotions;
 using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.Enums;
 using DarkKitchen.Domain.Exceptions;
 using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
@@ -22,6 +23,8 @@ public class PromotionServiceTests
     private Mock<IPromotionValidator> _validatorMock = null!;
     private IPromotionService _service = null!;
     private CreatePromotionRequest _validRequest = null!;
+    private Mock<IAuditLogService> _auditLogServiceMock = null!;
+    private User _currentUser = null!;
 
     [TestInitialize]
     public void Setup()
@@ -29,10 +32,19 @@ public class PromotionServiceTests
         _promotionRepositoryMock = new Mock<IRepository<Promotion>>();
         _mapperMock = new Mock<IMapper>();
         _validatorMock = new Mock<IPromotionValidator>();
+        _auditLogServiceMock = new Mock<IAuditLogService>();
         _service = new PromotionService(
             _promotionRepositoryMock.Object,
             _mapperMock.Object,
-            _validatorMock.Object);
+            _validatorMock.Object,
+            _auditLogServiceMock.Object);
+
+        _currentUser = new User
+        {
+            Id = Guid.NewGuid(),
+            Email = "admin@darkkitchen.com",
+            Role = Roles.Admin
+        };
 
         _promotionRepositoryMock
             .Setup(r => r.Add(It.IsAny<Promotion>()))
@@ -63,7 +75,7 @@ public class PromotionServiceTests
                         DiscountPercentage = p.DiscountPercentage,
                     });
 
-        var response = await _service.CreatePromotion(_validRequest);
+        var response = await _service.CreatePromotion(_validRequest, _currentUser);
 
         Assert.AreEqual(_validRequest.Name, response.Name);
         Assert.AreEqual(_validRequest.DiscountPercentage, response.DiscountPercentage);
@@ -78,9 +90,41 @@ public class PromotionServiceTests
             .Throws(new ValidationException("name", "El campo name es requerido"));
 
         await Assert.ThrowsExceptionAsync<ValidationException>(() =>
-            _service.CreatePromotion(_validRequest));
+            _service.CreatePromotion(_validRequest, _currentUser));
 
         _promotionRepositoryMock.Verify(r => r.Add(It.IsAny<Promotion>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task CreatePromotion_WhenSuccessful_ShouldLogAuditWithKeyFields()
+    {
+        _mapperMock
+            .Setup(m => m.Map<PromotionResponse>(It.IsAny<Promotion>()))
+            .Returns((Promotion p) => new PromotionResponse { Id = p.Id, Name = p.Name });
+
+        await _service.CreatePromotion(_validRequest, _currentUser);
+
+        _auditLogServiceMock.Verify(a => a.Log(
+            AuditedEntity.Promotion,
+            It.IsAny<Guid>(),
+            AuditAction.Create,
+            "Promotion created. Name: 'Black Friday'.",
+            _currentUser), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task CreatePromotion_WhenValidationFails_ShouldNotLogAudit()
+    {
+        _validatorMock
+            .Setup(v => v.ValidateForCreation(It.IsAny<CreatePromotionRequest>()))
+            .Throws(new ValidationException("name", "name is required"));
+
+        await Assert.ThrowsExceptionAsync<ValidationException>(() =>
+            _service.CreatePromotion(_validRequest, _currentUser));
+
+        _auditLogServiceMock.Verify(a => a.Log(
+            It.IsAny<AuditedEntity>(), It.IsAny<Guid>(), It.IsAny<AuditAction>(),
+            It.IsAny<string>(), It.IsAny<User>()), Times.Never);
     }
 
     [TestMethod]
@@ -119,7 +163,7 @@ public class PromotionServiceTests
             .Setup(m => m.Map<PromotionResponse>(existingPromotion))
             .Returns(expectedResponse);
 
-        var response = await _service.UpdatePromotion(id, request);
+        var response = await _service.UpdatePromotion(id, request, _currentUser);
 
         Assert.AreEqual(expectedResponse, response);
         _promotionRepositoryMock.Verify(r => r.Update(existingPromotion), Times.Once);
@@ -135,7 +179,7 @@ public class PromotionServiceTests
             .Throws(new ValidationException("name", "El campo name es requerido"));
 
         await Assert.ThrowsExceptionAsync<ValidationException>(() =>
-            _service.UpdatePromotion(id, new UpdatePromotionRequest()));
+            _service.UpdatePromotion(id, new UpdatePromotionRequest(), _currentUser));
 
         _promotionRepositoryMock.Verify(r => r.Update(It.IsAny<Promotion>()), Times.Never);
     }
@@ -150,9 +194,163 @@ public class PromotionServiceTests
             .Throws(new EntityNotFoundException("Promotion", id.ToString()));
 
         await Assert.ThrowsExceptionAsync<EntityNotFoundException>(() =>
-            _service.UpdatePromotion(id, new UpdatePromotionRequest()));
+            _service.UpdatePromotion(id, new UpdatePromotionRequest(), _currentUser));
 
         _promotionRepositoryMock.Verify(r => r.Update(It.IsAny<Promotion>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task UpdatePromotion_WhenFieldChanges_ShouldLogAuditWithDiffDescription()
+    {
+        var id = Guid.NewGuid();
+        var existing = new Promotion
+        {
+            Id = id,
+            Name = "Old Name",
+            ValidFrom = new DateOnly(2026, 6, 1),
+            ValidTo = new DateOnly(2026, 8, 31),
+            DiscountPercentage = 15m,
+        };
+        var request = new UpdatePromotionRequest
+        {
+            Name = "New Name",
+            ValidFrom = "2026-06-01",
+            ValidTo = "2026-09-30",
+            DiscountPercentage = 20m,
+        };
+
+        _promotionRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Promotion, bool>>>()))
+            .Returns(existing);
+
+        _mapperMock
+            .Setup(m => m.Map<PromotionResponse>(existing))
+            .Returns(new PromotionResponse { Id = id });
+
+        await _service.UpdatePromotion(id, request, _currentUser);
+
+        _auditLogServiceMock.Verify(a => a.Log(
+            AuditedEntity.Promotion,
+            id,
+            AuditAction.Update,
+            "Promotion updated. Name: 'Old Name' -> 'New Name'; ValidTo: 2026-08-31 -> 2026-09-30; DiscountPercentage: 15 -> 20.",
+            _currentUser), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task UpdatePromotion_WhenAllFieldsChange_ShouldLogEachFieldChange()
+    {
+        var id = Guid.NewGuid();
+        var existing = new Promotion
+        {
+            Id = id,
+            Name = "Old",
+            ValidFrom = new DateOnly(2026, 6, 1),
+            ValidTo = new DateOnly(2026, 6, 30),
+            DiscountPercentage = 10m,
+        };
+        var request = new UpdatePromotionRequest
+        {
+            Name = "New",
+            ValidFrom = "2026-07-01",
+            ValidTo = "2026-07-31",
+            DiscountPercentage = 25m,
+        };
+
+        _promotionRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Promotion, bool>>>()))
+            .Returns(existing);
+
+        _mapperMock
+            .Setup(m => m.Map<PromotionResponse>(existing))
+            .Returns(new PromotionResponse { Id = id });
+
+        await _service.UpdatePromotion(id, request, _currentUser);
+
+        _auditLogServiceMock.Verify(a => a.Log(
+            AuditedEntity.Promotion,
+            id,
+            AuditAction.Update,
+            "Promotion updated. Name: 'Old' -> 'New'; ValidFrom: 2026-06-01 -> 2026-07-01; ValidTo: 2026-06-30 -> 2026-07-31; DiscountPercentage: 10 -> 25.",
+            _currentUser), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task UpdatePromotion_WhenNoFieldChanges_ShouldLogNoChangesDescription()
+    {
+        var id = Guid.NewGuid();
+        var existing = new Promotion
+        {
+            Id = id,
+            Name = "Black Friday",
+            ValidFrom = new DateOnly(2026, 6, 1),
+            ValidTo = new DateOnly(2026, 8, 31),
+            DiscountPercentage = 15m,
+        };
+        var request = new UpdatePromotionRequest
+        {
+            Name = "Black Friday",
+            ValidFrom = "2026-06-01",
+            ValidTo = "2026-08-31",
+            DiscountPercentage = 15m,
+        };
+
+        _promotionRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Promotion, bool>>>()))
+            .Returns(existing);
+
+        _mapperMock
+            .Setup(m => m.Map<PromotionResponse>(existing))
+            .Returns(new PromotionResponse { Id = id });
+
+        await _service.UpdatePromotion(id, request, _currentUser);
+
+        _auditLogServiceMock.Verify(a => a.Log(
+            AuditedEntity.Promotion,
+            id,
+            AuditAction.Update,
+            "Promotion updated. No field changes detected.",
+            _currentUser), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task UpdatePromotion_WhenValidationFails_ShouldNotLogAudit()
+    {
+        var id = Guid.NewGuid();
+
+        _validatorMock
+            .Setup(v => v.ValidateForUpdate(It.IsAny<UpdatePromotionRequest>()))
+            .Throws(new ValidationException("name", "name is required"));
+
+        await Assert.ThrowsExceptionAsync<ValidationException>(() =>
+            _service.UpdatePromotion(id, new UpdatePromotionRequest(), _currentUser));
+
+        _auditLogServiceMock.Verify(a => a.Log(
+            It.IsAny<AuditedEntity>(), It.IsAny<Guid>(), It.IsAny<AuditAction>(),
+            It.IsAny<string>(), It.IsAny<User>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task UpdatePromotion_WhenPromotionNotFound_ShouldNotLogAudit()
+    {
+        var id = Guid.NewGuid();
+
+        _promotionRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Promotion, bool>>>()))
+            .Throws(new EntityNotFoundException("Promotion", id.ToString()));
+
+        await Assert.ThrowsExceptionAsync<EntityNotFoundException>(() =>
+            _service.UpdatePromotion(id, new UpdatePromotionRequest
+            {
+                Name = "X",
+                ValidFrom = "2026-06-01",
+                ValidTo = "2026-08-31",
+                DiscountPercentage = 10m,
+            }, _currentUser));
+
+        _auditLogServiceMock.Verify(a => a.Log(
+            It.IsAny<AuditedEntity>(), It.IsAny<Guid>(), It.IsAny<AuditAction>(),
+            It.IsAny<string>(), It.IsAny<User>()), Times.Never);
     }
 
     [TestMethod]
