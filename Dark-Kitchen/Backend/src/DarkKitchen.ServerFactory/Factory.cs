@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using DarkKitchen.Application.Automappers;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Interfaces.Validators;
+using DarkKitchen.Application.Services.AuditLogs;
 using DarkKitchen.Application.Services.DeliveryTypes;
 using DarkKitchen.Application.Services.Importers;
 using DarkKitchen.Application.Services.Orders;
@@ -42,6 +43,7 @@ public static class Factory
             cfg.AddProfile<PromotionProfile>();
             cfg.AddProfile<OrderProfile>();
             cfg.AddProfile<DeliveryTypeProfile>();
+            cfg.AddProfile<AuditLogProfile>();
         });
 
         services.AddScoped<IRepository<Session>, Repository<Session>>();
@@ -52,6 +54,7 @@ public static class Factory
         services.AddScoped<IRepository<OrderItem>, Repository<OrderItem>>();
         services.AddScoped<IRepository<Promotion>, Repository<Promotion>>();
         services.AddScoped<IRepository<DeliveryType>, Repository<DeliveryType>>();
+        services.AddScoped<IRepository<AuditLog>, Repository<AuditLog>>();
 
         services.AddScoped<ISessionService, SessionService>();
         services.AddScoped<IUserValidator, UserValidator>();
@@ -82,6 +85,9 @@ public static class Factory
         services.AddScoped<IProductImporterLoader>(_ => new ProductImporterManager(pluginsPath));
         services.AddScoped<IProductImporterExecutor>(_ => new ProductImporterManager(pluginsPath));
         services.AddScoped<IImporterService, ImporterService>();
+
+        services.AddScoped<IAuditLogValidator, AuditLogValidator>();
+        services.AddScoped<IAuditLogService, AuditLogService>();
 
         return services;
     }
