@@ -5,6 +5,7 @@ using DarkKitchen.Application.DTOs.Product.Response;
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.Enums;
 using DarkKitchen.Domain.Exceptions;
 using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
@@ -18,7 +19,8 @@ public class ProductService(
     IMapper mapper,
     IProductValidator validator,
     IImageStorage imageStorage,
-    IProductImporterExecutor importerExecutor) : IProductService
+    IProductImporterExecutor importerExecutor,
+    IAuditLogService auditLogService) : IProductService
 {
     private readonly IRepository<Product> _productRepository = productRepository;
     private readonly IRepository<ProductImage> _productImageRepository = productImageRepository;
@@ -26,8 +28,9 @@ public class ProductService(
     private readonly IProductValidator _validator = validator;
     private readonly IImageStorage _imageStorage = imageStorage;
     private readonly IProductImporterExecutor _importerExecutor = importerExecutor;
+    private readonly IAuditLogService _auditLogService = auditLogService;
 
-    public async Task<ProductResponse> CreateProduct(CreateProductRequest request, IReadOnlyList<Stream> imageStreams)
+    public async Task<ProductResponse> CreateProduct(CreateProductRequest request, IReadOnlyList<Stream> imageStreams, User currentUser)
     {
         _validator.ValidateForCreation(request);
 
@@ -74,6 +77,13 @@ public class ProductService(
 
         var added = _productRepository.Add(product);
 
+        _auditLogService.Log(
+            AuditedEntity.Product,
+            added.Id,
+            AuditAction.Create,
+            BuildCreateDescription(added),
+            currentUser);
+
         return _mapper.Map<ProductResponse>(added);
     }
 
@@ -91,7 +101,7 @@ public class ProductService(
         (request.Code == null || p.Code == request.Code);
 
     public async Task<ProductResponse> UpdateProduct(Guid id, UpdateProductRequest request,
-        IReadOnlyList<Stream>? imageStreams)
+        IReadOnlyList<Stream>? imageStreams, User currentUser)
     {
         _validator.ValidateForUpdate(request);
 
@@ -102,6 +112,18 @@ public class ProductService(
             throw new EntityAlreadyExistsException("Product", $"Code '{request.Code}'");
         }
 
+        var snapshot = new Product
+        {
+            Id = product.Id,
+            Code = product.Code,
+            Name = product.Name,
+            Description = product.Description,
+            ProductLine = product.ProductLine,
+            Category = product.Category,
+            Price = product.Price,
+            IsActive = product.IsActive,
+        };
+
         product.Code = request.Code;
         product.Name = request.Name;
         product.Description = request.Description;
@@ -110,11 +132,12 @@ public class ProductService(
         product.Price = request.Price;
         product.IsActive = request.IsActive;
 
-        if(imageStreams != null && imageStreams.Count > 0)
+        var imagesReplaced = imageStreams != null && imageStreams.Count > 0;
+        if(imagesReplaced)
         {
             await _imageStorage.DeleteAll(id);
 
-            for(var i = 0; i < imageStreams.Count; i++)
+            for(var i = 0; i < imageStreams!.Count; i++)
             {
                 var path = await _imageStorage.Save(id, i + 1, imageStreams[i]);
                 _productImageRepository.Add(new ProductImage { ProductId = id, Index = i + 1, FilePath = path });
@@ -122,6 +145,13 @@ public class ProductService(
         }
 
         _productRepository.Update(product);
+
+        _auditLogService.Log(
+            AuditedEntity.Product,
+            product.Id,
+            AuditAction.Update,
+            BuildUpdateDescription(snapshot, product, imagesReplaced),
+            currentUser);
 
         return _mapper.Map<ProductResponse>(product);
     }
@@ -196,5 +226,59 @@ public class ProductService(
         }
 
         return result;
+    }
+
+    private static string BuildCreateDescription(Product product)
+    {
+        return $"Product created. Code: '{product.Code}', Name: '{product.Name}'.";
+    }
+
+    private static string BuildUpdateDescription(Product before, Product after, bool imagesReplaced)
+    {
+        var changes = new List<string>();
+
+        if(before.Code != after.Code)
+        {
+            changes.Add($"Code: '{before.Code}' -> '{after.Code}'");
+        }
+
+        if(before.Name != after.Name)
+        {
+            changes.Add($"Name: '{before.Name}' -> '{after.Name}'");
+        }
+
+        if(before.Description != after.Description)
+        {
+            changes.Add($"Description: '{before.Description}' -> '{after.Description}'");
+        }
+
+        if(before.ProductLine != after.ProductLine)
+        {
+            changes.Add($"ProductLine: '{before.ProductLine}' -> '{after.ProductLine}'");
+        }
+
+        if(before.Category != after.Category)
+        {
+            changes.Add($"Category: '{before.Category}' -> '{after.Category}'");
+        }
+
+        if(before.Price != after.Price)
+        {
+            changes.Add($"Price: {before.Price} -> {after.Price}");
+        }
+
+        if(before.IsActive != after.IsActive)
+        {
+            changes.Add($"IsActive: {before.IsActive} -> {after.IsActive}");
+        }
+
+        if(imagesReplaced)
+        {
+            changes.Add("Images: replaced");
+        }
+
+        return changes.Count == 0
+            ? "Product updated. No field changes detected."
+            : $"Product updated. {string.Join("; ", changes)}.";
     }
 }
