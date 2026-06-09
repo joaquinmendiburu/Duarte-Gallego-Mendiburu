@@ -32,7 +32,7 @@ public class SessionControllerTests
     public void Login_WhenValidCredentials_ShouldReturnCreated()
     {
         var request = new LoginRequest { Email = "admin@demo.com", Password = "Secure@Password1!" };
-        var expectedResponse = new LoginResponse { Token = Guid.NewGuid() };
+        var expectedResponse = new LoginResponse { Token = Guid.NewGuid(), Role = "Admin" };
 
         _sessionServiceMock
             .Setup(s => s.Login(request))
