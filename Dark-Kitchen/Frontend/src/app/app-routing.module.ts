@@ -1,10 +1,26 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+import { authGuard } from '../guards/auth.guard';
+import { noAuthGuard } from '../guards/no-auth.guard';
+import { LoginComponent } from './pages/login/login.component';
+import { BaseComponent } from './components/base/base.component';
 
-const routes: Routes = [];
+const routes: Routes = [
+  { path: '', redirectTo: 'login', pathMatch: 'full' },
+  { path: 'login', component: LoginComponent, canActivate: [noAuthGuard] },
+  {
+    path: '',
+    component: BaseComponent,
+    canActivate: [authGuard],
+    children: [
+      { path: 'home', loadComponent: () => import('./pages/home/home.component').then(c => c.HomeComponent) },
+    ],
+  },
+  { path: '**', redirectTo: 'login', pathMatch: 'full' },
+];
 
 @NgModule({
   imports: [RouterModule.forRoot(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class AppRoutingModule { }
+export class AppRoutingModule {}
