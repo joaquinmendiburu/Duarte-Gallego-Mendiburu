@@ -16,6 +16,13 @@ public static class ServiceCollectionExtensions
         services.AddEndpointsApiExplorer();
         services.AddSwaggerGen();
         services.AddDarkKitchenServices(configuration.GetConnectionString("DefaultConnection")!);
+
+        services.AddCors(options =>
+        {
+            options.AddDefaultPolicy(policy =>
+                policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod());
+        });
+
         return services;
     }
 }
