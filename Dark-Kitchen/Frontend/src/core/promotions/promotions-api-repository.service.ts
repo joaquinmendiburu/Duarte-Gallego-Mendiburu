@@ -5,7 +5,6 @@ import { ApiRepository } from '../services/api-repository';
 import { CreatePromotionRequest } from './models/create-promotion-request.model';
 import { UpdatePromotionRequest } from './models/update-promotion-request.model';
 import { GetPromotionsRequest } from './models/get-promotions-request.model';
-import { AssociateProductRequest } from './models/associate-product-request.model';
 import { PromotionResponse } from './models/promotion-response.model';
 
 @Injectable({ providedIn: 'root' })
@@ -29,13 +28,5 @@ export class PromotionsApiRepositoryService extends ApiRepository {
     if (request?.productCode) params = params.set('productCode', request.productCode);
     if (request?.includeAll !== undefined) params = params.set('includeAll', String(request.includeAll));
     return this.get<PromotionResponse[]>('', params);
-  }
-
-  associateProduct(promotionId: string, request: AssociateProductRequest): Observable<PromotionResponse> {
-    return this.post<PromotionResponse>(request, `/${promotionId}/products`);
-  }
-
-  disassociateProduct(promotionId: string, productId: string): Observable<void> {
-    return this.delete<void>(`/${promotionId}/products/${productId}`);
   }
 }

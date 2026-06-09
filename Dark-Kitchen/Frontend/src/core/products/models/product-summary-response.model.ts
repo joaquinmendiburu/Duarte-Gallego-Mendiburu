@@ -1,5 +1,6 @@
 export interface ProductSummaryResponse {
   id: string;
+  associationId: string;
   code: string;
   name: string;
   description: string;
