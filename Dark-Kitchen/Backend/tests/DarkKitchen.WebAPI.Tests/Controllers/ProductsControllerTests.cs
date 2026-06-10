@@ -1,7 +1,10 @@
 using DarkKitchen.Application.DTOs.Product.Request;
 using DarkKitchen.Application.DTOs.Product.Response;
 using DarkKitchen.Application.Interfaces.Services;
+using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.Enums;
 using DarkKitchen.WebAPI.Controllers;
+using DarkKitchen.WebAPI.Filters.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
@@ -15,16 +18,26 @@ public class ProductsControllerTests
     private ProductsController _controller = null!;
     private CreateProductRequest _validRequest = null!;
     private IReadOnlyList<IFormFile> _validImages = null!;
+    private User _currentUser = null!;
 
     [TestInitialize]
     public void Setup()
     {
         _productServiceMock = new Mock<IProductService>();
+        _currentUser = new User
+        {
+            Id = Guid.NewGuid(),
+            Email = "admin@darkkitchen.com",
+            Role = Roles.Admin
+        };
         _controller = new ProductsController(_productServiceMock.Object)
         {
             ControllerContext = new ControllerContext
             {
-                HttpContext = new DefaultHttpContext()
+                HttpContext = new DefaultHttpContext
+                {
+                    Items = { [Item.UserLogged] = _currentUser }
+                }
             }
         };
 
@@ -64,7 +77,7 @@ public class ProductsControllerTests
         };
 
         _productServiceMock
-            .Setup(s => s.CreateProduct(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<Stream>>()))
+            .Setup(s => s.CreateProduct(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<Stream>>(), It.IsAny<User>()))
             .ReturnsAsync(expectedResponse);
 
         var result = await _controller.CreateProduct(_validRequest, _validImages);
@@ -122,7 +135,7 @@ public class ProductsControllerTests
         };
 
         _productServiceMock
-            .Setup(s => s.UpdateProduct(productId, It.IsAny<UpdateProductRequest>(), It.IsAny<IReadOnlyList<Stream>?>()))
+            .Setup(s => s.UpdateProduct(productId, It.IsAny<UpdateProductRequest>(), It.IsAny<IReadOnlyList<Stream>?>(), It.IsAny<User>()))
             .ReturnsAsync(expectedResponse);
 
         var result = await _controller.UpdateProduct(productId, updateRequest, _validImages);
@@ -137,7 +150,7 @@ public class ProductsControllerTests
     public async Task ImportProducts_WhenValidRequest_ShouldReturnOk()
     {
         _productServiceMock
-            .Setup(s => s.ImportProductsAsync(It.IsAny<ImportProductsRequest>()))
+            .Setup(s => s.ImportProductsAsync(It.IsAny<ImportProductsRequest>(), It.IsAny<User>()))
             .ReturnsAsync([]);
 
         var result = await _controller.ImportProducts(
@@ -153,7 +166,7 @@ public class ProductsControllerTests
     {
         var expectedProduct = new List<ProductResponse>();
         _productServiceMock
-            .Setup(s => s.ImportProductsAsync(It.IsAny<ImportProductsRequest>()))
+            .Setup(s => s.ImportProductsAsync(It.IsAny<ImportProductsRequest>(), It.IsAny<User>()))
             .ReturnsAsync(expectedProduct);
 
         var result = await _controller.ImportProducts(

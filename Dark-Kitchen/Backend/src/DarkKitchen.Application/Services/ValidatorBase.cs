@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 using DarkKitchen.Domain.Exceptions;
 
@@ -52,5 +53,23 @@ public abstract class ValidatorBase
         }
 
         return date;
+    }
+
+    protected static DateTime ValidateIso8601DateTime(string value, string fieldName)
+    {
+        if(
+            !DateTime.TryParse(
+                value,
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal,
+                out var dateTime)
+        )
+        {
+            throw new ValidationException(
+                fieldName,
+                $"{fieldName} must be a valid date-time (ISO 8601)");
+        }
+
+        return dateTime;
     }
 }

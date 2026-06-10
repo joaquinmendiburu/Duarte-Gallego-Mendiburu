@@ -22,6 +22,42 @@ namespace DarkKitchen.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("DarkKitchen.Domain.Entities.AuditLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("EntityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("EntityName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserEmail")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AuditLogs");
+                });
+
             modelBuilder.Entity("DarkKitchen.Domain.Entities.DeliveryType", b =>
                 {
                     b.Property<Guid>("Id")
@@ -360,7 +396,7 @@ namespace DarkKitchen.Infrastructure.Migrations
                         .IsRequired();
 
                     b.HasOne("DarkKitchen.Domain.Entities.Promotion", "Promotion")
-                        .WithMany()
+                        .WithMany("PromotionProducts")
                         .HasForeignKey("PromotionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -378,6 +414,11 @@ namespace DarkKitchen.Infrastructure.Migrations
             modelBuilder.Entity("DarkKitchen.Domain.Entities.Product", b =>
                 {
                     b.Navigation("Images");
+                });
+
+            modelBuilder.Entity("DarkKitchen.Domain.Entities.Promotion", b =>
+                {
+                    b.Navigation("PromotionProducts");
                 });
 #pragma warning restore 612, 618
         }

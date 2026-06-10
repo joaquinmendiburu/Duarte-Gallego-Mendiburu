@@ -33,4 +33,6 @@ public static class Permission
 
     public const string GetImporters = "GetImporters";
     public const string ImportProducts = "ImportProducts";
+
+    public const string GetAuditLogs = "GetAuditLogs";
 }

@@ -6,6 +6,7 @@ using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Application.Services.Products;
 using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.Enums;
 using DarkKitchen.Domain.Exceptions;
 using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Domain.Interfaces;
@@ -26,6 +27,8 @@ public class ProductServiceTests
     private CreateProductRequest _validRequest = null!;
     private IReadOnlyList<Stream> _validImageStreams = null!;
     private Mock<IProductImporterExecutor> _executorMock = null!;
+    private Mock<IAuditLogService> _auditLogServiceMock = null!;
+    private User _currentUser = null!;
 
     [TestInitialize]
     public void Setup()
@@ -36,13 +39,22 @@ public class ProductServiceTests
         _validatorMock = new Mock<IProductValidator>();
         _imageStorageMock = new Mock<IImageStorage>();
         _executorMock = new Mock<IProductImporterExecutor>();
+        _auditLogServiceMock = new Mock<IAuditLogService>();
         _service = new ProductService(
             _productRepositoryMock.Object,
             _productImageRepositoryMock.Object,
             _mapperMock.Object,
             _validatorMock.Object,
             _imageStorageMock.Object,
-            _executorMock.Object);
+            _executorMock.Object,
+            _auditLogServiceMock.Object);
+
+        _currentUser = new User
+        {
+            Id = Guid.NewGuid(),
+            Email = "admin@darkkitchen.com",
+            Role = Roles.Admin
+        };
 
         _productRepositoryMock
             .Setup(r => r.Add(It.IsAny<Product>()))
@@ -90,7 +102,7 @@ public class ProductServiceTests
             .Setup(m => m.Map<ProductResponse>(It.IsAny<Product>()))
             .Returns(expectedResponse);
 
-        var result = await _service.CreateProduct(_validRequest, _validImageStreams);
+        var result = await _service.CreateProduct(_validRequest, _validImageStreams, _currentUser);
 
         Assert.AreEqual(expectedResponse.Code, result.Code);
         Assert.AreEqual(expectedResponse.Name, result.Name);
@@ -105,7 +117,7 @@ public class ProductServiceTests
             .Throws(new ValidationException("code", "El código es inválido"));
 
         await Assert.ThrowsExceptionAsync<ValidationException>(
-            () => _service.CreateProduct(_validRequest, _validImageStreams));
+            () => _service.CreateProduct(_validRequest, _validImageStreams, _currentUser));
 
         _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
     }
@@ -118,7 +130,7 @@ public class ProductServiceTests
             .Returns(true);
 
         await Assert.ThrowsExceptionAsync<EntityAlreadyExistsException>(
-            () => _service.CreateProduct(_validRequest, _validImageStreams));
+            () => _service.CreateProduct(_validRequest, _validImageStreams, _currentUser));
 
         _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
     }
@@ -127,7 +139,7 @@ public class ProductServiceTests
     public async Task CreateProduct_WhenImageStreamsIsEmpty_ShouldThrowValidationException()
     {
         await Assert.ThrowsExceptionAsync<ValidationException>(
-            () => _service.CreateProduct(_validRequest, []));
+            () => _service.CreateProduct(_validRequest, [], _currentUser));
 
         _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
     }
@@ -136,7 +148,7 @@ public class ProductServiceTests
     public async Task CreateProduct_WhenImageStreamContainsNull_ShouldThrowValidationException()
     {
         await Assert.ThrowsExceptionAsync<ValidationException>(
-            () => _service.CreateProduct(_validRequest, [null!]));
+            () => _service.CreateProduct(_validRequest, [null!], _currentUser));
 
         _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
     }
@@ -147,9 +159,64 @@ public class ProductServiceTests
         IReadOnlyList<Stream> fourStreams = [new MemoryStream(), new MemoryStream(), new MemoryStream(), new MemoryStream()];
 
         await Assert.ThrowsExceptionAsync<ValidationException>(
-            () => _service.CreateProduct(_validRequest, fourStreams));
+            () => _service.CreateProduct(_validRequest, fourStreams, _currentUser));
 
         _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task CreateProduct_WhenSuccessful_ShouldLogAuditWithKeyFields()
+    {
+        _productRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(false);
+
+        _imageStorageMock
+            .Setup(s => s.Save(It.IsAny<Guid>(), It.IsAny<int>(), It.IsAny<Stream>()))
+            .ReturnsAsync("storage/products/some-id/1.jpg");
+
+        _mapperMock
+            .Setup(m => m.Map<ProductResponse>(It.IsAny<Product>()))
+            .Returns(new ProductResponse());
+
+        await _service.CreateProduct(_validRequest, _validImageStreams, _currentUser);
+
+        _auditLogServiceMock.Verify(a => a.Log(
+            AuditedEntity.Product,
+            It.IsAny<Guid>(),
+            AuditAction.Create,
+            "Product created. Code: 'BURG001', Name: 'Combo Burger XL'.",
+            _currentUser), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task CreateProduct_WhenValidationFails_ShouldNotLogAudit()
+    {
+        _validatorMock
+            .Setup(v => v.ValidateForCreation(It.IsAny<CreateProductRequest>()))
+            .Throws(new ValidationException("code", "code is required"));
+
+        await Assert.ThrowsExceptionAsync<ValidationException>(
+            () => _service.CreateProduct(_validRequest, _validImageStreams, _currentUser));
+
+        _auditLogServiceMock.Verify(a => a.Log(
+            It.IsAny<AuditedEntity>(), It.IsAny<Guid>(), It.IsAny<AuditAction>(),
+            It.IsAny<string>(), It.IsAny<User>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task CreateProduct_WhenCodeAlreadyExists_ShouldNotLogAudit()
+    {
+        _productRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(true);
+
+        await Assert.ThrowsExceptionAsync<EntityAlreadyExistsException>(
+            () => _service.CreateProduct(_validRequest, _validImageStreams, _currentUser));
+
+        _auditLogServiceMock.Verify(a => a.Log(
+            It.IsAny<AuditedEntity>(), It.IsAny<Guid>(), It.IsAny<AuditAction>(),
+            It.IsAny<string>(), It.IsAny<User>()), Times.Never);
     }
 
     [TestMethod]
@@ -321,7 +388,7 @@ public class ProductServiceTests
             .Setup(m => m.Map<ProductResponse>(existingProduct))
             .Returns(expectedResponse);
 
-        var result = await _service.UpdateProduct(productId, updateRequest, null);
+        var result = await _service.UpdateProduct(productId, updateRequest, null, _currentUser);
 
         Assert.AreEqual(expectedResponse, result);
         _productRepositoryMock.Verify(r => r.Update(existingProduct), Times.Once);
@@ -337,7 +404,7 @@ public class ProductServiceTests
             .Throws(new EntityNotFoundException("Product", productId.ToString()));
 
         await Assert.ThrowsExceptionAsync<EntityNotFoundException>(
-            () => _service.UpdateProduct(productId, new UpdateProductRequest(), null));
+            () => _service.UpdateProduct(productId, new UpdateProductRequest(), null, _currentUser));
 
         _productRepositoryMock.Verify(r => r.Update(It.IsAny<Product>()), Times.Never);
     }
@@ -358,7 +425,7 @@ public class ProductServiceTests
             .Returns(true);
 
         await Assert.ThrowsExceptionAsync<EntityAlreadyExistsException>(
-            () => _service.UpdateProduct(productId, updateRequest, null));
+            () => _service.UpdateProduct(productId, updateRequest, null, _currentUser));
 
         _productRepositoryMock.Verify(r => r.Update(It.IsAny<Product>()), Times.Never);
     }
@@ -387,7 +454,7 @@ public class ProductServiceTests
             .Setup(m => m.Map<ProductResponse>(existingProduct))
             .Returns(new ProductResponse { Id = productId });
 
-        await _service.UpdateProduct(productId, new UpdateProductRequest { Code = "BURG001" }, newStreams);
+        await _service.UpdateProduct(productId, new UpdateProductRequest { Code = "BURG001" }, newStreams, _currentUser);
 
         _imageStorageMock.Verify(s => s.DeleteAll(productId), Times.Once);
         _productImageRepositoryMock.Verify(r => r.Add(It.Is<ProductImage>(i => i.ProductId == productId && i.Index == 1)), Times.Once);
@@ -411,7 +478,7 @@ public class ProductServiceTests
             .Setup(m => m.Map<ProductResponse>(existingProduct))
             .Returns(new ProductResponse { Id = productId });
 
-        await _service.UpdateProduct(productId, new UpdateProductRequest { Code = "BURG001" }, null);
+        await _service.UpdateProduct(productId, new UpdateProductRequest { Code = "BURG001" }, null, _currentUser);
 
         _imageStorageMock.Verify(s => s.DeleteAll(It.IsAny<Guid>()), Times.Never);
         _productImageRepositoryMock.Verify(r => r.Add(It.IsAny<ProductImage>()), Times.Never);
@@ -427,9 +494,262 @@ public class ProductServiceTests
             .Throws(new ValidationException("code", "El código es inválido"));
 
         await Assert.ThrowsExceptionAsync<ValidationException>(
-            () => _service.UpdateProduct(productId, new UpdateProductRequest(), null));
+            () => _service.UpdateProduct(productId, new UpdateProductRequest(), null, _currentUser));
 
         _productRepositoryMock.Verify(r => r.Update(It.IsAny<Product>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task UpdateProduct_WhenFieldChanges_ShouldLogAuditWithDiffDescription()
+    {
+        var productId = Guid.NewGuid();
+        var existingProduct = new Product
+        {
+            Id = productId,
+            Code = "OLDCODE",
+            Name = "Old Name 12345",
+            Description = "Old description that is long enough.",
+            ProductLine = "Combo burgers",
+            Category = "Parrilla",
+            Price = 100m,
+            IsActive = true,
+        };
+        var updateRequest = new UpdateProductRequest
+        {
+            Code = "OLDCODE",
+            Name = "New Name 12345",
+            Description = "Old description that is long enough.",
+            ProductLine = "Combo burgers",
+            Category = "Parrilla",
+            Price = 150m,
+            IsActive = false,
+        };
+
+        _productRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(existingProduct);
+
+        _productRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(false);
+
+        _mapperMock
+            .Setup(m => m.Map<ProductResponse>(existingProduct))
+            .Returns(new ProductResponse { Id = productId });
+
+        await _service.UpdateProduct(productId, updateRequest, null, _currentUser);
+
+        _auditLogServiceMock.Verify(a => a.Log(
+            AuditedEntity.Product,
+            productId,
+            AuditAction.Update,
+            "Product updated. Name: 'Old Name 12345' -> 'New Name 12345'; Price: 100 -> 150; IsActive: True -> False.",
+            _currentUser), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task UpdateProduct_WhenAllFieldsChange_ShouldLogEachFieldChange()
+    {
+        var productId = Guid.NewGuid();
+        var existingProduct = new Product
+        {
+            Id = productId,
+            Code = "OLD",
+            Name = "Old",
+            Description = "Old desc",
+            ProductLine = "Old line",
+            Category = "Old cat",
+            Price = 100m,
+            IsActive = true,
+        };
+        var updateRequest = new UpdateProductRequest
+        {
+            Code = "NEW",
+            Name = "New",
+            Description = "New desc",
+            ProductLine = "New line",
+            Category = "New cat",
+            Price = 200m,
+            IsActive = false,
+        };
+
+        _productRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(existingProduct);
+
+        _productRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(false);
+
+        _mapperMock
+            .Setup(m => m.Map<ProductResponse>(existingProduct))
+            .Returns(new ProductResponse { Id = productId });
+
+        await _service.UpdateProduct(productId, updateRequest, null, _currentUser);
+
+        _auditLogServiceMock.Verify(a => a.Log(
+            AuditedEntity.Product,
+            productId,
+            AuditAction.Update,
+            "Product updated. Code: 'OLD' -> 'NEW'; Name: 'Old' -> 'New'; Description: 'Old desc' -> 'New desc'; ProductLine: 'Old line' -> 'New line'; Category: 'Old cat' -> 'New cat'; Price: 100 -> 200; IsActive: True -> False.",
+            _currentUser), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task UpdateProduct_WhenNoFieldChangesAndNoImages_ShouldLogNoChangesDescription()
+    {
+        var productId = Guid.NewGuid();
+        var existingProduct = new Product
+        {
+            Id = productId,
+            Code = "BURG001",
+            Name = "Same Name",
+            Description = "Same desc",
+            ProductLine = "Combo burgers",
+            Category = "Parrilla",
+            Price = 100m,
+            IsActive = true,
+        };
+        var updateRequest = new UpdateProductRequest
+        {
+            Code = "BURG001",
+            Name = "Same Name",
+            Description = "Same desc",
+            ProductLine = "Combo burgers",
+            Category = "Parrilla",
+            Price = 100m,
+            IsActive = true,
+        };
+
+        _productRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(existingProduct);
+
+        _productRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(false);
+
+        _mapperMock
+            .Setup(m => m.Map<ProductResponse>(existingProduct))
+            .Returns(new ProductResponse { Id = productId });
+
+        await _service.UpdateProduct(productId, updateRequest, null, _currentUser);
+
+        _auditLogServiceMock.Verify(a => a.Log(
+            AuditedEntity.Product,
+            productId,
+            AuditAction.Update,
+            "Product updated. No field changes detected.",
+            _currentUser), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task UpdateProduct_WhenOnlyImagesReplaced_ShouldLogImagesReplaced()
+    {
+        var productId = Guid.NewGuid();
+        var existingProduct = new Product
+        {
+            Id = productId,
+            Code = "BURG001",
+            Name = "Same Name",
+            Description = "Same desc",
+            ProductLine = "Combo burgers",
+            Category = "Parrilla",
+            Price = 100m,
+            IsActive = true,
+        };
+        var updateRequest = new UpdateProductRequest
+        {
+            Code = "BURG001",
+            Name = "Same Name",
+            Description = "Same desc",
+            ProductLine = "Combo burgers",
+            Category = "Parrilla",
+            Price = 100m,
+            IsActive = true,
+        };
+
+        _productRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(existingProduct);
+
+        _productRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(false);
+
+        _imageStorageMock
+            .Setup(s => s.Save(productId, 1, It.IsAny<Stream>()))
+            .ReturnsAsync($"products/{productId}/1.jpg");
+
+        _mapperMock
+            .Setup(m => m.Map<ProductResponse>(existingProduct))
+            .Returns(new ProductResponse { Id = productId });
+
+        await _service.UpdateProduct(productId, updateRequest, [new MemoryStream()], _currentUser);
+
+        _auditLogServiceMock.Verify(a => a.Log(
+            AuditedEntity.Product,
+            productId,
+            AuditAction.Update,
+            "Product updated. Images: replaced.",
+            _currentUser), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task UpdateProduct_WhenValidationFails_ShouldNotLogAudit()
+    {
+        var productId = Guid.NewGuid();
+
+        _validatorMock
+            .Setup(v => v.ValidateForUpdate(It.IsAny<UpdateProductRequest>()))
+            .Throws(new ValidationException("code", "code is required"));
+
+        await Assert.ThrowsExceptionAsync<ValidationException>(
+            () => _service.UpdateProduct(productId, new UpdateProductRequest(), null, _currentUser));
+
+        _auditLogServiceMock.Verify(a => a.Log(
+            It.IsAny<AuditedEntity>(), It.IsAny<Guid>(), It.IsAny<AuditAction>(),
+            It.IsAny<string>(), It.IsAny<User>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task UpdateProduct_WhenProductNotFound_ShouldNotLogAudit()
+    {
+        var productId = Guid.NewGuid();
+
+        _productRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Throws(new EntityNotFoundException("Product", productId.ToString()));
+
+        await Assert.ThrowsExceptionAsync<EntityNotFoundException>(
+            () => _service.UpdateProduct(productId, new UpdateProductRequest(), null, _currentUser));
+
+        _auditLogServiceMock.Verify(a => a.Log(
+            It.IsAny<AuditedEntity>(), It.IsAny<Guid>(), It.IsAny<AuditAction>(),
+            It.IsAny<string>(), It.IsAny<User>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task UpdateProduct_WhenCodeAlreadyExists_ShouldNotLogAudit()
+    {
+        var productId = Guid.NewGuid();
+        var existingProduct = new Product { Id = productId, Code = "BURG001" };
+        var updateRequest = new UpdateProductRequest { Code = "BURG002" };
+
+        _productRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(existingProduct);
+
+        _productRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(true);
+
+        await Assert.ThrowsExceptionAsync<EntityAlreadyExistsException>(
+            () => _service.UpdateProduct(productId, updateRequest, null, _currentUser));
+
+        _auditLogServiceMock.Verify(a => a.Log(
+            It.IsAny<AuditedEntity>(), It.IsAny<Guid>(), It.IsAny<AuditAction>(),
+            It.IsAny<string>(), It.IsAny<User>()), Times.Never);
     }
 
     [TestMethod]
@@ -458,7 +778,7 @@ public class ProductServiceTests
         };
 
         await Assert.ThrowsExceptionAsync<InvalidRequestException>(
-            () => _service.ImportProductsAsync(request));
+            () => _service.ImportProductsAsync(request, _currentUser));
     }
 
     [TestMethod]
@@ -472,7 +792,7 @@ public class ProductServiceTests
         };
 
         await Assert.ThrowsExceptionAsync<InvalidRequestException>(
-            () => _service.ImportProductsAsync(request));
+            () => _service.ImportProductsAsync(request, _currentUser));
     }
 
     [TestMethod]
@@ -485,7 +805,7 @@ public class ProductServiceTests
             Images = new Dictionary<string, Stream>()
         };
 
-        await _service.ImportProductsAsync(request);
+        await _service.ImportProductsAsync(request, _currentUser);
 
         _executorMock.Verify(e => e.ExecuteImportsAsync(request.ImporterName, request.DataFile), Times.Once);
     }
@@ -510,7 +830,7 @@ public class ProductServiceTests
             Images = new Dictionary<string, Stream> { ["img1.jpg"] = Stream.Null, ["img2.jpg"] = Stream.Null }
         };
 
-        await _service.ImportProductsAsync(request);
+        await _service.ImportProductsAsync(request, _currentUser);
 
         _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Exactly(2));
     }
@@ -550,7 +870,7 @@ public class ProductServiceTests
             Images = new Dictionary<string, Stream> { ["img1.jpg"] = Stream.Null }
         };
 
-        var result = await _service.ImportProductsAsync(request);
+        var result = await _service.ImportProductsAsync(request, _currentUser);
 
         Assert.AreEqual(1, result.Count());
         Assert.AreEqual(expectedResponse.Code, result.First().Code);
@@ -580,7 +900,7 @@ public class ProductServiceTests
         };
 
         await Assert.ThrowsExceptionAsync<ValidationException>(
-            () => _service.ImportProductsAsync(request));
+            () => _service.ImportProductsAsync(request, _currentUser));
 
         _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
     }
@@ -609,7 +929,7 @@ public class ProductServiceTests
         };
 
         await Assert.ThrowsExceptionAsync<EntityAlreadyExistsException>(
-            () => _service.ImportProductsAsync(request));
+            () => _service.ImportProductsAsync(request, _currentUser));
 
         _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
     }
@@ -641,7 +961,7 @@ public class ProductServiceTests
         };
 
         await Assert.ThrowsExceptionAsync<ValidationException>(
-            () => _service.ImportProductsAsync(request));
+            () => _service.ImportProductsAsync(request, _currentUser));
 
         _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
     }
@@ -673,7 +993,7 @@ public class ProductServiceTests
         };
 
         await Assert.ThrowsExceptionAsync<ValidationException>(
-            () => _service.ImportProductsAsync(request));
+            () => _service.ImportProductsAsync(request, _currentUser));
 
         _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
     }
@@ -707,7 +1027,7 @@ public class ProductServiceTests
         };
 
         await Assert.ThrowsExceptionAsync<ValidationException>(
-            () => _service.ImportProductsAsync(request));
+            () => _service.ImportProductsAsync(request, _currentUser));
 
         _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never);
     }
@@ -738,8 +1058,129 @@ public class ProductServiceTests
             }
         };
 
-        await _service.ImportProductsAsync(request);
+        await _service.ImportProductsAsync(request, _currentUser);
 
         _imageStorageMock.Verify(s => s.Save(It.IsAny<Guid>(), It.IsAny<int>(), It.IsAny<Stream>()), Times.Exactly(2));
+    }
+
+    [TestMethod]
+    public async Task ImportProductsAsync_WhenProductsPersisted_ShouldLogAuditForEachProduct()
+    {
+        var importedData = new List<ImportedProductData>
+        {
+            new("CODE001", "Product 1", "Description 1", "Line A", "Category A", 100m) { ImageFileNames = ["img1.jpg"] },
+            new("CODE002", "Product 2", "Description 2", "Line B", "Category B", 200m) { ImageFileNames = ["img2.jpg"] }
+        };
+
+        _executorMock
+            .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>()))
+            .ReturnsAsync(importedData);
+
+        var request = new ImportProductsRequest
+        {
+            ImporterName = "DarkKitchen.SampleImporter.dll",
+            DataFile = Stream.Null,
+            Images = new Dictionary<string, Stream> { ["img1.jpg"] = Stream.Null, ["img2.jpg"] = Stream.Null }
+        };
+
+        await _service.ImportProductsAsync(request, _currentUser);
+
+        _auditLogServiceMock.Verify(a => a.Log(
+            AuditedEntity.Product,
+            It.IsAny<Guid>(),
+            AuditAction.Create,
+            It.IsAny<string>(),
+            _currentUser), Times.Exactly(2));
+    }
+
+    [TestMethod]
+    public async Task ImportProductsAsync_WhenProductPersisted_ShouldLogAuditWithKeyFields()
+    {
+        var importedData = new List<ImportedProductData>
+        {
+            new("CODE001", "Product One Name", "Description long enough", "Line A", "Category A", 100m) { ImageFileNames = ["img1.jpg"] }
+        };
+
+        _executorMock
+            .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>()))
+            .ReturnsAsync(importedData);
+
+        var request = new ImportProductsRequest
+        {
+            ImporterName = "DarkKitchen.SampleImporter.dll",
+            DataFile = Stream.Null,
+            Images = new Dictionary<string, Stream> { ["img1.jpg"] = Stream.Null }
+        };
+
+        await _service.ImportProductsAsync(request, _currentUser);
+
+        _auditLogServiceMock.Verify(a => a.Log(
+            AuditedEntity.Product,
+            It.IsAny<Guid>(),
+            AuditAction.Create,
+            "Product created. Code: 'CODE001', Name: 'Product One Name'.",
+            _currentUser), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task ImportProductsAsync_WhenValidationFails_ShouldNotLogAudit()
+    {
+        var importedData = new List<ImportedProductData>
+        {
+            new("AB", "Short", "Too short desc", "Line A", "Category A", 100m)
+        };
+
+        _executorMock
+            .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>()))
+            .ReturnsAsync(importedData);
+
+        _validatorMock
+            .Setup(v => v.ValidateForImport(It.IsAny<ImportedProductData>(), It.IsAny<IReadOnlyDictionary<string, Stream>>()))
+            .Throws(new ValidationException("code", "Code is invalid"));
+
+        var request = new ImportProductsRequest
+        {
+            ImporterName = "DarkKitchen.SampleImporter.dll",
+            DataFile = Stream.Null,
+            Images = new Dictionary<string, Stream>()
+        };
+
+        await Assert.ThrowsExceptionAsync<ValidationException>(
+            () => _service.ImportProductsAsync(request, _currentUser));
+
+        _auditLogServiceMock.Verify(a => a.Log(
+            It.IsAny<AuditedEntity>(), It.IsAny<Guid>(), It.IsAny<AuditAction>(),
+            It.IsAny<string>(), It.IsAny<User>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task ImportProductsAsync_WhenCodeAlreadyExists_ShouldNotLogAudit()
+    {
+        var importedData = new List<ImportedProductData>
+        {
+            new("CODE001", "Product One Name", "Description long enough for validation", "Line A", "Category A", 100m) { ImageFileNames = ["img1.jpg"] }
+        };
+
+        _executorMock
+            .Setup(e => e.ExecuteImportsAsync(It.IsAny<string>(), It.IsAny<Stream>()))
+            .ReturnsAsync(importedData);
+
+        _productRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(true);
+
+        var request = new ImportProductsRequest
+        {
+            ImporterName = "DarkKitchen.SampleImporter.dll",
+            DataFile = Stream.Null,
+            Images = new Dictionary<string, Stream>()
+        };
+
+        await Assert.ThrowsExceptionAsync<EntityAlreadyExistsException>(
+            () => _service.ImportProductsAsync(request, _currentUser));
+
+        _auditLogServiceMock.Verify(a => a.Log(
+            It.IsAny<AuditedEntity>(), It.IsAny<Guid>(), It.IsAny<AuditAction>(),
+            It.IsAny<string>(), It.IsAny<User>()), Times.Never);
     }
 }

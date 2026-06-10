@@ -149,10 +149,7 @@ public class UserService(
         var dateTo = request.DateTo?.ToDateTime(TimeOnly.MaxValue);
 
         var orders = _orderRepository.GetAll(
-            o => o.ClientId == id
-                && (statusFilter == null || o.Status == statusFilter)
-                && (dateFrom == null || o.CreatedAt >= dateFrom)
-                && (dateTo == null || o.CreatedAt <= dateTo),
+            BuildOrdersFilter(id, statusFilter, dateFrom, dateTo),
             o => o.Client,
             o => o.Items);
 
@@ -162,6 +159,15 @@ public class UserService(
             response.TotalProducts = o.Items.Sum(i => i.Quantity);
             return response;
         }));
+    }
+
+    private static Expression<Func<Order, bool>> BuildOrdersFilter(
+        Guid clientId, OrderStatus? status, DateTime? from, DateTime? to)
+    {
+        return o => o.ClientId == clientId
+            && (status == null || o.Status == status)
+            && (from == null || o.CreatedAt >= from)
+            && (to == null || o.CreatedAt <= to);
     }
 
     private static Expression<Func<User, bool>> BuildUsersFilter(GetUsersRequest request)
