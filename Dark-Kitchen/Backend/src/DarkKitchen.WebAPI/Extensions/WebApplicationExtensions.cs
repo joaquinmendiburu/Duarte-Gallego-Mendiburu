@@ -13,7 +13,7 @@ public static class WebApplicationExtensions
             app.UseSwaggerUI();
         }
 
-        if (!app.Environment.IsDevelopment())
+        if(!app.Environment.IsDevelopment())
         {
             app.UseHttpsRedirection();
         }
