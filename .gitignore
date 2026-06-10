@@ -1,3 +1,4 @@
+/Dark-Kitchen/Backend/src/DarkKitchen.WebAPI/storage/products/**
 # Environment variables
 .env*
 
