@@ -17,7 +17,7 @@
           class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
           placeholder="correo@ejemplo.com"
         />
-        @if (email?.invalid && email?.touched) {
+        @if (email.invalid && email.touched) {
           <p class="mt-1 text-xs text-red-500">Email inválido</p>
         }
       </div>
@@ -30,7 +30,7 @@
           class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
           placeholder="••••••••"
         />
-        @if (password?.invalid && password?.touched) {
+        @if (password.invalid && password.touched) {
           <p class="mt-1 text-xs text-red-500">La contraseña es requerida</p>
         }
       </div>
