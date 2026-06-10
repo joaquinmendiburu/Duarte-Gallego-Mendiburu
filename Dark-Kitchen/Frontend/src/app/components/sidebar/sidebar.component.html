@@ -1,0 +1,41 @@
+<aside class="w-64 min-h-screen bg-gray-900 text-white flex flex-col">
+  <div class="px-6 py-5 text-xl font-bold border-b border-gray-700">
+    Dark Kitchen
+  </div>
+  <nav class="flex-1 px-4 py-4 space-y-1">
+    @for (item of menuItems; track item.label) {
+      @if (hasSubItems(item)) {
+        <div>
+          <button
+            (click)="toggle(item)"
+            class="w-full flex items-center justify-between px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-700 transition-colors"
+          >
+            <span>{{ item.label }}</span>
+            <span class="text-xs">{{ item.expanded ? '▲' : '▼' }}</span>
+          </button>
+          @if (item.expanded) {
+            <div class="ml-4 mt-1 space-y-1">
+              @for (sub of item.subItems; track sub.label) {
+                <a
+                  [routerLink]="sub.link"
+                  routerLinkActive="bg-gray-700"
+                  class="block px-3 py-2 rounded-md text-sm text-gray-300 hover:bg-gray-700 transition-colors"
+                >
+                  {{ sub.label }}
+                </a>
+              }
+            </div>
+          }
+        </div>
+      } @else {
+        <a
+          [routerLink]="item.link"
+          routerLinkActive="bg-gray-700"
+          class="block px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-700 transition-colors"
+        >
+          {{ item.label }}
+        </a>
+      }
+    }
+  </nav>
+</aside>

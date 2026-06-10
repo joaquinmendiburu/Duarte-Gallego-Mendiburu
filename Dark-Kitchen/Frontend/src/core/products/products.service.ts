@@ -26,7 +26,7 @@ export class ProductsService {
     return this._repository.importProducts(importerName, dataFile, images);
   }
 
-  getProductImage(id: string, index: number): Observable<Blob> {
-    return this._repository.getImage(id, index);
+  getProductImage(imageId: string): Observable<Blob> {
+    return this._repository.getImage(imageId);
   }
 }

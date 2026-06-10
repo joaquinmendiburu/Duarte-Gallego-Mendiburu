@@ -19,12 +19,17 @@ export class SessionService {
     return this._token$.value;
   }
 
+  get currentRole(): string | null {
+    return localStorage.getItem('role');
+  }
+
   constructor(private readonly _repository: SessionApiRepositoryService) {}
 
   login(credentials: LoginRequest): Observable<LoginResponse> {
     return this._repository.login(credentials).pipe(
       tap((r) => {
         localStorage.setItem('token', r.token);
+        localStorage.setItem('role', r.role);
         this._token$.next(r.token);
       })
     );
@@ -34,6 +39,7 @@ export class SessionService {
     return this._repository.logout().pipe(
       tap(() => {
         localStorage.removeItem('token');
+        localStorage.removeItem('role');
         this._token$.next(null);
       })
     );

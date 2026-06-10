@@ -3,6 +3,7 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { catchError, retry } from 'rxjs/operators';
 import { ApiRepository } from '../services/api-repository';
+import { environment } from '../../../environments/environment';
 import { CreateProductRequest } from './models/create-product-request.model';
 import { UpdateProductRequest } from './models/update-product-request.model';
 import { GetProductsRequest } from './models/get-products-request.model';
@@ -48,10 +49,10 @@ export class ProductsApiRepositoryService extends ApiRepository {
     return this.postForm<ProductResponse[]>(formData, '/imports');
   }
 
-  getImage(id: string, index: number): Observable<Blob> {
+  getImage(imageId: string): Observable<Blob> {
     const token = localStorage.getItem('token') ?? '';
     return this._http
-      .get(`${this.fullEndpoint}/${id}/images/${index}`, {
+      .get(`${environment.apiUrl}/api/v1/product-images/${imageId}`, {
         headers: new HttpHeaders({ accept: 'image/jpeg', Authorization: token }),
         responseType: 'blob',
       })
