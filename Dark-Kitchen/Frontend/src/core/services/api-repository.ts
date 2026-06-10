@@ -10,7 +10,7 @@ export abstract class ApiRepository {
     return {
       headers: new HttpHeaders({
         accept: 'application/json',
-        Authorization: localStorage.getItem('token') ?? '',
+        Authorization: `Bearer ${localStorage.getItem('token') ?? ''}`,
       }),
     };
   }

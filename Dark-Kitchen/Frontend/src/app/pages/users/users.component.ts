@@ -1,0 +1,81 @@
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
+import { Router, RouterModule } from '@angular/router';
+import { UsersService } from '../../../core/users/users.service';
+import { UserResponse } from '../../../core/users/models/user-response.model';
+
+@Component({
+  selector: 'app-users',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  templateUrl: './users.component.html',
+})
+export class UsersComponent implements OnInit {
+  users: UserResponse[] = [];
+  isLoading = false;
+  errorMessage: string | null = null;
+  filterForm: FormGroup;
+
+  constructor(
+    private readonly _usersService: UsersService,
+    private readonly _router: Router,
+    private readonly _fb: FormBuilder
+  ) {
+    this.filterForm = this._fb.group({
+      firstName: [''],
+      lastName: [''],
+    });
+  }
+
+  ngOnInit(): void {
+    this.loadUsers();
+  }
+
+  loadUsers(): void {
+    this.isLoading = true;
+    this.errorMessage = null;
+    const { firstName, lastName } = this.filterForm.value;
+    const request = {
+      firstName: firstName?.trim() || undefined,
+      lastName: lastName?.trim() || undefined,
+    };
+    this._usersService.getUsers(request).subscribe({
+      next: (users) => {
+        this.users = users;
+        this.isLoading = false;
+      },
+      error: (err: Error) => {
+        this.errorMessage = err.message;
+        this.isLoading = false;
+      },
+    });
+  }
+
+  search(): void {
+    this.loadUsers();
+  }
+
+  onKeyEnter(event: KeyboardEvent): void {
+    if (event.key === 'Enter') {
+      this.search();
+    }
+  }
+
+  editUser(user: UserResponse): void {
+    this._router.navigate(['/users/edit', user.id], { state: { user } });
+  }
+
+  deleteUser(user: UserResponse): void {
+    if (!window.confirm(`¿Eliminar a ${user.firstName} ${user.lastName}? Esta acción no se puede deshacer.`)) {
+      return;
+    }
+    this.errorMessage = null;
+    this._usersService.deleteUser(user.id).subscribe({
+      next: () => this.loadUsers(),
+      error: (err: Error) => {
+        this.errorMessage = err.message;
+      },
+    });
+  }
+}

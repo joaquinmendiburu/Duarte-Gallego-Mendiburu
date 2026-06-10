@@ -14,6 +14,7 @@ const routes: Routes = [
     canActivate: [authGuard],
     children: [
       { path: 'home', loadComponent: () => import('./pages/home/home.component').then(c => c.HomeComponent) },
+      { path: 'users', loadComponent: () => import('./pages/users/users.component').then(c => c.UsersComponent) },
     ],
   },
   { path: '**', redirectTo: 'login', pathMatch: 'full' },
