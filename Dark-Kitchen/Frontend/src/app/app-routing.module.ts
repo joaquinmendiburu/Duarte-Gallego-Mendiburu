@@ -19,6 +19,7 @@ const routes: Routes = [
       { path: 'users/add', loadComponent: () => import('./pages/users/add-user/add-user.component').then(c => c.AddUserComponent) },
       { path: 'users/edit/:id', loadComponent: () => import('./pages/users/edit-user/edit-user.component').then(c => c.EditUserComponent) },
       { path: 'promotions', loadComponent: () => import('./pages/promotions/promotions.component').then(c => c.PromotionsComponent) },
+      { path: 'promotions/manage', loadComponent: () => import('./pages/promotions/manage-promotions.component').then(c => c.ManagePromotionsComponent) },
     ],
   },
   { path: '**', redirectTo: 'login', pathMatch: 'full' },

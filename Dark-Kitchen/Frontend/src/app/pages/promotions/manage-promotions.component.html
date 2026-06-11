@@ -1,0 +1,106 @@
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <h1 class="text-2xl font-bold text-gray-800">Promotions management</h1>
+    <a
+      routerLink="/promotions/manage/add"
+      class="px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-md hover:bg-gray-700 transition-colors"
+    >
+      Add promotion
+    </a>
+  </div>
+
+  <div class="bg-white rounded-xl shadow-sm p-4 flex flex-wrap gap-3 items-end">
+    <div>
+      <label class="block text-sm font-medium text-gray-700 mb-1">Product line</label>
+      <input
+        type="text"
+        [formControl]="$any(filterForm.get('productLine'))"
+        (keydown)="onKeyEnter($event)"
+        class="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
+        placeholder="Search by product line..."
+      />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-gray-700 mb-1">Product code</label>
+      <input
+        type="text"
+        [formControl]="$any(filterForm.get('productCode'))"
+        (keydown)="onKeyEnter($event)"
+        class="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
+        placeholder="Search by product code..."
+      />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-gray-700 mb-1">Date</label>
+      <input
+        type="date"
+        [formControl]="$any(filterForm.get('date'))"
+        (keydown)="onKeyEnter($event)"
+        class="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-400 disabled:bg-gray-100 disabled:text-gray-400"
+      />
+    </div>
+    <label class="flex items-center gap-2 text-sm font-medium text-gray-700 mb-1">
+      <input
+        type="checkbox"
+        [formControl]="$any(filterForm.get('includeAll'))"
+        class="h-4 w-4 rounded border-gray-300 text-gray-900 focus:ring-gray-400"
+      />
+      Include all
+    </label>
+    <button
+      (click)="search()"
+      class="px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-md hover:bg-gray-700 transition-colors"
+    >
+      Search
+    </button>
+  </div>
+
+  @if (errorMessage) {
+    <div class="px-4 py-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-md">
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (isLoading) {
+    <p class="text-sm text-gray-500">Loading promotions...</p>
+  } @else {
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="bg-gray-100 text-gray-600 text-left">
+            <th class="px-4 py-3 font-medium">Name</th>
+            <th class="px-4 py-3 font-medium">Discount</th>
+            <th class="px-4 py-3 font-medium">Valid from</th>
+            <th class="px-4 py-3 font-medium">Valid to</th>
+            <th class="px-4 py-3 font-medium">Products</th>
+            <th class="px-4 py-3 font-medium">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (promotions.length === 0) {
+            <tr>
+              <td colspan="6" class="px-4 py-6 text-center text-gray-400">No promotions found.</td>
+            </tr>
+          }
+          @for (promotion of promotions; track promotion.id) {
+            <tr class="border-t border-gray-100 hover:bg-gray-50">
+              <td class="px-4 py-3 text-gray-800">{{ promotion.name }}</td>
+              <td class="px-4 py-3 text-gray-600">{{ promotion.discountPercentage }}%</td>
+              <td class="px-4 py-3 text-gray-600">{{ promotion.validFrom }}</td>
+              <td class="px-4 py-3 text-gray-600">{{ promotion.validTo }}</td>
+              <td class="px-4 py-3 text-gray-600">{{ promotion.products.length }}</td>
+              <td class="px-4 py-3 flex gap-2">
+                <button
+                  (click)="editPromotion(promotion)"
+                  class="px-3 py-1 bg-gray-900 text-white text-xs font-medium rounded-md hover:bg-gray-700 transition-colors"
+                >
+                  Edit
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
