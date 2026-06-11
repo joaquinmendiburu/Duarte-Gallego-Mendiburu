@@ -107,8 +107,9 @@ public sealed class OrderService(
         return new OrderTotals(subtotal, discount, subtotalAfterDiscount, iva, shippingCost, total);
     }
 
-    private static Order BuildOrder(CreateOrderRequest request, Guid clientId, List<OrderItem> items, OrderTotals totals) =>
-        new()
+    private static Order BuildOrder(CreateOrderRequest request, Guid clientId, List<OrderItem> items, OrderTotals totals)
+    {
+        return new()
         {
             ClientId = clientId,
             DeliveryType = request.DeliveryType!,
@@ -126,6 +127,7 @@ public sealed class OrderService(
             ShippingCost = totals.ShippingCost,
             Total = totals.Total
         };
+    }
 
     public async Task<OrderStateResponse> UpdateState(Guid orderId, string action, Roles userRole)
     {
