@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { OrdersService } from '../../../../core/orders/orders.service';
 import { OrderDetailResponse } from '../../../../core/orders/models/order-detail-response.model';
 import { OrderAction, OrderStatus } from '../../../../core/models/enums';
@@ -14,7 +14,7 @@ interface ActionButton {
 @Component({
   selector: 'app-order-detail',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterModule],
   templateUrl: './order-detail.component.html',
 })
 export class OrderDetailComponent implements OnInit {
@@ -50,16 +50,16 @@ export class OrderDetailComponent implements OnInit {
     });
   }
 
-  getStatusClasses(status: string): string[] {
+  getStatusClasses(status: string): string {
     switch (status) {
-      case OrderStatus.Pending:      return ['bg-gray-100', 'text-gray-600'];
-      case OrderStatus.Prepared:     return ['bg-blue-100', 'text-blue-700'];
-      case OrderStatus.InTransit:    return ['bg-yellow-100', 'text-yellow-700'];
-      case OrderStatus.Delivered:    return ['bg-green-100', 'text-green-700'];
-      case OrderStatus.Cancelled:
-      case OrderStatus.NotDelivered: return ['bg-red-100', 'text-red-700'];
-      case OrderStatus.Delayed:      return ['bg-orange-100', 'text-orange-700'];
-      default:                       return ['bg-gray-100', 'text-gray-600'];
+      case 'Pending':      return 'bg-gray-100 text-gray-600';
+      case 'Prepared':     return 'bg-blue-100 text-blue-700';
+      case 'InTransit':    return 'bg-yellow-100 text-yellow-700';
+      case 'Delivered':    return 'bg-green-100 text-green-700';
+      case 'Cancelled':
+      case 'NotDelivered': return 'bg-red-100 text-red-700';
+      case 'Delayed':      return 'bg-orange-100 text-orange-700';
+      default:             return 'bg-gray-100 text-gray-600';
     }
   }
 

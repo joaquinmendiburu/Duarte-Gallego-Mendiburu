@@ -1,10 +1,15 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { OrdersService } from '../../../core/orders/orders.service';
 import { OrderSummaryResponse } from '../../../core/orders/models/order-summary-response.model';
+import { GetOrdersRequest } from '../../../core/orders/models/get-orders-request.model';
 import { OrderStatus } from '../../../core/models/enums';
+
+function toDateString(d: Date): string {
+  return d.toISOString().split('T')[0];
+}
 
 @Component({
   selector: 'app-orders',
@@ -17,7 +22,8 @@ export class OrdersComponent implements OnInit {
   isLoading = false;
   errorMessage: string | null = null;
   filterForm: FormGroup;
-  orderStatusValues = Object.values(OrderStatus);
+
+  readonly statusOptions = Object.values(OrderStatus);
 
   constructor(
     private readonly _ordersService: OrdersService,
@@ -25,19 +31,15 @@ export class OrdersComponent implements OnInit {
     private readonly _fb: FormBuilder
   ) {
     const today = new Date();
-    const weekAgo = new Date(today);
-    weekAgo.setDate(today.getDate() - 7);
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(today.getDate() - 7);
 
     this.filterForm = this._fb.group({
-      dateFrom: [this._toDateString(weekAgo)],
-      dateTo: [this._toDateString(today)],
+      dateFrom: [toDateString(sevenDaysAgo), Validators.required],
+      dateTo: [toDateString(today), Validators.required],
       status: [''],
       address: [''],
     });
-  }
-
-  private _toDateString(date: Date): string {
-    return date.toISOString().slice(0, 10);
   }
 
   ngOnInit(): void {
@@ -48,10 +50,10 @@ export class OrdersComponent implements OnInit {
     this.isLoading = true;
     this.errorMessage = null;
     const { dateFrom, dateTo, status, address } = this.filterForm.value;
-    const request = {
-      dateFrom: dateFrom?.trim() || undefined,
-      dateTo: dateTo?.trim() || undefined,
-      status: status || undefined,
+    const request: GetOrdersRequest = {
+      dateFrom,
+      dateTo,
+      status: status?.trim() || undefined,
       address: address?.trim() || undefined,
     };
     this._ordersService.getOrders(request).subscribe({
@@ -67,6 +69,10 @@ export class OrdersComponent implements OnInit {
   }
 
   search(): void {
+    if (this.filterForm.invalid) {
+      this.filterForm.markAllAsTouched();
+      return;
+    }
     this.loadOrders();
   }
 
@@ -80,29 +86,24 @@ export class OrdersComponent implements OnInit {
     this._router.navigate(['/orders/detail', order.id]);
   }
 
-  getStatusClasses(status: string): string[] {
+  getStatusClasses(status: string): string {
     switch (status) {
-      case OrderStatus.Pending:      return ['bg-gray-100', 'text-gray-600'];
-      case OrderStatus.Prepared:     return ['bg-blue-100', 'text-blue-700'];
-      case OrderStatus.InTransit:    return ['bg-yellow-100', 'text-yellow-700'];
-      case OrderStatus.Delivered:    return ['bg-green-100', 'text-green-700'];
-      case OrderStatus.Cancelled:
-      case OrderStatus.NotDelivered: return ['bg-red-100', 'text-red-700'];
-      case OrderStatus.Delayed:      return ['bg-orange-100', 'text-orange-700'];
-      default:                       return ['bg-gray-100', 'text-gray-600'];
+      case 'Pending':      return 'bg-gray-100 text-gray-600';
+      case 'Prepared':     return 'bg-blue-100 text-blue-700';
+      case 'InTransit':    return 'bg-yellow-100 text-yellow-700';
+      case 'Delivered':    return 'bg-green-100 text-green-700';
+      case 'Cancelled':
+      case 'NotDelivered': return 'bg-red-100 text-red-700';
+      case 'Delayed':      return 'bg-orange-100 text-orange-700';
+      default:             return 'bg-gray-100 text-gray-600';
     }
   }
 
   getStatusLabel(status: string): string {
     switch (status) {
-      case OrderStatus.Pending:      return 'Pending';
-      case OrderStatus.Prepared:     return 'Prepared';
-      case OrderStatus.InTransit:    return 'In transit';
-      case OrderStatus.Delivered:    return 'Delivered';
-      case OrderStatus.Cancelled:    return 'Cancelled';
-      case OrderStatus.NotDelivered: return 'Not delivered';
-      case OrderStatus.Delayed:      return 'Delayed';
-      default:                       return status;
+      case 'InTransit':    return 'In transit';
+      case 'NotDelivered': return 'Not delivered';
+      default:             return status;
     }
   }
 }
