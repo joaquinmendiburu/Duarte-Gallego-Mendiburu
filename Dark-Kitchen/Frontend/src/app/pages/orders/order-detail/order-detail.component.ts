@@ -65,13 +65,13 @@ export class OrderDetailComponent implements OnInit {
 
   getStatusLabel(status: string): string {
     switch (status) {
-      case OrderStatus.Pending:      return 'Pendiente';
-      case OrderStatus.Prepared:     return 'Preparado';
-      case OrderStatus.InTransit:    return 'En camino';
-      case OrderStatus.Delivered:    return 'Entregado';
-      case OrderStatus.Cancelled:    return 'Cancelado';
-      case OrderStatus.NotDelivered: return 'No entregado';
-      case OrderStatus.Delayed:      return 'Demorado';
+      case OrderStatus.Pending:      return 'Pending';
+      case OrderStatus.Prepared:     return 'Prepared';
+      case OrderStatus.InTransit:    return 'In transit';
+      case OrderStatus.Delivered:    return 'Delivered';
+      case OrderStatus.Cancelled:    return 'Cancelled';
+      case OrderStatus.NotDelivered: return 'Not delivered';
+      case OrderStatus.Delayed:      return 'Delayed';
       default:                       return status;
     }
   }
@@ -84,23 +84,23 @@ export class OrderDetailComponent implements OnInit {
     switch (status) {
       case OrderStatus.Pending:
         return [
-          { label: 'Preparar',     action: OrderAction.Prepare,    classes: primary },
-          { label: 'Cancelar',     action: OrderAction.Cancel,     classes: danger  },
-          { label: 'Demorar',      action: OrderAction.Delay,      classes: warning },
+          { label: 'Prepare',       action: OrderAction.Prepare,    classes: primary },
+          { label: 'Cancel',        action: OrderAction.Cancel,     classes: danger  },
+          { label: 'Delay',         action: OrderAction.Delay,      classes: warning },
         ];
       case OrderStatus.Prepared:
         return [
-          { label: 'Despachar',    action: OrderAction.Dispatch,   classes: primary },
+          { label: 'Dispatch',      action: OrderAction.Dispatch,   classes: primary },
         ];
       case OrderStatus.Delayed:
         return [
-          { label: 'Preparar',     action: OrderAction.Prepare,    classes: primary },
-          { label: 'Cancelar',     action: OrderAction.Cancel,     classes: danger  },
+          { label: 'Prepare',       action: OrderAction.Prepare,    classes: primary },
+          { label: 'Cancel',        action: OrderAction.Cancel,     classes: danger  },
         ];
       case OrderStatus.InTransit:
         return [
-          { label: 'Entregar',     action: OrderAction.Deliver,    classes: primary },
-          { label: 'No entregado', action: OrderAction.NotDeliver, classes: danger  },
+          { label: 'Deliver',       action: OrderAction.Deliver,    classes: primary },
+          { label: 'Not delivered', action: OrderAction.NotDeliver, classes: danger  },
         ];
       default:
         return [];

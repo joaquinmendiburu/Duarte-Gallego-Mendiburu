@@ -5,7 +5,7 @@
       (click)="goBack()"
       class="text-sm text-gray-600 hover:text-gray-900 transition-colors"
     >
-      ← Volver
+      ← Back
     </button>
   </div>
 
@@ -16,17 +16,17 @@
   }
 
   @if (isLoading) {
-    <p class="text-sm text-gray-500">Cargando pedido...</p>
+    <p class="text-sm text-gray-500">Loading order...</p>
   }
 
   @if (order) {
 
-    <!-- Cliente -->
+    <!-- Client -->
     <div class="bg-white rounded-xl shadow-sm p-6">
-      <h2 class="text-lg font-semibold text-gray-800 mb-4">Cliente</h2>
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">Client</h2>
       <div class="grid grid-cols-2 gap-4 text-sm">
         <div>
-          <p class="text-gray-500 mb-1">Nombre y apellido</p>
+          <p class="text-gray-500 mb-1">Name</p>
           <p class="text-gray-800 font-medium">{{ order.client.firstName }} {{ order.client.lastName }}</p>
         </div>
         <div>
@@ -34,35 +34,35 @@
           <p class="text-gray-800">{{ order.client.email }}</p>
         </div>
         <div>
-          <p class="text-gray-500 mb-1">Teléfono</p>
+          <p class="text-gray-500 mb-1">Phone</p>
           <p class="text-gray-800">{{ order.client.countryCode }} {{ order.client.phone }}</p>
         </div>
       </div>
     </div>
 
-    <!-- Entrega -->
+    <!-- Delivery -->
     <div class="bg-white rounded-xl shadow-sm p-6">
-      <h2 class="text-lg font-semibold text-gray-800 mb-4">Entrega</h2>
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">Delivery</h2>
       <div class="grid grid-cols-2 gap-4 text-sm">
         <div>
-          <p class="text-gray-500 mb-1">Tipo de entrega</p>
+          <p class="text-gray-500 mb-1">Delivery type</p>
           <p class="text-gray-800 font-medium">{{ order.deliveryType }}</p>
         </div>
         <div>
-          <p class="text-gray-500 mb-1">Fecha</p>
+          <p class="text-gray-500 mb-1">Date</p>
           <p class="text-gray-800">{{ order.createdAt | date:'dd/MM/yyyy HH:mm' }}</p>
         </div>
         <div>
-          <p class="text-gray-500 mb-1">Dirección</p>
+          <p class="text-gray-500 mb-1">Address</p>
           <p class="text-gray-800">
             {{ order.address.street }} {{ order.address.doorNumber }}
             @if (order.address.apartment) {
-              &middot; Apto {{ order.address.apartment }}
+              &middot; Apt {{ order.address.apartment }}
             }
           </p>
         </div>
         <div>
-          <p class="text-gray-500 mb-1">Estado</p>
+          <p class="text-gray-500 mb-1">Status</p>
           <span
             class="px-2 py-1 rounded-full text-xs font-medium"
             [ngClass]="getStatusClasses(order.status)"
@@ -73,20 +73,20 @@
       </div>
     </div>
 
-    <!-- Productos -->
+    <!-- Items -->
     <div class="bg-white rounded-xl shadow-sm overflow-hidden">
       <div class="px-6 py-4 border-b border-gray-100">
-        <h2 class="text-lg font-semibold text-gray-800">Productos</h2>
+        <h2 class="text-lg font-semibold text-gray-800">Items</h2>
       </div>
       <table class="w-full text-sm">
         <thead>
           <tr class="bg-gray-100 text-gray-600 text-left">
-            <th class="px-4 py-3 font-medium">Código</th>
-            <th class="px-4 py-3 font-medium">Nombre</th>
-            <th class="px-4 py-3 font-medium">Cantidad</th>
-            <th class="px-4 py-3 font-medium">Precio unitario</th>
-            <th class="px-4 py-3 font-medium">Promoción aplicada</th>
-            <th class="px-4 py-3 font-medium">Subtotal</th>
+            <th class="px-4 py-3 font-medium">Code</th>
+            <th class="px-4 py-3 font-medium">Name</th>
+            <th class="px-4 py-3 font-medium">Qty</th>
+            <th class="px-4 py-3 font-medium">Unit price</th>
+            <th class="px-4 py-3 font-medium">Applied promotion</th>
+            <th class="px-4 py-3 font-medium">Line total</th>
           </tr>
         </thead>
         <tbody>
@@ -110,28 +110,28 @@
       </table>
     </div>
 
-    <!-- Resumen de montos -->
+    <!-- Order summary -->
     <div class="bg-white rounded-xl shadow-sm p-6">
-      <h2 class="text-lg font-semibold text-gray-800 mb-4">Resumen de montos</h2>
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">Order summary</h2>
       <div class="max-w-xs space-y-2 text-sm">
         <div class="flex justify-between text-gray-600">
           <span>Subtotal</span>
           <span>$ {{ order.subtotal | number:'1.2-2' }}</span>
         </div>
         <div class="flex justify-between text-gray-600">
-          <span>Descuento</span>
+          <span>Discount</span>
           <span class="text-red-600">- $ {{ order.discount | number:'1.2-2' }}</span>
         </div>
         <div class="flex justify-between text-gray-600">
-          <span>Subtotal con descuento</span>
+          <span>Subtotal after discount</span>
           <span>$ {{ order.subtotalAfterDiscount | number:'1.2-2' }}</span>
         </div>
         <div class="flex justify-between text-gray-600">
-          <span>IVA</span>
+          <span>VAT</span>
           <span>$ {{ order.iva | number:'1.2-2' }}</span>
         </div>
         <div class="flex justify-between text-gray-600">
-          <span>Costo de envío</span>
+          <span>Shipping cost</span>
           <span>$ {{ order.shippingCost | number:'1.2-2' }}</span>
         </div>
         <div class="flex justify-between font-bold text-gray-800 border-t border-gray-200 pt-2 mt-2">
@@ -141,11 +141,11 @@
       </div>
     </div>
 
-    <!-- Cambiar estado -->
+    <!-- Change status -->
     <div class="bg-white rounded-xl shadow-sm p-6">
-      <h2 class="text-lg font-semibold text-gray-800 mb-4">Cambiar estado</h2>
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">Change status</h2>
       @if (getAvailableActions(order.status).length === 0) {
-        <p class="text-sm text-gray-500 italic">Estado final — sin acciones disponibles</p>
+        <p class="text-sm text-gray-500 italic">Final state — no actions available</p>
       } @else {
         <div class="flex gap-3 flex-wrap">
           @for (btn of getAvailableActions(order.status); track btn.action) {
@@ -157,13 +157,13 @@
       }
     </div>
 
-    <!-- Volver al pie -->
+    <!-- Back -->
     <div>
       <button
         (click)="goBack()"
         class="px-4 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
       >
-        ← Volver a pedidos
+        ← Back to orders
       </button>
     </div>
 

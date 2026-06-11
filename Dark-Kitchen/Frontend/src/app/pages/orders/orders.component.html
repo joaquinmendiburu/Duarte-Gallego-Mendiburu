@@ -1,11 +1,11 @@
 <div class="space-y-6">
   <div class="flex items-center justify-between">
-    <h1 class="text-2xl font-bold text-gray-800">Pedidos</h1>
+    <h1 class="text-2xl font-bold text-gray-800">Orders</h1>
   </div>
 
   <div class="bg-white rounded-xl shadow-sm p-4 flex flex-wrap gap-3 items-end">
     <div>
-      <label class="block text-sm font-medium text-gray-700 mb-1">Fecha desde</label>
+      <label class="block text-sm font-medium text-gray-700 mb-1">Date from</label>
       <input
         type="date"
         [formControl]="$any(filterForm.get('dateFrom'))"
@@ -14,7 +14,7 @@
       />
     </div>
     <div>
-      <label class="block text-sm font-medium text-gray-700 mb-1">Fecha hasta</label>
+      <label class="block text-sm font-medium text-gray-700 mb-1">Date to</label>
       <input
         type="date"
         [formControl]="$any(filterForm.get('dateTo'))"
@@ -23,32 +23,32 @@
       />
     </div>
     <div>
-      <label class="block text-sm font-medium text-gray-700 mb-1">Estado</label>
+      <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
       <select
         [formControl]="$any(filterForm.get('status'))"
         class="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
       >
-        <option value="">Todos</option>
+        <option value="">All</option>
         @for (s of orderStatusValues; track s) {
           <option [value]="s">{{ getStatusLabel(s) }}</option>
         }
       </select>
     </div>
     <div>
-      <label class="block text-sm font-medium text-gray-700 mb-1">Dirección</label>
+      <label class="block text-sm font-medium text-gray-700 mb-1">Address</label>
       <input
         type="text"
         [formControl]="$any(filterForm.get('address'))"
         (keydown)="onKeyEnter($event)"
         class="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
-        placeholder="Buscar por dirección..."
+        placeholder="Search by address..."
       />
     </div>
     <button
       (click)="search()"
       class="px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-md hover:bg-gray-700 transition-colors"
     >
-      Buscar
+      Search
     </button>
   </div>
 
@@ -59,25 +59,25 @@
   }
 
   @if (isLoading) {
-    <p class="text-sm text-gray-500">Cargando pedidos...</p>
+    <p class="text-sm text-gray-500">Loading orders...</p>
   } @else {
     <div class="bg-white rounded-xl shadow-sm overflow-hidden">
       <table class="w-full text-sm">
         <thead>
           <tr class="bg-gray-100 text-gray-600 text-left">
             <th class="px-4 py-3 font-medium">ID</th>
-            <th class="px-4 py-3 font-medium">Cliente</th>
-            <th class="px-4 py-3 font-medium">Fecha</th>
-            <th class="px-4 py-3 font-medium">Estado</th>
-            <th class="px-4 py-3 font-medium">Tipo de entrega</th>
+            <th class="px-4 py-3 font-medium">Client</th>
+            <th class="px-4 py-3 font-medium">Date</th>
+            <th class="px-4 py-3 font-medium">Status</th>
+            <th class="px-4 py-3 font-medium">Delivery type</th>
             <th class="px-4 py-3 font-medium">Total</th>
-            <th class="px-4 py-3 font-medium">Acciones</th>
+            <th class="px-4 py-3 font-medium">Actions</th>
           </tr>
         </thead>
         <tbody>
           @if (orders.length === 0) {
             <tr>
-              <td colspan="7" class="px-4 py-6 text-center text-gray-400">No se encontraron pedidos.</td>
+              <td colspan="7" class="px-4 py-6 text-center text-gray-400">No orders found.</td>
             </tr>
           }
           @for (order of orders; track order.id) {
@@ -97,7 +97,7 @@
                   (click)="viewDetail(order)"
                   class="px-3 py-1 bg-gray-900 text-white text-xs font-medium rounded-md hover:bg-gray-700 transition-colors"
                 >
-                  Ver detalle
+                  View
                 </button>
               </td>
             </tr>

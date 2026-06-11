@@ -24,12 +24,20 @@ export class OrdersComponent implements OnInit {
     private readonly _router: Router,
     private readonly _fb: FormBuilder
   ) {
+    const today = new Date();
+    const weekAgo = new Date(today);
+    weekAgo.setDate(today.getDate() - 7);
+
     this.filterForm = this._fb.group({
-      dateFrom: [''],
-      dateTo: [''],
+      dateFrom: [this._toDateString(weekAgo)],
+      dateTo: [this._toDateString(today)],
       status: [''],
       address: [''],
     });
+  }
+
+  private _toDateString(date: Date): string {
+    return date.toISOString().slice(0, 10);
   }
 
   ngOnInit(): void {
@@ -87,13 +95,13 @@ export class OrdersComponent implements OnInit {
 
   getStatusLabel(status: string): string {
     switch (status) {
-      case OrderStatus.Pending:      return 'Pendiente';
-      case OrderStatus.Prepared:     return 'Preparado';
-      case OrderStatus.InTransit:    return 'En camino';
-      case OrderStatus.Delivered:    return 'Entregado';
-      case OrderStatus.Cancelled:    return 'Cancelado';
-      case OrderStatus.NotDelivered: return 'No entregado';
-      case OrderStatus.Delayed:      return 'Demorado';
+      case OrderStatus.Pending:      return 'Pending';
+      case OrderStatus.Prepared:     return 'Prepared';
+      case OrderStatus.InTransit:    return 'In transit';
+      case OrderStatus.Delivered:    return 'Delivered';
+      case OrderStatus.Cancelled:    return 'Cancelled';
+      case OrderStatus.NotDelivered: return 'Not delivered';
+      case OrderStatus.Delayed:      return 'Delayed';
       default:                       return status;
     }
   }
