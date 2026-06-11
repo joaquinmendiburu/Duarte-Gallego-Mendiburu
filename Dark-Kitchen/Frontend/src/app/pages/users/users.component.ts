@@ -84,7 +84,7 @@ export class UsersComponent implements OnInit {
   }
 
   deleteUser(user: UserResponse): void {
-    if (!window.confirm(`¿Eliminar a ${user.firstName} ${user.lastName}? Esta acción no se puede deshacer.`)) {
+    if (!window.confirm(`Delete ${user.firstName} ${user.lastName}? This action cannot be undone.`)) {
       return;
     }
     this.errorMessage = null;
