@@ -1,5 +1,10 @@
 <aside class="w-64 min-h-screen bg-gray-900 text-white flex flex-col">
-  <div class="px-6 py-5 text-xl font-bold border-b border-gray-700">
+  <div class="px-6 py-5 text-xl font-bold border-b border-gray-700 flex items-center gap-3">
+    <img
+      src="/logo.png"
+      alt="Dark Kitchen"
+      class="h-[2rem] w-[2rem] rounded-xl object-contain shrink-0"
+    />
     Dark Kitchen
   </div>
   <nav class="flex-1 px-4 py-4 space-y-1">
@@ -19,6 +24,7 @@
                 <a
                   [routerLink]="sub.link"
                   routerLinkActive="bg-gray-700"
+                  [routerLinkActiveOptions]="{ exact: true }"
                   class="block px-3 py-2 rounded-md text-sm text-gray-300 hover:bg-gray-700 transition-colors"
                 >
                   {{ sub.label }}

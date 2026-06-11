@@ -1,0 +1,89 @@
+<div class="max-w-2xl mx-auto">
+  <div class="bg-white rounded-xl shadow-md p-8">
+    <h1 class="text-2xl font-bold text-gray-800 mb-6">Add promotion</h1>
+
+    @if (errorMessage) {
+      <div class="mb-6 px-4 py-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-md">
+        {{ errorMessage }}
+      </div>
+    }
+
+    <div class="grid grid-cols-2 gap-4">
+
+      <div class="col-span-2">
+        <label class="block text-sm font-medium text-gray-700 mb-1">Name</label>
+        <input
+          type="text"
+          [formControl]="$any(form.get('name'))"
+          class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
+          placeholder="Promotion name"
+        />
+        @if (name.invalid && name.touched) {
+          <p class="mt-1 text-xs text-red-500">Name is required</p>
+        }
+      </div>
+
+      <div class="col-span-2">
+        <label class="block text-sm font-medium text-gray-700 mb-1">Discount percentage</label>
+        <input
+          type="number"
+          [formControl]="$any(form.get('discountPercentage'))"
+          class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
+          placeholder="10"
+          min="0"
+          max="100"
+          step="0.01"
+        />
+        @if (discountPercentage.invalid && discountPercentage.touched) {
+          <p class="mt-1 text-xs text-red-500">Discount must be greater than 0 and at most 100</p>
+        }
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Valid from</label>
+        <input
+          type="date"
+          [formControl]="$any(form.get('validFrom'))"
+          class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
+        />
+        @if (validFrom.invalid && validFrom.touched) {
+          <p class="mt-1 text-xs text-red-500">Valid from is required</p>
+        }
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Valid to</label>
+        <input
+          type="date"
+          [formControl]="$any(form.get('validTo'))"
+          class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
+        />
+        @if (validTo.invalid && validTo.touched) {
+          <p class="mt-1 text-xs text-red-500">Valid to is required</p>
+        }
+        @if (validTo.valid && form.errors?.['dateRange'] && (validTo.touched || validFrom.touched)) {
+          <p class="mt-1 text-xs text-red-500">Valid to must be greater than or equal to valid from</p>
+        }
+      </div>
+
+    </div>
+
+    <div class="flex justify-end gap-3 mt-8">
+      <button
+        type="button"
+        (click)="cancel()"
+        class="px-4 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        (click)="submit()"
+        [disabled]="isLoading"
+        class="px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-md hover:bg-gray-700 disabled:opacity-50 transition-colors"
+      >
+        {{ isLoading ? 'Saving...' : 'Save' }}
+      </button>
+    </div>
+  </div>
+</div>
