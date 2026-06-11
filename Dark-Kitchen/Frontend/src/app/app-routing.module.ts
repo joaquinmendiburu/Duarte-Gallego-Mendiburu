@@ -8,6 +8,7 @@ import { BaseComponent } from './components/base/base.component';
 const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', component: LoginComponent, canActivate: [noAuthGuard] },
+  { path: 'register', loadComponent: () => import('./pages/register/register.component').then(c => c.RegisterComponent), canActivate: [noAuthGuard] },
   {
     path: '',
     component: BaseComponent,
