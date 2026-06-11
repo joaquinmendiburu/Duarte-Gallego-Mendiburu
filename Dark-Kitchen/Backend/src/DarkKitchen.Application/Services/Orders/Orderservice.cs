@@ -140,13 +140,18 @@ public sealed class OrderService(
             throw new ValidationException("dateFrom", "dateFrom is required");
         }
 
+        if(request.DateTo is null)
+        {
+            throw new ValidationException("dateTo", "dateTo is required");
+        }
+
         if(request.DateTo < request.DateFrom)
         {
             throw new ValidationException("dateTo", "dateTo must be greater than or equal to dateFrom");
         }
 
         var dateFrom = request.DateFrom.Value.ToDateTime(TimeOnly.MinValue);
-        var dateTo = request.DateTo!.Value.ToDateTime(TimeOnly.MaxValue);
+        var dateTo = request.DateTo.Value.ToDateTime(TimeOnly.MaxValue);
 
         OrderStatus? statusFilter = null;
         if(request.Status is not null)
