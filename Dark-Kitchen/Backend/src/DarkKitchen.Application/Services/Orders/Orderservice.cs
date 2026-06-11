@@ -20,20 +20,14 @@ public sealed class OrderService(
 {
     private const decimal IvaRate = 0.22m;
 
-    private readonly IRepository<Order> _orderRepository = orderRepository;
-    private readonly IRepository<Product> _productRepository = productRepository;
-    private readonly IRepository<Promotion> _promotionRepository = promotionRepository;
-    private readonly IRepository<DeliveryType> _deliveryTypeRepository = deliveryTypeRepository;
-    private readonly IMapper _mapper = mapper;
-    private readonly IOrderValidator _validator = validator;
     public async Task<OrderResponse> CreateOrder(CreateOrderRequest request, Guid clientId)
     {
-        _validator.ValidateForCreation(request);
+        validator.ValidateForCreation(request);
 
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var items = new List<OrderItem>();
 
-        var deliveryType = _deliveryTypeRepository.Get(dt => dt.Name == request.DeliveryType);
+        var deliveryType = deliveryTypeRepository.Get(dt => dt.Name == request.DeliveryType);
 
         if(!deliveryType.IsActive)
         {
@@ -42,7 +36,7 @@ public sealed class OrderService(
 
         foreach(var itemReq in request.Items!)
         {
-            var product = _productRepository
+            var product = productRepository
                 .GetAll(p => p.Code == itemReq.ProductCode)
                 .FirstOrDefault()
                 ?? throw new InvalidRequestException(
@@ -53,7 +47,7 @@ public sealed class OrderService(
                 throw new InactiveProductException(itemReq.ProductCode!);
             }
 
-            var bestPromotion = _promotionRepository
+            var bestPromotion = promotionRepository
                 .GetAll(
                     p => p.ValidFrom <= today && p.ValidTo >= today,
                     p => p.Products)
@@ -103,8 +97,8 @@ public sealed class OrderService(
             Total = total
         };
 
-        var added = _orderRepository.Add(order);
-        return await Task.FromResult(_mapper.Map<OrderResponse>(added));
+        var added = orderRepository.Add(order);
+        return await Task.FromResult(mapper.Map<OrderResponse>(added));
     }
 
     public async Task<OrderStateResponse> UpdateState(Guid orderId, string action, Roles userRole)
@@ -120,17 +114,17 @@ public sealed class OrderService(
             throw new ForbiddenOperationException("Only Admin can cancel orders");
         }
 
-        var order = _orderRepository.Get(o => o.Id == orderId);
+        var order = orderRepository.Get(o => o.Id == orderId);
         order.TransitionTo(parsedAction);
-        _orderRepository.Update(order);
+        orderRepository.Update(order);
 
-        return await Task.FromResult(_mapper.Map<OrderStateResponse>(order));
+        return await Task.FromResult(mapper.Map<OrderStateResponse>(order));
     }
 
     public Task<OrderDetailResponse> GetOrderById(Guid id)
     {
-        var order = _orderRepository.Get(o => o.Id == id, o => o.Client, o => o.Items);
-        return Task.FromResult(_mapper.Map<OrderDetailResponse>(order));
+        var order = orderRepository.Get(o => o.Id == id, o => o.Client, o => o.Items);
+        return Task.FromResult(mapper.Map<OrderDetailResponse>(order));
     }
 
     public Task<IEnumerable<OrderSummaryResponse>> GetOrders(GetOrdersRequest request)
@@ -164,13 +158,13 @@ public sealed class OrderService(
             statusFilter = parsed;
         }
 
-        var orders = _orderRepository.GetAll(
+        var orders = orderRepository.GetAll(
             o => o.CreatedAt >= dateFrom && o.CreatedAt <= dateTo
                 && (statusFilter == null || o.Status == statusFilter)
                 && (request.Address == null || (o.Address.Street + " " + o.Address.DoorNumber).ToLower().Contains(request.Address.ToLower())),
             o => o.Client,
             o => o.Items);
 
-        return Task.FromResult(orders.Select(_mapper.Map<OrderSummaryResponse>));
+        return Task.FromResult(orders.Select(mapper.Map<OrderSummaryResponse>));
     }
 }
