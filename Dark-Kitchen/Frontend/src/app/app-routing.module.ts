@@ -15,6 +15,7 @@ const routes: Routes = [
     children: [
       { path: 'home', loadComponent: () => import('./pages/home/home.component').then(c => c.HomeComponent) },
       { path: 'users', loadComponent: () => import('./pages/users/users.component').then(c => c.UsersComponent) },
+      { path: 'users/add', loadComponent: () => import('./pages/users/add-user/add-user.component').then(c => c.AddUserComponent) },
     ],
   },
   { path: '**', redirectTo: 'login', pathMatch: 'full' },
