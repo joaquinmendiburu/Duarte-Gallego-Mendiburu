@@ -10,7 +10,7 @@ export abstract class ApiRepository {
     return {
       headers: new HttpHeaders({
         accept: 'application/json',
-        Authorization: localStorage.getItem('token') ?? '',
+        Authorization: `Bearer ${localStorage.getItem('token') ?? ''}`,
       }),
     };
   }
@@ -70,7 +70,7 @@ export abstract class ApiRepository {
     if (error.status === 0) {
       message = 'Network error — check your connection';
     } else if (error.error?.type) {
-      message = `${error.error.type}: ${error.error.detail ?? error.message}`;
+      message = `${error.error.type}: ${error.error.message ?? error.message}`;
     } else if (error.message) {
       message = error.message;
     }

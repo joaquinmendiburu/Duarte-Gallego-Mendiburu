@@ -2,55 +2,55 @@ import { MenuItem } from '../models/menu-item';
 
 export const MENU: MenuItem[] = [
   {
-    label: 'Inicio',
+    label: 'Home',
     link: '/home',
   },
   {
-    label: 'Productos',
+    label: 'Products',
     icon: 'box',
     roles: ['Admin', 'Client'],
     subItems: [
-      { label: 'Ver productos', link: '/products', roles: ['Admin', 'Client'] },
-      { label: 'Gestión', link: '/products/manage', roles: ['Admin'] },
+      { label: 'View products', link: '/products', roles: ['Admin', 'Client'] },
+      { label: 'Management', link: '/products/manage', roles: ['Admin'] },
     ],
   },
   {
-    label: 'Promociones',
+    label: 'Promotions',
     icon: 'tag',
     roles: ['Admin', 'Client'],
     subItems: [
-      { label: 'Ver promociones', link: '/promotions', roles: ['Admin', 'Client'] },
-      { label: 'Gestión', link: '/promotions/manage', roles: ['Admin'] },
+      { label: 'View promotions', link: '/promotions', roles: ['Admin', 'Client'] },
+      { label: 'Management', link: '/promotions/manage', roles: ['Admin'] },
     ],
   },
   {
-    label: 'Pedidos',
+    label: 'Orders',
     icon: 'shopping-cart',
     roles: ['Admin', 'Dispatcher'],
     subItems: [
-      { label: 'Ver pedidos', link: '/orders', roles: ['Admin', 'Dispatcher'] },
+      { label: 'View orders', link: '/orders', roles: ['Admin', 'Dispatcher'] },
     ],
   },
   {
-    label: 'Mis pedidos',
+    label: 'My orders',
     link: '/my-orders',
     icon: 'list',
     roles: ['Client'],
   },
   {
-    label: 'Usuarios',
+    label: 'Users',
     link: '/users',
     icon: 'users',
     roles: ['Admin'],
   },
   {
-    label: 'Tipos de entrega',
+    label: 'Delivery types',
     link: '/delivery-types',
     icon: 'truck',
     roles: ['Admin'],
   },
   {
-    label: 'Reportes',
+    label: 'Reports',
     link: '/reports',
     icon: 'bar-chart-2',
     roles: ['Admin'],

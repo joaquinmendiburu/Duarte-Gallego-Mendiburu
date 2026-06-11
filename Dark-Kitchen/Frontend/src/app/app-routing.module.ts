@@ -8,12 +8,16 @@ import { BaseComponent } from './components/base/base.component';
 const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', component: LoginComponent, canActivate: [noAuthGuard] },
+  { path: 'register', loadComponent: () => import('./pages/register/register.component').then(c => c.RegisterComponent), canActivate: [noAuthGuard] },
   {
     path: '',
     component: BaseComponent,
     canActivate: [authGuard],
     children: [
       { path: 'home', loadComponent: () => import('./pages/home/home.component').then(c => c.HomeComponent) },
+      { path: 'users', loadComponent: () => import('./pages/users/users.component').then(c => c.UsersComponent) },
+      { path: 'users/add', loadComponent: () => import('./pages/users/add-user/add-user.component').then(c => c.AddUserComponent) },
+      { path: 'users/edit/:id', loadComponent: () => import('./pages/users/edit-user/edit-user.component').then(c => c.EditUserComponent) },
     ],
   },
   { path: '**', redirectTo: 'login', pathMatch: 'full' },
