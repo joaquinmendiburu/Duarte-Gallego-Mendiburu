@@ -84,7 +84,7 @@ public sealed class SessionService(
         var session = new Session { UserId = user.Id };
         _sessionRepository.Add(session);
 
-        return new LoginResponse { Token = session.Token, Role = user.Role.ToString() };
+        return new LoginResponse { Token = session.Token, Role = user.Role.ToString(), UserId = user.Id };
     }
 
     public void Logout(Guid token)
