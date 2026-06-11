@@ -1,1 +1,21 @@
 @import 'tailwindcss';
+
+button:not(:disabled),
+a[href],
+select:not(:disabled),
+[type='date']:not(:disabled),
+[type='checkbox']:not(:disabled),
+[type='radio']:not(:disabled),
+label:has(> [type='checkbox']:not(:disabled)),
+label:has(> [type='radio']:not(:disabled)) {
+  cursor: pointer;
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled,
+label:has(> [type='checkbox']:disabled),
+label:has(> [type='radio']:disabled) {
+  cursor: not-allowed;
+}
