@@ -499,6 +499,17 @@ public class OrderServiceTests
     }
 
     [TestMethod]
+    public async Task GetOrders_WhenDateToIsNull_ShouldThrowValidationException()
+    {
+        await Assert.ThrowsExceptionAsync<ValidationException>(() =>
+            _service.GetOrders(new GetOrdersRequest
+            {
+                DateFrom = new DateOnly(2026, 1, 1),
+                DateTo = null
+            }));
+    }
+
+    [TestMethod]
     [ExpectedException(typeof(EntityNotFoundException))]
     public async Task GetOrderById_WhenOrderNotFound_ShouldThrowEntityNotFoundException()
     {
