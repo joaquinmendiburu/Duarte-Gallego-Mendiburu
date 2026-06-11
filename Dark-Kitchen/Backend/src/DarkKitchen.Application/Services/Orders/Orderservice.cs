@@ -135,12 +135,17 @@ public sealed class OrderService(
 
     public Task<IEnumerable<OrderSummaryResponse>> GetOrders(GetOrdersRequest request)
     {
+        if(request.DateFrom is null)
+        {
+            throw new ValidationException("dateFrom", "dateFrom is required");
+        }
+
         if(request.DateTo < request.DateFrom)
         {
             throw new ValidationException("dateTo", "dateTo must be greater than or equal to dateFrom");
         }
 
-        var dateFrom = request.DateFrom!.Value.ToDateTime(TimeOnly.MinValue);
+        var dateFrom = request.DateFrom.Value.ToDateTime(TimeOnly.MinValue);
         var dateTo = request.DateTo!.Value.ToDateTime(TimeOnly.MaxValue);
 
         OrderStatus? statusFilter = null;
