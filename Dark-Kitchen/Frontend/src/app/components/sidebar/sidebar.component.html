@@ -19,6 +19,7 @@
                 <a
                   [routerLink]="sub.link"
                   routerLinkActive="bg-gray-700"
+                  [routerLinkActiveOptions]="{ exact: true }"
                   class="block px-3 py-2 rounded-md text-sm text-gray-300 hover:bg-gray-700 transition-colors"
                 >
                   {{ sub.label }}
