@@ -17,6 +17,8 @@ export class UsersComponent implements OnInit {
   errorMessage: string | null = null;
   showModal = false;
   modalMessage: string | null = null;
+  showDeleteModal = false;
+  userToDelete: UserResponse | null = null;
   filterForm: FormGroup;
 
   constructor(
@@ -83,10 +85,20 @@ export class UsersComponent implements OnInit {
     this.modalMessage = null;
   }
 
-  deleteUser(user: UserResponse): void {
-    if (!window.confirm(`Delete ${user.firstName} ${user.lastName}? This action cannot be undone.`)) {
-      return;
-    }
+  confirmDelete(user: UserResponse): void {
+    this.userToDelete = user;
+    this.showDeleteModal = true;
+  }
+
+  closeDeleteModal(): void {
+    this.showDeleteModal = false;
+    this.userToDelete = null;
+  }
+
+  executeDelete(): void {
+    if (!this.userToDelete) return;
+    const user = this.userToDelete;
+    this.closeDeleteModal();
     this.errorMessage = null;
     this._usersService.deleteUser(user.id).subscribe({
       next: () => this.loadUsers(),
