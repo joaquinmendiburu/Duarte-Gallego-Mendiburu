@@ -15,6 +15,8 @@ export class UsersComponent implements OnInit {
   users: UserResponse[] = [];
   isLoading = false;
   errorMessage: string | null = null;
+  showModal = false;
+  modalMessage: string | null = null;
   filterForm: FormGroup;
 
   constructor(
@@ -63,7 +65,22 @@ export class UsersComponent implements OnInit {
   }
 
   editUser(user: UserResponse): void {
-    this._router.navigate(['/users/edit', user.id], { state: { user } });
+    this._usersService.updateUser(user.id, { firstName: user.firstName }).subscribe({
+      next: () => this._router.navigate(['/users/edit', user.id], { state: { user } }),
+      error: (err: Error) => {
+        if (err.message.startsWith('SELF_MODIFICATION')) {
+          this.modalMessage = err.message;
+          this.showModal = true;
+        } else {
+          this._router.navigate(['/users/edit', user.id], { state: { user } });
+        }
+      },
+    });
+  }
+
+  closeModal(): void {
+    this.showModal = false;
+    this.modalMessage = null;
   }
 
   deleteUser(user: UserResponse): void {
