@@ -24,35 +24,34 @@ public sealed class OrderService(
     {
         validator.ValidateForCreation(request);
 
+        var deliveryType = GetActiveDeliveryType(request.DeliveryType!);
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
-        var items = new List<OrderItem>();
+        var items = BuildOrderItems(request.Items!, today);
+        var totals = CalculateTotals(items, deliveryType.ShippingCost);
+        var order = BuildOrder(request, clientId, items, totals);
 
-        var deliveryType = deliveryTypeRepository.Get(dt => dt.Name == request.DeliveryType);
+        var added = orderRepository.Add(order);
+        return await Task.FromResult(mapper.Map<OrderResponse>(added));
+    }
 
+    private DeliveryType GetActiveDeliveryType(string deliveryTypeName)
+    {
+        var deliveryType = deliveryTypeRepository.Get(dt => dt.Name == deliveryTypeName);
         if(!deliveryType.IsActive)
         {
-            throw new InvalidRequestException($"Delivery type '{request.DeliveryType}' is not available");
+            throw new InvalidRequestException($"Delivery type '{deliveryTypeName}' is not available");
         }
 
-        foreach(var itemReq in request.Items!)
+        return deliveryType;
+    }
+
+    private List<OrderItem> BuildOrderItems(IList<OrderItemRequest> itemRequests, DateOnly today)
+    {
+        var items = new List<OrderItem>();
+        foreach(var itemReq in itemRequests)
         {
-            var product = productRepository
-                .GetAll(p => p.Code == itemReq.ProductCode)
-                .FirstOrDefault()
-                ?? throw new InvalidRequestException(
-                    $"Product with code {itemReq.ProductCode} not found");
-
-            if(!product.IsActive)
-            {
-                throw new InactiveProductException(itemReq.ProductCode!);
-            }
-
-            var bestPromotion = promotionRepository
-                .GetAll(
-                    p => p.ValidFrom <= today && p.ValidTo >= today,
-                    p => p.Products)
-                .Where(p => p.Products.Any(pr => pr.Code == itemReq.ProductCode))
-                .MaxBy(p => p.DiscountPercentage);
+            var product = GetActiveProduct(itemReq.ProductCode!);
+            var bestPromotion = FindBestPromotion(itemReq.ProductCode!, today);
 
             var discountPct = bestPromotion?.DiscountPercentage ?? 0m;
             var lineSubtotal = product.Price * itemReq.Quantity;
@@ -70,15 +69,46 @@ public sealed class OrderService(
             });
         }
 
+        return items;
+    }
+
+    private Product GetActiveProduct(string productCode)
+    {
+        var product = productRepository
+            .GetAll(p => p.Code == productCode)
+            .FirstOrDefault()
+            ?? throw new InvalidRequestException($"Product with code {productCode} not found");
+
+        if(!product.IsActive)
+        {
+            throw new InactiveProductException(productCode);
+        }
+
+        return product;
+    }
+
+    private Promotion? FindBestPromotion(string productCode, DateOnly today) =>
+        promotionRepository
+            .GetAll(
+                p => p.ValidFrom <= today && p.ValidTo >= today,
+                p => p.Products)
+            .Where(p => p.Products.Any(pr => pr.Code == productCode))
+            .MaxBy(p => p.DiscountPercentage);
+
+    private sealed record OrderTotals(decimal Subtotal, decimal Discount, decimal SubtotalAfterDiscount, decimal Iva, decimal ShippingCost, decimal Total);
+
+    private static OrderTotals CalculateTotals(List<OrderItem> items, decimal shippingCost)
+    {
         var subtotal = items.Sum(i => i.UnitPrice * i.Quantity);
         var discount = items.Sum(i => i.UnitPrice * i.Quantity * (i.AppliedDiscountPercentage ?? 0m) / 100m);
         var subtotalAfterDiscount = subtotal - discount;
         var iva = subtotalAfterDiscount * IvaRate;
-
-        var shippingCost = deliveryType.ShippingCost;
         var total = subtotalAfterDiscount + iva + shippingCost;
+        return new OrderTotals(subtotal, discount, subtotalAfterDiscount, iva, shippingCost, total);
+    }
 
-        var order = new Order
+    private static Order BuildOrder(CreateOrderRequest request, Guid clientId, List<OrderItem> items, OrderTotals totals) =>
+        new()
         {
             ClientId = clientId,
             DeliveryType = request.DeliveryType!,
@@ -89,17 +119,13 @@ public sealed class OrderService(
                 Apartment = request.Address.Apartment
             },
             Items = items,
-            Subtotal = subtotal,
-            Discount = discount,
-            SubtotalAfterDiscount = subtotalAfterDiscount,
-            Iva = iva,
-            ShippingCost = shippingCost,
-            Total = total
+            Subtotal = totals.Subtotal,
+            Discount = totals.Discount,
+            SubtotalAfterDiscount = totals.SubtotalAfterDiscount,
+            Iva = totals.Iva,
+            ShippingCost = totals.ShippingCost,
+            Total = totals.Total
         };
-
-        var added = orderRepository.Add(order);
-        return await Task.FromResult(mapper.Map<OrderResponse>(added));
-    }
 
     public async Task<OrderStateResponse> UpdateState(Guid orderId, string action, Roles userRole)
     {
