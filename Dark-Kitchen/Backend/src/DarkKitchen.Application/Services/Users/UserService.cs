@@ -19,16 +19,11 @@ public class UserService(
     IMapper mapper,
     IUserValidator validator) : IUserService
 {
-    private readonly IRepository<User> _userRepository = userRepository;
-    private readonly IRepository<Order> _orderRepository = orderRepository;
-    private readonly IMapper _mapper = mapper;
-    private readonly IUserValidator _validator = validator;
-
     public async Task<UserResponse> CreateClient(CreateUserRequest request)
     {
-        _validator.ValidateForClientCreation(request);
+        validator.ValidateForClientCreation(request);
 
-        if(_userRepository.Exist(c => c.Email == request.Email))
+        if(userRepository.Exist(c => c.Email == request.Email))
         {
             throw new EntityAlreadyExistsException("User", $"Email '{request.Email}'");
         }
@@ -44,16 +39,16 @@ public class UserService(
             Role = Roles.Client
         };
 
-        var addedClient = _userRepository.Add(client);
+        var addedClient = userRepository.Add(client);
 
-        return await Task.FromResult(_mapper.Map<UserResponse>(addedClient));
+        return await Task.FromResult(mapper.Map<UserResponse>(addedClient));
     }
 
     public async Task<UserResponse> CreateInternalUser(CreateUserRequest request)
     {
-        _validator.ValidateForInternalUserCreation(request);
+        validator.ValidateForInternalUserCreation(request);
 
-        if(_userRepository.Exist(c => c.Email == request.Email))
+        if(userRepository.Exist(c => c.Email == request.Email))
         {
             throw new EntityAlreadyExistsException("User", $"Email '{request.Email}'");
         }
@@ -71,15 +66,15 @@ public class UserService(
             Role = role,
         };
 
-        var addedUser = _userRepository.Add(user);
+        var addedUser = userRepository.Add(user);
 
-        return await Task.FromResult(_mapper.Map<UserResponse>(addedUser));
+        return await Task.FromResult(mapper.Map<UserResponse>(addedUser));
     }
 
     public async Task<List<UserResponse>> GetAllUsers(GetUsersRequest request)
     {
-        var users = _userRepository.GetAll(BuildUsersFilter(request));
-        return await Task.FromResult(_mapper.Map<List<UserResponse>>(users));
+        var users = userRepository.GetAll(BuildUsersFilter(request));
+        return await Task.FromResult(mapper.Map<List<UserResponse>>(users));
     }
 
     public async Task<UserResponse> UpdateUser(Guid id, UpdateUserRequest request, Guid currentUserId)
@@ -89,12 +84,12 @@ public class UserService(
             throw new SelfModificationException();
         }
 
-        var user = _userRepository.Get(u => u.Id == id && !u.IsDeleted);
+        var user = userRepository.Get(u => u.Id == id && !u.IsDeleted);
 
-        _validator.ValidateForUserUpdate(request);
+        validator.ValidateForUserUpdate(request);
 
         if(!string.IsNullOrEmpty(request.Email) &&
-            _userRepository.Exist(u => u.Email == request.Email && u.Id != id))
+            userRepository.Exist(u => u.Email == request.Email && u.Id != id))
         {
             throw new EntityAlreadyExistsException("User", $"Email '{request.Email}'");
         }
@@ -104,8 +99,8 @@ public class UserService(
             request.CountryCode, request.Phone, request.Password);
         user.ApplyUpdates(update);
 
-        _userRepository.Update(user);
-        return await Task.FromResult(_mapper.Map<UserResponse>(user));
+        userRepository.Update(user);
+        return await Task.FromResult(mapper.Map<UserResponse>(user));
     }
 
     public async Task DeleteUser(Guid id, Guid currentUserId)
@@ -115,10 +110,10 @@ public class UserService(
             throw new SelfDeletionException();
         }
 
-        var user = _userRepository.Get(u => u.Id == id && !u.IsDeleted);
+        var user = userRepository.Get(u => u.Id == id && !u.IsDeleted);
 
         user.IsDeleted = true;
-        _userRepository.Update(user);
+        userRepository.Update(user);
         await Task.CompletedTask;
     }
 
@@ -148,14 +143,14 @@ public class UserService(
         var dateFrom = request.DateFrom?.ToDateTime(TimeOnly.MinValue);
         var dateTo = request.DateTo?.ToDateTime(TimeOnly.MaxValue);
 
-        var orders = _orderRepository.GetAll(
+        var orders = orderRepository.GetAll(
             BuildOrdersFilter(id, statusFilter, dateFrom, dateTo),
             o => o.Client,
             o => o.Items);
 
         return Task.FromResult(orders.Select(o =>
         {
-            var response = _mapper.Map<ClientOrderSummaryResponse>(o);
+            var response = mapper.Map<ClientOrderSummaryResponse>(o);
             response.TotalProducts = o.Items.Sum(i => i.Quantity);
             return response;
         }));
