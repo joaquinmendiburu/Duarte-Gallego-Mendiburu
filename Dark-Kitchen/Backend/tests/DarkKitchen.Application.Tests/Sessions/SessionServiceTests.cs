@@ -107,6 +107,20 @@ public class SessionServiceTests
     }
 
     [TestMethod]
+    public void Login_WhenCredentialsValid_ShouldReturnSessionId()
+    {
+        var user = new User { Email = "admin@demo.com", Password = "pass", IsDeleted = false };
+
+        _userRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns([user]);
+
+        var result = _service.Login(new LoginRequest { Email = "admin@demo.com", Password = "pass" });
+
+        Assert.AreNotEqual(Guid.Empty, result.Id);
+    }
+
+    [TestMethod]
     public void Login_WhenCredentialsValid_ShouldReturnUserId()
     {
         var user = new User { Id = Guid.NewGuid(), Email = "admin@demo.com", Password = "pass", IsDeleted = false };
