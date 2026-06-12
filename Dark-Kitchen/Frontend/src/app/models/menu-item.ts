@@ -4,5 +4,4 @@ export interface MenuItem {
   roles?: string[];
   subItems?: MenuItem[];
   expanded?: boolean;
-  isTitle?: boolean;
 }
