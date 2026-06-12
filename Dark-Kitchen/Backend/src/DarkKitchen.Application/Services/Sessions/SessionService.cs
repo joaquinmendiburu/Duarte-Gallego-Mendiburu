@@ -87,6 +87,35 @@ public sealed class SessionService(
         return new LoginResponse { Token = session.Token, Role = user.Role.ToString(), UserId = user.Id };
     }
 
+    public LoginResponse GetSession(Guid sessionId, Guid token)
+    {
+        var session = _sessionRepository
+            .GetAll(s => s.Id == sessionId && s.Token == token)
+            .FirstOrDefault();
+
+        if(session is null)
+        {
+            throw new EntityNotFoundException("Session not found");
+        }
+
+        var user = _userRepository
+            .GetAll(u => u.Id == session.UserId && !u.IsDeleted)
+            .FirstOrDefault();
+
+        if(user is null)
+        {
+            throw new EntityNotFoundException("Session not found");
+        }
+
+        return new LoginResponse
+        {
+            Id = session.Id,
+            Token = session.Token,
+            Role = user.Role.ToString(),
+            UserId = user.Id,
+        };
+    }
+
     public void Logout(Guid token)
     {
         var session = _sessionRepository.GetAll(s => s.Token == token).FirstOrDefault();
