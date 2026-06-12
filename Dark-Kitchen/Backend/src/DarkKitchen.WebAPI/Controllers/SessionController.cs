@@ -20,6 +20,15 @@ public class SessionController(ISessionService sessionService) : DarkKitchenCont
         return CreatedAtAction(nameof(Login), response);
     }
 
+    [HttpGet("{id}")]
+    [AuthenticationFilter]
+    public IActionResult GetById(Guid id)
+    {
+        var token = (Guid)HttpContext.Items[Item.SessionToken]!;
+        var response = _sessionService.GetSession(id, token);
+        return Ok(response);
+    }
+
     [HttpDelete]
     [AuthenticationFilter]
     [AuthorizationFilter(Permission.Logout)]
