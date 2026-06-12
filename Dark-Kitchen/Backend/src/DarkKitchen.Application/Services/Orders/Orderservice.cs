@@ -87,13 +87,15 @@ public sealed class OrderService(
         return product;
     }
 
-    private Promotion? FindBestPromotion(string productCode, DateOnly today) =>
-        promotionRepository
+    private Promotion? FindBestPromotion(string productCode, DateOnly today)
+    {
+        return promotionRepository
             .GetAll(
                 p => p.ValidFrom <= today && p.ValidTo >= today,
                 p => p.Products)
             .Where(p => p.Products.Any(pr => pr.Code == productCode))
             .MaxBy(p => p.DiscountPercentage);
+    }
 
     private sealed record OrderTotals(decimal Subtotal, decimal Discount, decimal SubtotalAfterDiscount, decimal Iva, decimal ShippingCost, decimal Total);
 
@@ -131,22 +133,33 @@ public sealed class OrderService(
 
     public async Task<OrderStateResponse> UpdateState(Guid orderId, string action, Roles userRole)
     {
-        var normalized = action.Replace("-", string.Empty);
-        if(!Enum.TryParse<OrderAction>(normalized, ignoreCase: true, out var parsedAction))
-        {
-            throw new ValidationException("action", $"Invalid action: {action}");
-        }
-
-        if(parsedAction == OrderAction.Cancel && userRole != Roles.Admin)
-        {
-            throw new ForbiddenOperationException("Only Admin can cancel orders");
-        }
+        var parsedAction = ParseAction(action);
+        ValidateActionPermission(parsedAction, userRole);
 
         var order = orderRepository.Get(o => o.Id == orderId);
         order.TransitionTo(parsedAction);
         orderRepository.Update(order);
 
         return await Task.FromResult(mapper.Map<OrderStateResponse>(order));
+    }
+
+    private static OrderAction ParseAction(string action)
+    {
+        var normalized = action.Replace("-", string.Empty);
+        if(!Enum.TryParse<OrderAction>(normalized, ignoreCase: true, out var parsedAction))
+        {
+            throw new ValidationException("action", $"Invalid action: {action}");
+        }
+
+        return parsedAction;
+    }
+
+    private static void ValidateActionPermission(OrderAction action, Roles userRole)
+    {
+        if(action == OrderAction.Cancel && userRole != Roles.Admin)
+        {
+            throw new ForbiddenOperationException("Only Admin can cancel orders");
+        }
     }
 
     public Task<OrderDetailResponse> GetOrderById(Guid id)
