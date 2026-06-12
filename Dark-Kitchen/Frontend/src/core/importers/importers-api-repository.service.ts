@@ -1,5 +1,5 @@
-import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiRepository } from '../services/api-repository';
 import { ImporterResponse } from './models/importer-response.model';
@@ -7,7 +7,7 @@ import { ImporterResponse } from './models/importer-response.model';
 @Injectable({ providedIn: 'root' })
 export class ImportersApiRepositoryService extends ApiRepository {
   constructor(http: HttpClient) {
-    super('api/v1/importers', http);
+    super('/importers', http);
   }
 
   getAll(): Observable<ImporterResponse[]> {

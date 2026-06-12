@@ -15,7 +15,7 @@ export class ProductsApiRepositoryService extends ApiRepository {
   private readonly _session = inject(SessionService);
 
   constructor(http: HttpClient) {
-    super('api/v1/products', http);
+    super('/products', http);
   }
 
   create(request: CreateProductRequest, images: File[]): Observable<ProductResponse> {

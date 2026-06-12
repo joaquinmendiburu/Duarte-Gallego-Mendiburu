@@ -1,16 +1,16 @@
-import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiRepository } from '../services/api-repository';
 import { CreatePromotionRequest } from './models/create-promotion-request.model';
-import { UpdatePromotionRequest } from './models/update-promotion-request.model';
 import { GetPromotionsRequest } from './models/get-promotions-request.model';
 import { PromotionResponse } from './models/promotion-response.model';
+import { UpdatePromotionRequest } from './models/update-promotion-request.model';
 
 @Injectable({ providedIn: 'root' })
 export class PromotionsApiRepositoryService extends ApiRepository {
   constructor(http: HttpClient) {
-    super('api/v1/promotions', http);
+    super('/promotions', http);
   }
 
   create(request: CreatePromotionRequest): Observable<PromotionResponse> {

@@ -8,7 +8,7 @@ import { LoginResponse } from './models/login-response.model';
 @Injectable({ providedIn: 'root' })
 export class SessionApiRepositoryService extends ApiRepository {
   constructor(http: HttpClient) {
-    super('api/v1/sessions', http);
+    super('/sessions', http);
   }
 
   login(credentials: LoginRequest): Observable<LoginResponse> {
