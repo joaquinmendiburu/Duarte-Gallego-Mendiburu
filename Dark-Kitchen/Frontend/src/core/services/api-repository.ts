@@ -52,7 +52,6 @@ export abstract class ApiRepository {
       .pipe(retry(3), catchError((e) => this.handleError(e)));
   }
 
-  // NO setear Content-Type — el browser lo agrega automáticamente con el boundary
   protected postForm<T>(formData: FormData, extraPath = ''): Observable<T> {
     return this._http
       .post<T>(`${this.fullEndpoint}${extraPath}`, formData, this.headers)
