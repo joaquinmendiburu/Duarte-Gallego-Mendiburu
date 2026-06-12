@@ -86,7 +86,7 @@ public sealed class SessionService(
 
     public LoginResponse GetSession(Guid sessionId, Guid token)
     {
-        var session = _sessionRepository
+        var session = sessionRepository
             .GetAll(s => s.Id == sessionId && s.Token == token)
             .FirstOrDefault();
 
@@ -95,7 +95,7 @@ public sealed class SessionService(
             throw new EntityNotFoundException("Session not found");
         }
 
-        var user = _userRepository
+        var user = userRepository
             .GetAll(u => u.Id == session.UserId && !u.IsDeleted)
             .FirstOrDefault();
 
