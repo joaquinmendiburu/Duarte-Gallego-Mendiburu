@@ -583,4 +583,23 @@ public class UserValidatorTests
 
         _validator.ValidateForClientCreation(request);
     }
+
+    [DataTestMethod]
+    [DataRow("Admin")]
+    [DataRow("Dispatcher")]
+    public void ValidateForInternalUserCreation_WhenRoleIsValid_ShouldNotThrow(string role)
+    {
+        var request = new CreateUserRequest
+        {
+            FirstName = "Ana",
+            LastName = "Lopez",
+            Email = "ana@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075",
+            Password = "Secure@Password1!",
+            Role = role
+        };
+
+        _validator.ValidateForInternalUserCreation(request);
+    }
 }
