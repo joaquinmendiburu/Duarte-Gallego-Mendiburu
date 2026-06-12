@@ -170,6 +170,17 @@ public class SessionServiceTests
     }
 
     [TestMethod]
+    [ExpectedException(typeof(EntityNotFoundException))]
+    public void GetSession_WhenSessionNotFound_ShouldThrowEntityNotFoundException()
+    {
+        _sessionRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Session, bool>>>()))
+            .Returns([]);
+
+        _service.GetSession(Guid.NewGuid(), Guid.NewGuid());
+    }
+
+    [TestMethod]
     public void Logout_WhenSessionFound_ShouldDeleteSession()
     {
         var token = Guid.NewGuid();
