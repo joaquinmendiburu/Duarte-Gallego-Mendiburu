@@ -1,9 +1,10 @@
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { catchError, retry } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { ApiRepository } from '../services/api-repository';
+import { SessionService } from '../session/session.service';
 import { CreateProductRequest } from './models/create-product-request.model';
 import { GetProductsRequest } from './models/get-products-request.model';
 import { ProductResponse } from './models/product-response.model';
@@ -11,6 +12,8 @@ import { UpdateProductRequest } from './models/update-product-request.model';
 
 @Injectable({ providedIn: 'root' })
 export class ProductsApiRepositoryService extends ApiRepository {
+  private readonly _session = inject(SessionService);
+
   constructor(http: HttpClient) {
     super('/products', http);
   }
@@ -50,10 +53,10 @@ export class ProductsApiRepositoryService extends ApiRepository {
   }
 
   getImage(imageId: string): Observable<Blob> {
-    const token = localStorage.getItem('token') ?? '';
+    const token = this._session.currentToken ?? '';
     return this._http
       .get(`${environment.apiUrl}/api/v1/product-images/${imageId}`, {
-        headers: new HttpHeaders({ accept: 'image/jpeg', Authorization: token }),
+        headers: new HttpHeaders({ accept: 'image/jpeg', Authorization: `Bearer ${token}` }),
         responseType: 'blob',
       })
       .pipe(retry(3), catchError((e) => this.handleError(e)));

@@ -1,9 +1,10 @@
 import { inject } from '@angular/core';
-import { Router, CanActivateFn } from '@angular/router';
+import { CanActivateFn, Router } from '@angular/router';
+import { SessionService } from '../core/session/session.service';
 
 export const authGuard: CanActivateFn = () => {
   const router = inject(Router);
-  if (localStorage.getItem('token')) return true;
+  if (inject(SessionService).isLoggedIn()) return true;
   router.navigate(['/login']);
   return false;
 };

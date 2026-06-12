@@ -1,8 +1,9 @@
-import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { MenuItem } from '../../models/menu-item';
+import { SessionService } from '../../../core/session/session.service';
 import { MENU } from '../../constants/menu';
+import { MenuItem } from '../../models/menu-item';
 
 @Component({
   selector: 'app-sidebar',
@@ -13,8 +14,10 @@ import { MENU } from '../../constants/menu';
 export class SidebarComponent implements OnInit {
   menuItems: MenuItem[] = [];
 
+  constructor(private readonly _session: SessionService) {}
+
   ngOnInit(): void {
-    const role = localStorage.getItem('role') ?? '';
+    const role = this._session.currentRole ?? '';
     this.menuItems = this.filterByRole(MENU, role);
   }
 

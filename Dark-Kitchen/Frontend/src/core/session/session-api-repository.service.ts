@@ -15,6 +15,10 @@ export class SessionApiRepositoryService extends ApiRepository {
     return this.post<LoginResponse>(credentials);
   }
 
+  getById(sessionId: string): Observable<LoginResponse> {
+    return this.get<LoginResponse>(`/${sessionId}`);
+  }
+
   logout(): Observable<void> {
     return this.delete<void>();
   }
