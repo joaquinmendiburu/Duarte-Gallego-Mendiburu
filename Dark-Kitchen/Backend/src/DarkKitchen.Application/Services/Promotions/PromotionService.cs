@@ -18,14 +18,9 @@ public class PromotionService(
     IAuditLogService auditLogService
 ) : IPromotionService
 {
-    private readonly IRepository<Promotion> _promotionRepository = promotionRepository;
-    private readonly IMapper _mapper = mapper;
-    private readonly IPromotionValidator _validator = validator;
-    private readonly IAuditLogService _auditLogService = auditLogService;
-
     public async Task<PromotionResponse> CreatePromotion(CreatePromotionRequest request, User currentUser)
     {
-        _validator.ValidateForCreation(request);
+        validator.ValidateForCreation(request);
 
         var promotion = new Promotion
         {
@@ -35,23 +30,23 @@ public class PromotionService(
             DiscountPercentage = request.DiscountPercentage,
         };
 
-        var addedPromotion = _promotionRepository.Add(promotion);
+        var addedPromotion = promotionRepository.Add(promotion);
 
-        _auditLogService.Log(
+        auditLogService.Log(
             AuditedEntity.Promotion,
             addedPromotion.Id,
             AuditAction.Create,
             BuildCreateDescription(addedPromotion),
             currentUser);
 
-        return await Task.FromResult(_mapper.Map<PromotionResponse>(addedPromotion));
+        return await Task.FromResult(mapper.Map<PromotionResponse>(addedPromotion));
     }
 
     public async Task<PromotionResponse> UpdatePromotion(Guid id, UpdatePromotionRequest request, User currentUser)
     {
-        _validator.ValidateForUpdate(request);
+        validator.ValidateForUpdate(request);
 
-        var promotion = _promotionRepository.Get(p => p.Id == id);
+        var promotion = promotionRepository.Get(p => p.Id == id);
 
         var snapshot = new Promotion
         {
@@ -67,16 +62,16 @@ public class PromotionService(
         promotion.ValidTo = DateOnly.ParseExact(request.ValidTo, "yyyy-MM-dd", null);
         promotion.DiscountPercentage = request.DiscountPercentage;
 
-        _promotionRepository.Update(promotion);
+        promotionRepository.Update(promotion);
 
-        _auditLogService.Log(
+        auditLogService.Log(
             AuditedEntity.Promotion,
             promotion.Id,
             AuditAction.Update,
             BuildUpdateDescription(snapshot, promotion),
             currentUser);
 
-        return await Task.FromResult(_mapper.Map<PromotionResponse>(promotion));
+        return await Task.FromResult(mapper.Map<PromotionResponse>(promotion));
     }
 
     public Task<List<PromotionResponse>> GetPromotions(GetPromotionsRequest request, bool isAdmin)
@@ -87,11 +82,11 @@ public class PromotionService(
         var effectiveDate = includeAll
             ? DateOnly.MinValue
             : ParseEffectiveDate(request.Date);
-        var promotions = _promotionRepository.GetAll<PromotionProduct, Product>(
+        var promotions = promotionRepository.GetAll<PromotionProduct, Product>(
             BuildPromotionsFilter(includeAll, effectiveDate, productLine, productCode),
             p => p.PromotionProducts,
             pp => pp.Product);
-        return Task.FromResult(promotions.Select(_mapper.Map<PromotionResponse>).ToList());
+        return Task.FromResult(promotions.Select(mapper.Map<PromotionResponse>).ToList());
     }
 
     private static Expression<Func<Promotion, bool>> BuildPromotionsFilter(
