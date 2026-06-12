@@ -17,7 +17,7 @@ public class SessionController(ISessionService sessionService) : DarkKitchenCont
     public IActionResult Login([FromBody] LoginRequest request)
     {
         var response = _sessionService.Login(request);
-        return CreatedAtAction(nameof(Login), response);
+        return CreatedAtAction(nameof(GetById), new { id = response.Id }, response);
     }
 
     [HttpGet("{id}")]

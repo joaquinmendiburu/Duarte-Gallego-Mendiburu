@@ -32,7 +32,13 @@ public class SessionControllerTests
     public void Login_WhenValidCredentials_ShouldReturnCreated()
     {
         var request = new LoginRequest { Email = "admin@demo.com", Password = "Secure@Password1!" };
-        var expectedResponse = new LoginResponse { Token = Guid.NewGuid(), Role = "Admin" };
+        var sessionId = Guid.NewGuid();
+        var expectedResponse = new LoginResponse
+        {
+            Id = sessionId,
+            Token = Guid.NewGuid(),
+            Role = "Admin",
+        };
 
         _sessionServiceMock
             .Setup(s => s.Login(request))
@@ -44,6 +50,8 @@ public class SessionControllerTests
         var created = (CreatedAtActionResult)result;
         Assert.AreEqual(201, created.StatusCode);
         Assert.AreEqual(expectedResponse, created.Value);
+        Assert.AreEqual(nameof(SessionController.GetById), created.ActionName);
+        Assert.AreEqual(sessionId, created.RouteValues!["id"]);
     }
 
     [TestMethod]
