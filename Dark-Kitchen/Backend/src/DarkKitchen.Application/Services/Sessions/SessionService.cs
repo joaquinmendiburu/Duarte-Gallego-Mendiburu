@@ -12,9 +12,6 @@ public sealed class SessionService(
     IRepository<Session> sessionRepository,
     IRepository<User> userRepository) : ISessionService
 {
-    private readonly IRepository<Session> _sessionRepository = sessionRepository;
-    private readonly IRepository<User> _userRepository = userRepository;
-
     private static readonly Dictionary<Roles, List<string>> _rolePermissions = new()
     {
         [Roles.Admin] = [
@@ -61,18 +58,18 @@ public sealed class SessionService(
 
     public User? GetUserByToken(Guid token)
     {
-        var session = _sessionRepository.GetAll(s => s.Token == token).FirstOrDefault();
+        var session = sessionRepository.GetAll(s => s.Token == token).FirstOrDefault();
         if(session is null)
         {
             return null;
         }
 
-        return _userRepository.GetAll(u => u.Id == session.UserId && !u.IsDeleted).FirstOrDefault();
+        return userRepository.GetAll(u => u.Id == session.UserId && !u.IsDeleted).FirstOrDefault();
     }
 
     public LoginResponse Login(LoginRequest request)
     {
-        var user = _userRepository
+        var user = userRepository
             .GetAll(u => u.Email == request.Email && u.Password == request.Password && !u.IsDeleted)
             .FirstOrDefault();
 
@@ -82,21 +79,21 @@ public sealed class SessionService(
         }
 
         var session = new Session { UserId = user.Id };
-        _sessionRepository.Add(session);
+        sessionRepository.Add(session);
 
         return new LoginResponse { Token = session.Token, Role = user.Role.ToString(), UserId = user.Id };
     }
 
     public void Logout(Guid token)
     {
-        var session = _sessionRepository.GetAll(s => s.Token == token).FirstOrDefault();
+        var session = sessionRepository.GetAll(s => s.Token == token).FirstOrDefault();
 
         if(session is null)
         {
             throw new EntityNotFoundException("Session not found");
         }
 
-        _sessionRepository.Delete(session);
+        sessionRepository.Delete(session);
     }
 
     public bool HasPermission(Roles role, string permission) =>
