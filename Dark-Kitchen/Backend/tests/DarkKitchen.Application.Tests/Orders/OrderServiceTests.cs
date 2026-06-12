@@ -587,4 +587,31 @@ public class OrderServiceTests
 
         Assert.AreEqual("Delivery type 'express' is not available", exception.Message);
     }
+
+    [TestMethod]
+    public async Task UpdateState_WhenValidTransition_ShouldUpdateOrderAndReturnResponse()
+    {
+        var orderId = Guid.NewGuid();
+        var order = new Order { Id = orderId };
+
+        _orderRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Order, bool>>>()))
+            .Returns(order);
+
+        var expectedResponse = new OrderStateResponse
+        {
+            Id = orderId,
+            Status = "Prepared",
+            UpdatedAt = DateTime.UtcNow
+        };
+        _mapperMock
+            .Setup(m => m.Map<OrderStateResponse>(It.IsAny<Order>()))
+            .Returns(expectedResponse);
+
+        var result = await _service.UpdateState(orderId, "prepare", Roles.Dispatcher);
+
+        Assert.AreEqual(expectedResponse, result);
+        _orderRepositoryMock.Verify(r => r.Update(It.Is<Order>(o => o.Status == OrderStatus.Prepared)), Times.Once);
+        _mapperMock.Verify(m => m.Map<OrderStateResponse>(It.Is<Order>(o => o.Id == orderId)), Times.Once);
+    }
 }
