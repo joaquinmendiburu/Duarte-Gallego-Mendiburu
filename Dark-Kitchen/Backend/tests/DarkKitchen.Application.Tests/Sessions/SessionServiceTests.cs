@@ -82,14 +82,16 @@ public class SessionServiceTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(EntityNotFoundException))]
     public void Login_WhenCredentialsInvalid_ShouldThrowEntityNotFoundException()
     {
         _userRepositoryMock
             .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
             .Returns([]);
 
-        _service.Login(new LoginRequest { Email = "x@x.com", Password = "wrong" });
+        var ex = Assert.ThrowsException<EntityNotFoundException>(
+            () => _service.Login(new LoginRequest { Email = "x@x.com", Password = "wrong" }));
+
+        Assert.AreEqual("Invalid credentials", ex.Message);
     }
 
     [TestMethod]
@@ -145,18 +147,20 @@ public class SessionServiceTests
 
         _service.Login(new LoginRequest { Email = "admin@demo.com", Password = "pass" });
 
-        _sessionRepositoryMock.Verify(r => r.Add(It.IsAny<Session>()), Times.Once);
+        _sessionRepositoryMock.Verify(r => r.Add(It.Is<Session>(s => s.UserId == user.Id)), Times.Once);
     }
 
     [TestMethod]
-    [ExpectedException(typeof(EntityNotFoundException))]
     public void Logout_WhenSessionNotFound_ShouldThrowEntityNotFoundException()
     {
         _sessionRepositoryMock
             .Setup(r => r.GetAll(It.IsAny<Expression<Func<Session, bool>>>()))
             .Returns([]);
 
-        _service.Logout(Guid.NewGuid());
+        var ex = Assert.ThrowsException<EntityNotFoundException>(
+            () => _service.Logout(Guid.NewGuid()));
+
+        Assert.AreEqual("Session not found", ex.Message);
     }
 
     [TestMethod]
@@ -184,18 +188,19 @@ public class SessionServiceTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(EntityNotFoundException))]
     public void GetSession_WhenSessionNotFound_ShouldThrowEntityNotFoundException()
     {
         _sessionRepositoryMock
             .Setup(r => r.GetAll(It.IsAny<Expression<Func<Session, bool>>>()))
             .Returns([]);
 
-        _service.GetSession(Guid.NewGuid(), Guid.NewGuid());
+        var ex = Assert.ThrowsException<EntityNotFoundException>(
+            () => _service.GetSession(Guid.NewGuid(), Guid.NewGuid()));
+
+        Assert.AreEqual("Session not found", ex.Message);
     }
 
     [TestMethod]
-    [ExpectedException(typeof(EntityNotFoundException))]
     public void GetSession_WhenUserDeleted_ShouldThrowEntityNotFoundException()
     {
         var sessionId = Guid.NewGuid();
@@ -209,7 +214,10 @@ public class SessionServiceTests
             .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
             .Returns([]);
 
-        _service.GetSession(sessionId, token);
+        var ex = Assert.ThrowsException<EntityNotFoundException>(
+            () => _service.GetSession(sessionId, token));
+
+        Assert.AreEqual("Session not found", ex.Message);
     }
 
     [TestMethod]
@@ -301,14 +309,16 @@ public class SessionServiceTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(EntityNotFoundException))]
     public void Login_WhenUserIsDeleted_ShouldThrowEntityNotFoundException()
     {
         var user = new User { Email = "admin@demo.com", Password = "pass", IsDeleted = true };
 
         _userRepositoryMock.Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>())).Returns([]);
 
-        _service.Login(new LoginRequest { Email = "admin@demo.com", Password = "pass" });
+        var ex = Assert.ThrowsException<EntityNotFoundException>(
+            () => _service.Login(new LoginRequest { Email = "admin@demo.com", Password = "pass" }));
+
+        Assert.AreEqual("Invalid credentials", ex.Message);
     }
 
     [TestMethod]

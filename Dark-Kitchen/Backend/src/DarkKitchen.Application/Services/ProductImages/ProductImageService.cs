@@ -9,12 +9,9 @@ public class ProductImageService(
     IRepository<ProductImage> productImageRepository,
     IImageStorage imageStorage) : IProductImageService
 {
-    private readonly IRepository<ProductImage> _productImageRepository = productImageRepository;
-    private readonly IImageStorage _imageStorage = imageStorage;
-
     public async Task<byte[]> GetProductImage(Guid imageId)
     {
-        var image = _productImageRepository
+        var image = productImageRepository
             .GetAll(i => i.Id == imageId)
             .FirstOrDefault();
 
@@ -23,6 +20,6 @@ public class ProductImageService(
             throw new EntityNotFoundException("ProductImage", imageId.ToString());
         }
 
-        return await _imageStorage.Get(image.FilePath);
+        return await imageStorage.Get(image.FilePath);
     }
 }

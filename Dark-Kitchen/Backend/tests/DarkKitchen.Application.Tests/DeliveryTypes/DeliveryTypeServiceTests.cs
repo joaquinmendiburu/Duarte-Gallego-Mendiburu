@@ -108,7 +108,10 @@ public class DeliveryTypeServiceTests
         var response = await _service.CreateDeliveryType(_validRequest);
 
         Assert.AreEqual(expectedResponse, response);
-        _deliveryTypeRepositoryMock.Verify(r => r.Add(It.IsAny<DeliveryType>()), Times.Once);
+        _deliveryTypeRepositoryMock.Verify(r => r.Add(It.Is<DeliveryType>(dt =>
+            dt.Name == "Envío nocturno"
+            && dt.ShippingCost == 300m
+            && dt.IsActive == true)), Times.Once);
     }
 
     [TestMethod]
@@ -213,7 +216,10 @@ public class DeliveryTypeServiceTests
 
         Assert.IsNotNull(captured);
         Assert.AreEqual(0m, captured!.ShippingCost);
-        _deliveryTypeRepositoryMock.Verify(r => r.Add(It.IsAny<DeliveryType>()), Times.Once);
+        _deliveryTypeRepositoryMock.Verify(r => r.Add(It.Is<DeliveryType>(dt =>
+            dt.Name == "Envío nocturno"
+            && dt.ShippingCost == 0m
+            && dt.IsActive == true)), Times.Once);
     }
 
     [TestMethod]

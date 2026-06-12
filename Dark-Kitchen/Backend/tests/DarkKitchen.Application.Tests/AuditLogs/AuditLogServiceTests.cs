@@ -70,7 +70,21 @@ public class AuditLogServiceTests
         _service.Log(AuditedEntity.Promotion, promotionId, AuditAction.Create, "Promotion created.", _user);
         _service.Log(AuditedEntity.Promotion, promotionId, AuditAction.Update, "Promotion updated.", _user);
 
-        _auditLogRepositoryMock.Verify(r => r.Add(It.IsAny<AuditLog>()), Times.Exactly(2));
+        _auditLogRepositoryMock.Verify(r => r.Add(It.Is<AuditLog>(l =>
+            l.EntityName == AuditedEntity.Promotion
+            && l.EntityId == promotionId
+            && l.Action == AuditAction.Create
+            && l.Description == "Promotion created."
+            && l.UserId == _user.Id
+            && l.UserEmail == _user.Email)), Times.Once);
+
+        _auditLogRepositoryMock.Verify(r => r.Add(It.Is<AuditLog>(l =>
+            l.EntityName == AuditedEntity.Promotion
+            && l.EntityId == promotionId
+            && l.Action == AuditAction.Update
+            && l.Description == "Promotion updated."
+            && l.UserId == _user.Id
+            && l.UserEmail == _user.Email)), Times.Once);
     }
 
     [TestMethod]

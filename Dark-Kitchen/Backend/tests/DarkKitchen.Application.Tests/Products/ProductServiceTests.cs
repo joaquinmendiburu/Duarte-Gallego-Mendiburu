@@ -106,7 +106,14 @@ public class ProductServiceTests
 
         Assert.AreEqual(expectedResponse.Code, result.Code);
         Assert.AreEqual(expectedResponse.Name, result.Name);
-        _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Once);
+        _productRepositoryMock.Verify(r => r.Add(It.Is<Product>(p =>
+            p.Code == "BURG001"
+            && p.Name == "Combo Burger XL"
+            && p.Description == "Hamburguesa doble con papas fritas y bebida a elección"
+            && p.ProductLine == "Combo burgers"
+            && p.Category == "Parrilla"
+            && p.Price == 490.00m
+            && p.IsActive == true)), Times.Once);
     }
 
     [TestMethod]
@@ -832,7 +839,10 @@ public class ProductServiceTests
 
         await _service.ImportProductsAsync(request, _currentUser);
 
-        _productRepositoryMock.Verify(r => r.Add(It.IsAny<Product>()), Times.Exactly(2));
+        _productRepositoryMock.Verify(r => r.Add(It.Is<Product>(p =>
+            p.Code == "CODE001" && p.Name == "Product 1")), Times.Once);
+        _productRepositoryMock.Verify(r => r.Add(It.Is<Product>(p =>
+            p.Code == "CODE002" && p.Name == "Product 2")), Times.Once);
     }
 
     [TestMethod]
@@ -1060,7 +1070,8 @@ public class ProductServiceTests
 
         await _service.ImportProductsAsync(request, _currentUser);
 
-        _imageStorageMock.Verify(s => s.Save(It.IsAny<Guid>(), It.IsAny<int>(), It.IsAny<Stream>()), Times.Exactly(2));
+        _imageStorageMock.Verify(s => s.Save(It.IsAny<Guid>(), 1, It.IsAny<Stream>()), Times.Once);
+        _imageStorageMock.Verify(s => s.Save(It.IsAny<Guid>(), 2, It.IsAny<Stream>()), Times.Once);
     }
 
     [TestMethod]
@@ -1089,8 +1100,14 @@ public class ProductServiceTests
             AuditedEntity.Product,
             It.IsAny<Guid>(),
             AuditAction.Create,
-            It.IsAny<string>(),
-            _currentUser), Times.Exactly(2));
+            "Product created. Code: 'CODE001', Name: 'Product 1'.",
+            _currentUser), Times.Once);
+        _auditLogServiceMock.Verify(a => a.Log(
+            AuditedEntity.Product,
+            It.IsAny<Guid>(),
+            AuditAction.Create,
+            "Product created. Code: 'CODE002', Name: 'Product 2'.",
+            _currentUser), Times.Once);
     }
 
     [TestMethod]

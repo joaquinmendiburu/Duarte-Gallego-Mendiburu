@@ -587,4 +587,58 @@ public class OrderServiceTests
 
         Assert.AreEqual("Delivery type 'express' is not available", exception.Message);
     }
+
+    [TestMethod]
+    public async Task GetOrders_WhenDateToEqualsDateFrom_ShouldReturnOrders()
+    {
+        var date = new DateOnly(2026, 1, 15);
+        var order = new Order { CreatedAt = new DateTime(2026, 1, 15, 12, 0, 0) };
+        var orders = new List<Order> { order };
+
+        _orderRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()))
+            .Returns(
+                (Expression<Func<Order, bool>> pred, Expression<Func<Order, object>>[] _) =>
+                    orders.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<OrderSummaryResponse>(order))
+            .Returns(new OrderSummaryResponse { Id = order.Id });
+
+        var result = await _service.GetOrders(new GetOrdersRequest { DateFrom = date, DateTo = date });
+
+        var list = result.ToList();
+        Assert.AreEqual(1, list.Count);
+        Assert.AreEqual(order.Id, list[0].Id);
+        _orderRepositoryMock.Verify(
+            r => r.GetAll(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()),
+            Times.Once);
+    }
+
+    [TestMethod]
+    public async Task UpdateState_WhenValidTransition_ShouldUpdateOrderAndReturnResponse()
+    {
+        var orderId = Guid.NewGuid();
+        var order = new Order { Id = orderId };
+
+        _orderRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Order, bool>>>()))
+            .Returns(order);
+
+        var expectedResponse = new OrderStateResponse
+        {
+            Id = orderId,
+            Status = "Prepared",
+            UpdatedAt = DateTime.UtcNow
+        };
+        _mapperMock
+            .Setup(m => m.Map<OrderStateResponse>(It.IsAny<Order>()))
+            .Returns(expectedResponse);
+
+        var result = await _service.UpdateState(orderId, "prepare", Roles.Dispatcher);
+
+        Assert.AreEqual(expectedResponse, result);
+        _orderRepositoryMock.Verify(r => r.Update(It.Is<Order>(o => o.Status == OrderStatus.Prepared)), Times.Once);
+        _mapperMock.Verify(m => m.Map<OrderStateResponse>(It.Is<Order>(o => o.Id == orderId)), Times.Once);
+    }
 }

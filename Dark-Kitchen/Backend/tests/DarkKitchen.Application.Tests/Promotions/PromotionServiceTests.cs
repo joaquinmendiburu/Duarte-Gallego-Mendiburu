@@ -79,7 +79,11 @@ public class PromotionServiceTests
 
         Assert.AreEqual(_validRequest.Name, response.Name);
         Assert.AreEqual(_validRequest.DiscountPercentage, response.DiscountPercentage);
-        _promotionRepositoryMock.Verify(r => r.Add(It.IsAny<Promotion>()), Times.Once);
+        _promotionRepositoryMock.Verify(r => r.Add(It.Is<Promotion>(p =>
+            p.Name == "Black Friday"
+            && p.ValidFrom == new DateOnly(2026, 6, 1)
+            && p.ValidTo == new DateOnly(2026, 8, 31)
+            && p.DiscountPercentage == 15m)), Times.Once);
     }
 
     [TestMethod]

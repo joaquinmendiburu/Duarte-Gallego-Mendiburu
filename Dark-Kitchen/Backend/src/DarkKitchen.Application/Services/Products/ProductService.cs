@@ -22,17 +22,9 @@ public class ProductService(
     IProductImporterExecutor importerExecutor,
     IAuditLogService auditLogService) : IProductService
 {
-    private readonly IRepository<Product> _productRepository = productRepository;
-    private readonly IRepository<ProductImage> _productImageRepository = productImageRepository;
-    private readonly IMapper _mapper = mapper;
-    private readonly IProductValidator _validator = validator;
-    private readonly IImageStorage _imageStorage = imageStorage;
-    private readonly IProductImporterExecutor _importerExecutor = importerExecutor;
-    private readonly IAuditLogService _auditLogService = auditLogService;
-
     public async Task<ProductResponse> CreateProduct(CreateProductRequest request, IReadOnlyList<Stream> imageStreams, User currentUser)
     {
-        _validator.ValidateForCreation(request);
+        validator.ValidateForCreation(request);
 
         if(imageStreams.Count == 0)
         {
@@ -49,7 +41,7 @@ public class ProductService(
             throw new ValidationException("images", "Image streams cannot be null");
         }
 
-        if(_productRepository.Exist(p => p.Code == request.Code))
+        if(productRepository.Exist(p => p.Code == request.Code))
         {
             throw new EntityAlreadyExistsException("Product", $"Code '{request.Code}'");
         }
@@ -69,28 +61,28 @@ public class ProductService(
 
         for(var i = 0; i < imageStreams.Count; i++)
         {
-            var path = await _imageStorage.Save(product.Id, i + 1, imageStreams[i]);
+            var path = await imageStorage.Save(product.Id, i + 1, imageStreams[i]);
             images.Add(new ProductImage { ProductId = product.Id, Index = i + 1, FilePath = path });
         }
 
         product.Images = images;
 
-        var added = _productRepository.Add(product);
+        var added = productRepository.Add(product);
 
-        _auditLogService.Log(
+        auditLogService.Log(
             AuditedEntity.Product,
             added.Id,
             AuditAction.Create,
             BuildCreateDescription(added),
             currentUser);
 
-        return _mapper.Map<ProductResponse>(added);
+        return mapper.Map<ProductResponse>(added);
     }
 
     public Task<List<ProductResponse>> GetProducts(GetProductsRequest request)
     {
-        var products = _productRepository.GetAll(BuildProductsFilter(request), p => p.Images);
-        return Task.FromResult(products.Select(_mapper.Map<ProductResponse>).ToList());
+        var products = productRepository.GetAll(BuildProductsFilter(request), p => p.Images);
+        return Task.FromResult(products.Select(mapper.Map<ProductResponse>).ToList());
     }
 
     private static Expression<Func<Product, bool>> BuildProductsFilter(GetProductsRequest request) => p =>
@@ -103,11 +95,11 @@ public class ProductService(
     public async Task<ProductResponse> UpdateProduct(Guid id, UpdateProductRequest request,
         IReadOnlyList<Stream>? imageStreams, User currentUser)
     {
-        _validator.ValidateForUpdate(request);
+        validator.ValidateForUpdate(request);
 
-        var product = _productRepository.Get(p => p.Id == id);
+        var product = productRepository.Get(p => p.Id == id);
 
-        if(_productRepository.Exist(p => p.Code == request.Code && p.Id != id))
+        if(productRepository.Exist(p => p.Code == request.Code && p.Id != id))
         {
             throw new EntityAlreadyExistsException("Product", $"Code '{request.Code}'");
         }
@@ -135,25 +127,25 @@ public class ProductService(
         var imagesReplaced = imageStreams != null && imageStreams.Count > 0;
         if(imagesReplaced)
         {
-            await _imageStorage.DeleteAll(id);
+            await imageStorage.DeleteAll(id);
 
             for(var i = 0; i < imageStreams!.Count; i++)
             {
-                var path = await _imageStorage.Save(id, i + 1, imageStreams[i]);
-                _productImageRepository.Add(new ProductImage { ProductId = id, Index = i + 1, FilePath = path });
+                var path = await imageStorage.Save(id, i + 1, imageStreams[i]);
+                productImageRepository.Add(new ProductImage { ProductId = id, Index = i + 1, FilePath = path });
             }
         }
 
-        _productRepository.Update(product);
+        productRepository.Update(product);
 
-        _auditLogService.Log(
+        auditLogService.Log(
             AuditedEntity.Product,
             product.Id,
             AuditAction.Update,
             BuildUpdateDescription(snapshot, product, imagesReplaced),
             currentUser);
 
-        return _mapper.Map<ProductResponse>(product);
+        return mapper.Map<ProductResponse>(product);
     }
 
     public async Task<IEnumerable<ProductResponse>> ImportProductsAsync(ImportProductsRequest request, User currentUser)
@@ -161,7 +153,7 @@ public class ProductService(
         ValidateImportRequest(request);
 
         IEnumerable<ImportedProductData> imports =
-            await _importerExecutor.ExecuteImportsAsync(request.ImporterName, request.DataFile);
+            await importerExecutor.ExecuteImportsAsync(request.ImporterName, request.DataFile);
 
         ValidateImports(imports, request.Images);
 
@@ -185,9 +177,9 @@ public class ProductService(
     {
         foreach(ImportedProductData import in imports)
         {
-            _validator.ValidateForImport(import, images);
+            validator.ValidateForImport(import, images);
 
-            if(_productRepository.Exist(p => p.Code == import.Code))
+            if(productRepository.Exist(p => p.Code == import.Code))
             {
                 throw new EntityAlreadyExistsException("Product", $"Code '{import.Code}'");
             }
@@ -216,21 +208,21 @@ public class ProductService(
 
             for(var i = 0; i < fileNames.Count; i++)
             {
-                var path = await _imageStorage.Save(productToAdd.Id, i + 1, images[fileNames[i]]);
+                var path = await imageStorage.Save(productToAdd.Id, i + 1, images[fileNames[i]]);
                 productImages.Add(new ProductImage { ProductId = productToAdd.Id, Index = i + 1, FilePath = path });
             }
 
             productToAdd.Images = productImages;
-            var added = _productRepository.Add(productToAdd);
+            var added = productRepository.Add(productToAdd);
 
-            _auditLogService.Log(
+            auditLogService.Log(
                 AuditedEntity.Product,
                 added.Id,
                 AuditAction.Create,
                 BuildCreateDescription(added),
                 currentUser);
 
-            result.Add(_mapper.Map<ProductResponse>(added));
+            result.Add(mapper.Map<ProductResponse>(added));
         }
 
         return result;

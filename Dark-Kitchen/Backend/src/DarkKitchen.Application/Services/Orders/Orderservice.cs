@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using AutoMapper;
 using DarkKitchen.Application.DTOs.Order.Request;
 using DarkKitchen.Application.DTOs.Order.Response;
@@ -87,13 +88,14 @@ public sealed class OrderService(
         return product;
     }
 
-    private Promotion? FindBestPromotion(string productCode, DateOnly today) =>
-        promotionRepository
+    private Promotion? FindBestPromotion(string productCode, DateOnly today)
+    {
+        return promotionRepository
             .GetAll(
-                p => p.ValidFrom <= today && p.ValidTo >= today,
+                p => p.ValidFrom <= today && p.ValidTo >= today && p.Products.Any(pr => pr.Code == productCode),
                 p => p.Products)
-            .Where(p => p.Products.Any(pr => pr.Code == productCode))
             .MaxBy(p => p.DiscountPercentage);
+    }
 
     private sealed record OrderTotals(decimal Subtotal, decimal Discount, decimal SubtotalAfterDiscount, decimal Iva, decimal ShippingCost, decimal Total);
 
@@ -131,22 +133,33 @@ public sealed class OrderService(
 
     public async Task<OrderStateResponse> UpdateState(Guid orderId, string action, Roles userRole)
     {
-        var normalized = action.Replace("-", string.Empty);
-        if(!Enum.TryParse<OrderAction>(normalized, ignoreCase: true, out var parsedAction))
-        {
-            throw new ValidationException("action", $"Invalid action: {action}");
-        }
-
-        if(parsedAction == OrderAction.Cancel && userRole != Roles.Admin)
-        {
-            throw new ForbiddenOperationException("Only Admin can cancel orders");
-        }
+        var parsedAction = ParseAction(action);
+        ValidateActionPermission(parsedAction, userRole);
 
         var order = orderRepository.Get(o => o.Id == orderId);
         order.TransitionTo(parsedAction);
         orderRepository.Update(order);
 
         return await Task.FromResult(mapper.Map<OrderStateResponse>(order));
+    }
+
+    private static OrderAction ParseAction(string action)
+    {
+        var normalized = action.Replace("-", string.Empty);
+        if(!Enum.TryParse<OrderAction>(normalized, ignoreCase: true, out var parsedAction))
+        {
+            throw new ValidationException("action", $"Invalid action: {action}");
+        }
+
+        return parsedAction;
+    }
+
+    private static void ValidateActionPermission(OrderAction action, Roles userRole)
+    {
+        if(action == OrderAction.Cancel && userRole != Roles.Admin)
+        {
+            throw new ForbiddenOperationException("Only Admin can cancel orders");
+        }
     }
 
     public Task<OrderDetailResponse> GetOrderById(Guid id)
@@ -156,6 +169,21 @@ public sealed class OrderService(
     }
 
     public Task<IEnumerable<OrderSummaryResponse>> GetOrders(GetOrdersRequest request)
+    {
+        ValidateDateRange(request);
+        var statusFilter = ParseStatusFilter(request.Status);
+        var dateFrom = request.DateFrom!.Value.ToDateTime(TimeOnly.MinValue);
+        var dateTo = request.DateTo!.Value.ToDateTime(TimeOnly.MaxValue);
+
+        var orders = orderRepository.GetAll(
+            BuildOrdersFilter(dateFrom, dateTo, statusFilter, request.Address),
+            o => o.Client,
+            o => o.Items);
+
+        return Task.FromResult(orders.Select(mapper.Map<OrderSummaryResponse>));
+    }
+
+    private static void ValidateDateRange(GetOrdersRequest request)
     {
         if(request.DateFrom is null)
         {
@@ -171,28 +199,28 @@ public sealed class OrderService(
         {
             throw new ValidationException("dateTo", "dateTo must be greater than or equal to dateFrom");
         }
+    }
 
-        var dateFrom = request.DateFrom.Value.ToDateTime(TimeOnly.MinValue);
-        var dateTo = request.DateTo.Value.ToDateTime(TimeOnly.MaxValue);
-
-        OrderStatus? statusFilter = null;
-        if(request.Status is not null)
+    private static OrderStatus? ParseStatusFilter(string? status)
+    {
+        if(status is null)
         {
-            if(!Enum.TryParse<OrderStatus>(request.Status, out var parsed))
-            {
-                throw new ValidationException("status", $"Invalid status: {request.Status}");
-            }
-
-            statusFilter = parsed;
+            return null;
         }
 
-        var orders = orderRepository.GetAll(
-            o => o.CreatedAt >= dateFrom && o.CreatedAt <= dateTo
-                && (statusFilter == null || o.Status == statusFilter)
-                && (request.Address == null || (o.Address.Street + " " + o.Address.DoorNumber).ToLower().Contains(request.Address.ToLower())),
-            o => o.Client,
-            o => o.Items);
+        if(!Enum.TryParse<OrderStatus>(status, out var parsed))
+        {
+            throw new ValidationException("status", $"Invalid status: {status}");
+        }
 
-        return Task.FromResult(orders.Select(mapper.Map<OrderSummaryResponse>));
+        return parsed;
+    }
+
+    private static Expression<Func<Order, bool>> BuildOrdersFilter(
+        DateTime dateFrom, DateTime dateTo, OrderStatus? statusFilter, string? address)
+    {
+        return o => o.CreatedAt >= dateFrom && o.CreatedAt <= dateTo
+            && (statusFilter == null || o.Status == statusFilter)
+            && (address == null || (o.Address.Street + " " + o.Address.DoorNumber).ToLower().Contains(address.ToLower()));
     }
 }

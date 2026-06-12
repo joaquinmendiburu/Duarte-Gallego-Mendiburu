@@ -15,21 +15,16 @@ public class ReportService(
     IRepository<User> userRepository,
     IReportValidator validator) : IReportService
 {
-    private readonly IRepository<Order> _orderRepository = orderRepository;
-    private readonly IRepository<Product> _productRepository = productRepository;
-    private readonly IRepository<User> _userRepository = userRepository;
-    private readonly IReportValidator _validator = validator;
-
     public Task<List<TopProductReportItemResponse>> GetTopProducts(TopProductsReportRequest request)
     {
-        _validator.ValidateForTopProducts(request);
+        validator.ValidateForTopProducts(request);
 
         var dateFrom = DateOnly.ParseExact(request.DateFrom!, "yyyy-MM-dd", CultureInfo.InvariantCulture);
         var dateTo = DateOnly.ParseExact(request.DateTo!, "yyyy-MM-dd", CultureInfo.InvariantCulture);
         var fromUtc = dateFrom.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
         var toUtcExclusive = dateTo.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
 
-        var orders = _orderRepository.GetAll(
+        var orders = orderRepository.GetAll(
             o => o.CreatedAt >= fromUtc && o.CreatedAt < toUtcExclusive,
             o => o.Items);
 
@@ -43,7 +38,7 @@ public class ReportService(
             .ToList();
 
         var topCodes = aggregated.Select(x => x.Code).ToList();
-        var products = _productRepository.GetAll(
+        var products = productRepository.GetAll(
             p => topCodes.Contains(p.Code),
             p => p.Images);
 
@@ -75,13 +70,13 @@ public class ReportService(
 
     public Task<SalesReportResponse> GetSales(SalesReportRequest request)
     {
-        _validator.ValidateForSales(request);
+        validator.ValidateForSales(request);
 
         var predicate = BuildSalesOrderPredicate(request);
 
         var orders = predicate is null
-            ? _orderRepository.GetAll()
-            : _orderRepository.GetAll(predicate);
+            ? orderRepository.GetAll()
+            : orderRepository.GetAll(predicate);
 
         var byPeriodThenClient = orders
             .GroupBy(o => new { Year = o.CreatedAt.Year, Month = o.CreatedAt.Month })
@@ -100,7 +95,7 @@ public class ReportService(
 
                 var clientIds = clientTotals.Select(ct => ct.ClientId).Distinct().ToList();
 
-                var users = _userRepository.GetAll(u => clientIds.Contains(u.Id));
+                var users = userRepository.GetAll(u => clientIds.Contains(u.Id));
                 var namesByClientId = users.ToDictionary(u => u.Id, u => $"{u.FirstName} {u.LastName}");
 
                 var clients = clientTotals

@@ -380,7 +380,6 @@ public class UserValidatorTests
     [DataRow(null, null, null, null, "095700075", null)] // phone sin countryCode
     [DataRow(null, null, null, null, null, "Corta@1")] // password muy corta
     [DataRow(null, null, null, null, null, "sinmayusculanisimbolo123")] // password sin complejidad
-    [ExpectedException(typeof(ValidationException))]
     public void ValidateForUserUpdate_WhenFieldProvidedWithInvalidFormat_ShouldThrowValidationException(
     string? firstName, string? lastName, string? email,
     string? countryCode, string? phone, string? password)
@@ -395,7 +394,7 @@ public class UserValidatorTests
             Password = password
         };
 
-        _validator.ValidateForUserUpdate(request);
+        Assert.ThrowsException<ValidationException>(() => _validator.ValidateForUserUpdate(request));
     }
 
     [TestMethod]
@@ -583,5 +582,24 @@ public class UserValidatorTests
         };
 
         _validator.ValidateForClientCreation(request);
+    }
+
+    [DataTestMethod]
+    [DataRow("Admin")]
+    [DataRow("Dispatcher")]
+    public void ValidateForInternalUserCreation_WhenRoleIsValid_ShouldNotThrow(string role)
+    {
+        var request = new CreateUserRequest
+        {
+            FirstName = "Ana",
+            LastName = "Lopez",
+            Email = "ana@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075",
+            Password = "Secure@Password1!",
+            Role = role
+        };
+
+        _validator.ValidateForInternalUserCreation(request);
     }
 }

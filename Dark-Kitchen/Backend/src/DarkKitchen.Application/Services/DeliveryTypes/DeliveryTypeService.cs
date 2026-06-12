@@ -14,24 +14,20 @@ public sealed class DeliveryTypeService(
     IMapper mapper,
     IDeliveryTypeValidator validator) : IDeliveryTypeService
 {
-    private readonly IRepository<DeliveryType> _deliveryTypeRepository = deliveryTypeRepository;
-    private readonly IMapper _mapper = mapper;
-    private readonly IDeliveryTypeValidator _validator = validator;
-
     public Task<List<DeliveryTypeResponse>> GetDeliveryTypes()
     {
-        var deliveryTypes = _deliveryTypeRepository.GetAll();
-        return Task.FromResult(deliveryTypes.Select(_mapper.Map<DeliveryTypeResponse>).ToList());
+        var deliveryTypes = deliveryTypeRepository.GetAll();
+        return Task.FromResult(deliveryTypes.Select(mapper.Map<DeliveryTypeResponse>).ToList());
     }
 
     public Task<DeliveryTypeResponse> CreateDeliveryType(CreateDeliveryTypeRequest request)
     {
-        _validator.ValidateForCreation(request);
+        validator.ValidateForCreation(request);
 
         var normalizedName = request.Name.Trim();
         var normalizedNameUpper = normalizedName.ToUpper();
 
-        if(_deliveryTypeRepository.Exist(d => d.Name.Trim().ToUpper() == normalizedNameUpper))
+        if(deliveryTypeRepository.Exist(d => d.Name.Trim().ToUpper() == normalizedNameUpper))
         {
             throw new EntityAlreadyExistsException("DeliveryType", $"Name '{request.Name}'");
         }
@@ -43,20 +39,20 @@ public sealed class DeliveryTypeService(
             IsActive = request.IsActive,
         };
 
-        var added = _deliveryTypeRepository.Add(deliveryType);
-        return Task.FromResult(_mapper.Map<DeliveryTypeResponse>(added));
+        var added = deliveryTypeRepository.Add(deliveryType);
+        return Task.FromResult(mapper.Map<DeliveryTypeResponse>(added));
     }
 
     public Task<DeliveryTypeResponse> UpdateDeliveryType(Guid id, UpdateDeliveryTypeRequest request)
     {
-        _validator.ValidateForUpdate(request);
+        validator.ValidateForUpdate(request);
 
-        var deliveryType = _deliveryTypeRepository.Get(d => d.Id == id);
+        var deliveryType = deliveryTypeRepository.Get(d => d.Id == id);
 
         var normalizedName = request.Name.Trim();
         var normalizedNameUpper = normalizedName.ToUpper();
 
-        if(_deliveryTypeRepository.Exist(d =>
+        if(deliveryTypeRepository.Exist(d =>
                 d.Id != id && d.Name.Trim().ToUpper() == normalizedNameUpper))
         {
             throw new EntityAlreadyExistsException("DeliveryType", $"Name '{request.Name}'");
@@ -66,7 +62,7 @@ public sealed class DeliveryTypeService(
         deliveryType.ShippingCost = request.ShippingCost;
         deliveryType.IsActive = request.IsActive;
 
-        _deliveryTypeRepository.Update(deliveryType);
-        return Task.FromResult(_mapper.Map<DeliveryTypeResponse>(deliveryType));
+        deliveryTypeRepository.Update(deliveryType);
+        return Task.FromResult(mapper.Map<DeliveryTypeResponse>(deliveryType));
     }
 }
