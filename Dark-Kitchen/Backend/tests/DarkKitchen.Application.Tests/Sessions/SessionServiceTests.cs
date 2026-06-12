@@ -107,6 +107,20 @@ public class SessionServiceTests
     }
 
     [TestMethod]
+    public void Login_WhenCredentialsValid_ShouldReturnSessionId()
+    {
+        var user = new User { Email = "admin@demo.com", Password = "pass", IsDeleted = false };
+
+        _userRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns([user]);
+
+        var result = _service.Login(new LoginRequest { Email = "admin@demo.com", Password = "pass" });
+
+        Assert.AreNotEqual(Guid.Empty, result.Id);
+    }
+
+    [TestMethod]
     public void Login_WhenCredentialsValid_ShouldReturnUserId()
     {
         var user = new User { Id = Guid.NewGuid(), Email = "admin@demo.com", Password = "pass", IsDeleted = false };
@@ -143,6 +157,59 @@ public class SessionServiceTests
             .Returns([]);
 
         _service.Logout(Guid.NewGuid());
+    }
+
+    [TestMethod]
+    public void GetSession_WhenSessionAndUserValid_ShouldReturnRoleFromDatabase()
+    {
+        var sessionId = Guid.NewGuid();
+        var token = Guid.NewGuid();
+        var userId = Guid.NewGuid();
+        var session = new Session { Id = sessionId, Token = token, UserId = userId };
+        var user = new User { Id = userId, Role = Roles.Client, IsDeleted = false };
+
+        _sessionRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Session, bool>>>()))
+            .Returns([session]);
+        _userRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns([user]);
+
+        var result = _service.GetSession(sessionId, token);
+
+        Assert.AreEqual(sessionId, result.Id);
+        Assert.AreEqual(token, result.Token);
+        Assert.AreEqual("Client", result.Role);
+        Assert.AreEqual(userId, result.UserId);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(EntityNotFoundException))]
+    public void GetSession_WhenSessionNotFound_ShouldThrowEntityNotFoundException()
+    {
+        _sessionRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Session, bool>>>()))
+            .Returns([]);
+
+        _service.GetSession(Guid.NewGuid(), Guid.NewGuid());
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(EntityNotFoundException))]
+    public void GetSession_WhenUserDeleted_ShouldThrowEntityNotFoundException()
+    {
+        var sessionId = Guid.NewGuid();
+        var token = Guid.NewGuid();
+        var session = new Session { Id = sessionId, Token = token, UserId = Guid.NewGuid() };
+
+        _sessionRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Session, bool>>>()))
+            .Returns([session]);
+        _userRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns([]);
+
+        _service.GetSession(sessionId, token);
     }
 
     [TestMethod]

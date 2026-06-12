@@ -1,16 +1,16 @@
-import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiRepository } from '../services/api-repository';
 import { CreateUserRequest } from './models/create-user-request.model';
-import { UpdateUserRequest } from './models/update-user-request.model';
 import { GetUsersRequest } from './models/get-users-request.model';
+import { UpdateUserRequest } from './models/update-user-request.model';
 import { UserResponse } from './models/user-response.model';
 
 @Injectable({ providedIn: 'root' })
 export class UsersApiRepositoryService extends ApiRepository {
   constructor(http: HttpClient) {
-    super('api/v1/users', http);
+    super('/users', http);
   }
 
   create(request: CreateUserRequest): Observable<UserResponse> {
