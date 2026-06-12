@@ -146,6 +146,30 @@ public class SessionServiceTests
     }
 
     [TestMethod]
+    public void GetSession_WhenSessionAndUserValid_ShouldReturnRoleFromDatabase()
+    {
+        var sessionId = Guid.NewGuid();
+        var token = Guid.NewGuid();
+        var userId = Guid.NewGuid();
+        var session = new Session { Id = sessionId, Token = token, UserId = userId };
+        var user = new User { Id = userId, Role = Roles.Client, IsDeleted = false };
+
+        _sessionRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Session, bool>>>()))
+            .Returns([session]);
+        _userRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns([user]);
+
+        var result = _service.GetSession(sessionId, token);
+
+        Assert.AreEqual(sessionId, result.Id);
+        Assert.AreEqual(token, result.Token);
+        Assert.AreEqual("Client", result.Role);
+        Assert.AreEqual(userId, result.UserId);
+    }
+
+    [TestMethod]
     public void Logout_WhenSessionFound_ShouldDeleteSession()
     {
         var token = Guid.NewGuid();
