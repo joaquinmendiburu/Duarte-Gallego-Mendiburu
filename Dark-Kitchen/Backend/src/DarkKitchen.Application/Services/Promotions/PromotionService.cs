@@ -111,14 +111,14 @@ public class PromotionService(
             return DateOnly.FromDateTime(DateTime.Today);
         }
 
-        if(
-            !DateOnly.TryParseExact(
-                date,
-                "yyyy-MM-dd",
-                null,
-                System.Globalization.DateTimeStyles.None,
-                out var parsed)
-        )
+        var isParseable = DateOnly.TryParseExact(
+            date,
+            "yyyy-MM-dd",
+            null,
+            System.Globalization.DateTimeStyles.None,
+            out var parsed);
+
+        if(!isParseable)
         {
             throw new ValidationException("date", "Date must have the format yyyy-MM-dd");
         }
