@@ -148,13 +148,14 @@ public class PromotionsControllerTests
             .Setup(s => s.GetPromotions(It.IsAny<GetPromotionsRequest>(), false))
             .ReturnsAsync(expectedResponse);
 
-        var result = await _controller.GetPromotions(new GetPromotionsRequest());
+        var request = new GetPromotionsRequest();
+        var result = await _controller.GetPromotions(request);
 
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         var ok = (OkObjectResult)result;
         Assert.AreEqual(200, ok.StatusCode);
         Assert.AreEqual(expectedResponse, ok.Value);
-        _promotionServiceMock.Verify(s => s.GetPromotions(It.IsAny<GetPromotionsRequest>(), false), Times.Once);
+        _promotionServiceMock.Verify(s => s.GetPromotions(request, false), Times.Once);
         _promotionServiceMock.Verify(s => s.GetPromotions(It.IsAny<GetPromotionsRequest>(), true), Times.Never);
     }
 
