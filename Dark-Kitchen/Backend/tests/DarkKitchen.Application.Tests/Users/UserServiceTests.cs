@@ -85,7 +85,13 @@ public class UserServiceTests
         Assert.AreEqual(request.CountryCode, response.CountryCode);
         Assert.AreEqual(request.Phone, response.Phone);
 
-        _userRepositoryMock.Verify(r => r.Add(It.IsAny<User>()), Times.Once);
+        _userRepositoryMock.Verify(r => r.Add(It.Is<User>(u =>
+            u.FirstName == "Ana"
+            && u.LastName == "Lopez"
+            && u.Email == "ana@demo.com"
+            && u.CountryCode == "UY"
+            && u.Phone == "91234567"
+            && u.Role == Roles.Client)), Times.Once);
     }
 
     [TestMethod]
@@ -290,7 +296,13 @@ public class UserServiceTests
 
         await _service.CreateInternalUser(request);
 
-        _userRepositoryMock.Verify(r => r.Add(It.IsAny<User>()), Times.Once);
+        _userRepositoryMock.Verify(r => r.Add(It.Is<User>(u =>
+            u.FirstName == "Carlos"
+            && u.LastName == "Gomez"
+            && u.Email == "carlos@demo.com"
+            && u.CountryCode == "UY"
+            && u.Phone == "095700075"
+            && u.Role == Roles.Admin)), Times.Once);
     }
 
     [TestMethod]
@@ -703,7 +715,7 @@ public class UserServiceTests
             Phone = "095700075"
         }, Guid.NewGuid());
 
-        _userRepositoryMock.Verify(r => r.Update(It.IsAny<User>()), Times.Once);
+        _userRepositoryMock.Verify(r => r.Update(existingUser), Times.Once);
     }
 
     [TestMethod]
@@ -725,48 +737,56 @@ public class UserServiceTests
 
         Assert.IsNotNull(capturedUser);
         Assert.IsTrue(capturedUser!.IsDeleted);
-        _userRepositoryMock.Verify(r => r.Update(It.IsAny<User>()), Times.Once);
+        _userRepositoryMock.Verify(r => r.Update(user), Times.Once);
     }
 
     [TestMethod]
-    [ExpectedException(typeof(EntityNotFoundException))]
     public async Task DeleteUser_WhenUserNotFound_ShouldThrowEntityNotFoundException()
     {
         _userRepositoryMock
             .Setup(r => r.Get(It.IsAny<Expression<Func<User, bool>>>()))
             .Throws(new EntityNotFoundException("Entity User not found"));
 
-        await _service.DeleteUser(Guid.NewGuid(), Guid.NewGuid());
+        var ex = await Assert.ThrowsExceptionAsync<EntityNotFoundException>(
+            () => _service.DeleteUser(Guid.NewGuid(), Guid.NewGuid()));
+
+        Assert.AreEqual("Entity User not found", ex.Message);
     }
 
     [TestMethod]
-    [ExpectedException(typeof(EntityNotFoundException))]
     public async Task DeleteUser_WhenUserAlreadyDeleted_ShouldThrowEntityNotFoundException()
     {
         _userRepositoryMock
             .Setup(r => r.Get(It.IsAny<Expression<Func<User, bool>>>()))
             .Throws(new EntityNotFoundException("Entity User not found"));
 
-        await _service.DeleteUser(Guid.NewGuid(), Guid.NewGuid());
+        var ex = await Assert.ThrowsExceptionAsync<EntityNotFoundException>(
+            () => _service.DeleteUser(Guid.NewGuid(), Guid.NewGuid()));
+
+        Assert.AreEqual("Entity User not found", ex.Message);
     }
 
     [TestMethod]
-    [ExpectedException(typeof(SelfModificationException))]
     public async Task UpdateUser_WhenTargetIsSameAsRequester_ShouldThrowSelfModificationException()
     {
         var userId = Guid.NewGuid();
         var request = new UpdateUserRequest { FirstName = "Carlos" };
 
-        await _service.UpdateUser(userId, request, userId);
+        var ex = await Assert.ThrowsExceptionAsync<SelfModificationException>(
+            () => _service.UpdateUser(userId, request, userId));
+
+        Assert.AreEqual("You cannot modify your own account", ex.Message);
     }
 
     [TestMethod]
-    [ExpectedException(typeof(SelfDeletionException))]
     public async Task DeleteUser_WhenTargetIsSameAsRequester_ShouldThrowSelfDeletionException()
     {
         var userId = Guid.NewGuid();
 
-        await _service.DeleteUser(userId, userId);
+        var ex = await Assert.ThrowsExceptionAsync<SelfDeletionException>(
+            () => _service.DeleteUser(userId, userId));
+
+        Assert.AreEqual("You cannot delete your own account", ex.Message);
     }
 
     [TestMethod]
