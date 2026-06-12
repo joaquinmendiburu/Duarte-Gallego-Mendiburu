@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using AutoMapper;
 using DarkKitchen.Application.DTOs.Order.Request;
 using DarkKitchen.Application.DTOs.Order.Response;
@@ -170,6 +171,21 @@ public sealed class OrderService(
 
     public Task<IEnumerable<OrderSummaryResponse>> GetOrders(GetOrdersRequest request)
     {
+        ValidateDateRange(request);
+        var statusFilter = ParseStatusFilter(request.Status);
+        var dateFrom = request.DateFrom!.Value.ToDateTime(TimeOnly.MinValue);
+        var dateTo = request.DateTo!.Value.ToDateTime(TimeOnly.MaxValue);
+
+        var orders = orderRepository.GetAll(
+            BuildOrdersFilter(dateFrom, dateTo, statusFilter, request.Address),
+            o => o.Client,
+            o => o.Items);
+
+        return Task.FromResult(orders.Select(mapper.Map<OrderSummaryResponse>));
+    }
+
+    private static void ValidateDateRange(GetOrdersRequest request)
+    {
         if(request.DateFrom is null)
         {
             throw new ValidationException("dateFrom", "dateFrom is required");
@@ -184,28 +200,28 @@ public sealed class OrderService(
         {
             throw new ValidationException("dateTo", "dateTo must be greater than or equal to dateFrom");
         }
+    }
 
-        var dateFrom = request.DateFrom.Value.ToDateTime(TimeOnly.MinValue);
-        var dateTo = request.DateTo.Value.ToDateTime(TimeOnly.MaxValue);
-
-        OrderStatus? statusFilter = null;
-        if(request.Status is not null)
+    private static OrderStatus? ParseStatusFilter(string? status)
+    {
+        if(status is null)
         {
-            if(!Enum.TryParse<OrderStatus>(request.Status, out var parsed))
-            {
-                throw new ValidationException("status", $"Invalid status: {request.Status}");
-            }
-
-            statusFilter = parsed;
+            return null;
         }
 
-        var orders = orderRepository.GetAll(
-            o => o.CreatedAt >= dateFrom && o.CreatedAt <= dateTo
-                && (statusFilter == null || o.Status == statusFilter)
-                && (request.Address == null || (o.Address.Street + " " + o.Address.DoorNumber).ToLower().Contains(request.Address.ToLower())),
-            o => o.Client,
-            o => o.Items);
+        if(!Enum.TryParse<OrderStatus>(status, out var parsed))
+        {
+            throw new ValidationException("status", $"Invalid status: {status}");
+        }
 
-        return Task.FromResult(orders.Select(mapper.Map<OrderSummaryResponse>));
+        return parsed;
+    }
+
+    private static Expression<Func<Order, bool>> BuildOrdersFilter(
+        DateTime dateFrom, DateTime dateTo, OrderStatus? statusFilter, string? address)
+    {
+        return o => o.CreatedAt >= dateFrom && o.CreatedAt <= dateTo
+            && (statusFilter == null || o.Status == statusFilter)
+            && (address == null || (o.Address.Street + " " + o.Address.DoorNumber).ToLower().Contains(address.ToLower()));
     }
 }
