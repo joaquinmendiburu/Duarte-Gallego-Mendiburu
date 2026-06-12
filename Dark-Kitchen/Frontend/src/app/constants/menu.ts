@@ -58,4 +58,10 @@ export const MENU: MenuItem[] = [
       { label: 'Total sales', link: '/reports/sales', roles: ['Admin'] },
     ],
   },
+  {
+    label: 'Audit logs',
+    link: '/audit-logs',
+    icon: 'file-text',
+    roles: ['Admin'],
+  },
 ];

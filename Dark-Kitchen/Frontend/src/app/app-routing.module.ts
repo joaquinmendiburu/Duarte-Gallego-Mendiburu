@@ -27,6 +27,7 @@ const routes: Routes = [
       { path: 'promotions/manage/edit/:id', loadComponent: () => import('./pages/promotions/edit-promotion/edit-promotion.component').then(c => c.EditPromotionComponent) },
       { path: 'reports/top-products', loadComponent: () => import('./pages/reports/top-products-report.component').then(c => c.TopProductsReportComponent) },
       { path: 'reports/sales', loadComponent: () => import('./pages/reports/sales-report.component').then(c => c.SalesReportComponent) },
+      { path: 'audit-logs', loadComponent: () => import('./pages/audit-logs/audit-logs.component').then(c => c.AuditLogsComponent) },
     ],
   },
   { path: '**', redirectTo: 'login', pathMatch: 'full' },
