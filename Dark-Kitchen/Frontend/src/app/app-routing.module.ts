@@ -2,8 +2,8 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { authGuard } from '../guards/auth.guard';
 import { noAuthGuard } from '../guards/no-auth.guard';
-import { LoginComponent } from './pages/login/login.component';
 import { BaseComponent } from './components/base/base.component';
+import { LoginComponent } from './pages/login/login.component';
 
 const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -25,6 +25,8 @@ const routes: Routes = [
       { path: 'promotions/manage', loadComponent: () => import('./pages/promotions/manage-promotions.component').then(c => c.ManagePromotionsComponent) },
       { path: 'promotions/manage/add', loadComponent: () => import('./pages/promotions/add-promotion/add-promotion.component').then(c => c.AddPromotionComponent) },
       { path: 'promotions/manage/edit/:id', loadComponent: () => import('./pages/promotions/edit-promotion/edit-promotion.component').then(c => c.EditPromotionComponent) },
+      { path: 'reports/top-products', loadComponent: () => import('./pages/reports/top-products-report.component').then(c => c.TopProductsReportComponent) },
+      { path: 'reports/sales', loadComponent: () => import('./pages/reports/sales-report.component').then(c => c.SalesReportComponent) },
     ],
   },
   { path: '**', redirectTo: 'login', pathMatch: 'full' },
