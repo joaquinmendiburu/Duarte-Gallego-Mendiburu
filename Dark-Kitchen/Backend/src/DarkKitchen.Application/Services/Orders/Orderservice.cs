@@ -92,9 +92,8 @@ public sealed class OrderService(
     {
         return promotionRepository
             .GetAll(
-                p => p.ValidFrom <= today && p.ValidTo >= today,
+                p => p.ValidFrom <= today && p.ValidTo >= today && p.Products.Any(pr => pr.Code == productCode),
                 p => p.Products)
-            .Where(p => p.Products.Any(pr => pr.Code == productCode))
             .MaxBy(p => p.DiscountPercentage);
     }
 
