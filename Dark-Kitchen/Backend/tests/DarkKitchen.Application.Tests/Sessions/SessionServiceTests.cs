@@ -181,6 +181,24 @@ public class SessionServiceTests
     }
 
     [TestMethod]
+    [ExpectedException(typeof(EntityNotFoundException))]
+    public void GetSession_WhenUserDeleted_ShouldThrowEntityNotFoundException()
+    {
+        var sessionId = Guid.NewGuid();
+        var token = Guid.NewGuid();
+        var session = new Session { Id = sessionId, Token = token, UserId = Guid.NewGuid() };
+
+        _sessionRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Session, bool>>>()))
+            .Returns([session]);
+        _userRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<User, bool>>>()))
+            .Returns([]);
+
+        _service.GetSession(sessionId, token);
+    }
+
+    [TestMethod]
     public void Logout_WhenSessionFound_ShouldDeleteSession()
     {
         var token = Guid.NewGuid();
