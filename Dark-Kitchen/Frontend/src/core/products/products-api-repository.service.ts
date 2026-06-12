@@ -1,18 +1,18 @@
-import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { catchError, retry } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 import { ApiRepository } from '../services/api-repository';
-import { environment } from '../../../environments/environment';
 import { CreateProductRequest } from './models/create-product-request.model';
-import { UpdateProductRequest } from './models/update-product-request.model';
 import { GetProductsRequest } from './models/get-products-request.model';
 import { ProductResponse } from './models/product-response.model';
+import { UpdateProductRequest } from './models/update-product-request.model';
 
 @Injectable({ providedIn: 'root' })
 export class ProductsApiRepositoryService extends ApiRepository {
   constructor(http: HttpClient) {
-    super('api/v1/products', http);
+    super('/products', http);
   }
 
   create(request: CreateProductRequest, images: File[]): Observable<ProductResponse> {

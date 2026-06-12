@@ -1,14 +1,14 @@
-import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiRepository } from '../services/api-repository';
-import { GetAuditLogsRequest } from './models/get-audit-logs-request.model';
 import { AuditLogResponse } from './models/audit-log-response.model';
+import { GetAuditLogsRequest } from './models/get-audit-logs-request.model';
 
 @Injectable({ providedIn: 'root' })
 export class AuditLogsApiRepositoryService extends ApiRepository {
   constructor(http: HttpClient) {
-    super('api/v1/audit-logs', http);
+    super('/audit-logs', http);
   }
 
   getAuditLogs(request?: GetAuditLogsRequest): Observable<AuditLogResponse[]> {

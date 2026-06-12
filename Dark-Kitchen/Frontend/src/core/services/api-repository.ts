@@ -19,7 +19,7 @@ export abstract class ApiRepository {
     protected readonly _endpoint: string,
     protected readonly _http: HttpClient
   ) {
-    this.fullEndpoint = `${environment.apiUrl}/${_endpoint}`;
+    this.fullEndpoint = `${environment.apiUrl}/api/v1${_endpoint}`;
   }
 
   protected get<T>(extraPath = '', params?: HttpParams): Observable<T> {
