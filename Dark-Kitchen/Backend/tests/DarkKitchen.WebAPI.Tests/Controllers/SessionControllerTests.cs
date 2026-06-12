@@ -47,6 +47,32 @@ public class SessionControllerTests
     }
 
     [TestMethod]
+    public void GetById_WhenSessionValid_ShouldReturnOk()
+    {
+        var sessionId = Guid.NewGuid();
+        var token = Guid.NewGuid();
+        var expectedResponse = new LoginResponse
+        {
+            Id = sessionId,
+            Token = token,
+            Role = "Client",
+            UserId = Guid.NewGuid(),
+        };
+
+        _controller.HttpContext.Items[Item.SessionToken] = token;
+        _sessionServiceMock
+            .Setup(s => s.GetSession(sessionId, token))
+            .Returns(expectedResponse);
+
+        var result = _controller.GetById(sessionId);
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var ok = (OkObjectResult)result;
+        Assert.AreEqual(expectedResponse, ok.Value);
+        _sessionServiceMock.Verify(s => s.GetSession(sessionId, token), Times.Once);
+    }
+
+    [TestMethod]
     public void Logout_WhenValidSession_ShouldReturnNoContent()
     {
         var token = Guid.NewGuid();
