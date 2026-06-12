@@ -51,8 +51,10 @@ export const MENU: MenuItem[] = [
   },
   {
     label: 'Reports',
-    link: '/reports',
     icon: 'bar-chart-2',
     roles: ['Admin'],
+    subItems: [
+      { label: 'Top 5 products', link: '/reports/top-products', roles: ['Admin'] },
+    ],
   },
 ];
