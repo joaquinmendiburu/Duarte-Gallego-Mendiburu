@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { SessionService } from '../../../core/session/session.service';
 
@@ -19,7 +19,7 @@ export class NavbarComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.role = localStorage.getItem('role');
+    this.role = this._sessionService.currentRole;
   }
 
   toggleDropdown(): void {
@@ -30,8 +30,7 @@ export class NavbarComponent implements OnInit {
     this._sessionService.logout().subscribe({
       next: () => this._router.navigate(['/login']),
       error: () => {
-        localStorage.removeItem('token');
-        localStorage.removeItem('role');
+        this._sessionService.clearSession();
         this._router.navigate(['/login']);
       },
     });

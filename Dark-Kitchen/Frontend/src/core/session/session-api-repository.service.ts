@@ -1,5 +1,5 @@
-import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiRepository } from '../services/api-repository';
 import { LoginRequest } from './models/login-request.model';
@@ -13,6 +13,10 @@ export class SessionApiRepositoryService extends ApiRepository {
 
   login(credentials: LoginRequest): Observable<LoginResponse> {
     return this.post<LoginResponse>(credentials);
+  }
+
+  getById(sessionId: string): Observable<LoginResponse> {
+    return this.get<LoginResponse>(`/${sessionId}`);
   }
 
   logout(): Observable<void> {
