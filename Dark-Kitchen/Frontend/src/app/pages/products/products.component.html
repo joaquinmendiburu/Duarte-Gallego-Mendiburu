@@ -28,18 +28,18 @@
       </select>
     </div>
     <div class="flex flex-wrap gap-2">
-        <label class="block text-sm font-medium text-gray-700 w-full mb-1">Category</label>
-        @for (category of categories; track category) {
-          <button
-            type="button"
-            (click)="toggleCategory(category)"
-            [class]="isCategorySelected(category) 
-                ? 'px-3 py-1 rounded-md text-sm bg-gray-900 text-white' 
-                : 'px-3 py-1 rounded-md text-sm border border-gray-900 text-gray-900 bg-transparent'"
-          >
-            {{ category }}
-          </button>
-        }
+      <label class="block text-sm font-medium text-gray-700 w-full mb-1">Category</label>
+      @for (category of categories; track category) {
+        <button
+          type="button"
+          (click)="toggleCategory(category)"
+          [class]="isCategorySelected(category)
+            ? 'px-3 py-1 rounded-md text-sm bg-gray-900 text-white'
+            : 'px-3 py-1 rounded-md text-sm border border-gray-900 text-gray-900 bg-transparent'"
+        >
+          {{ category }}
+        </button>
+      }
     </div>
     <button
       (click)="search()"
@@ -62,8 +62,8 @@
       <table class="w-full text-sm">
         <thead>
           <tr class="bg-gray-100 text-gray-600 text-left">
+            <th class="px-4 py-3 w-16"></th>
             <th class="px-4 py-3 font-medium">Name</th>
-            <th class="px-4 py-3 font-medium">Description</th>
             <th class="px-4 py-3 font-medium">Category</th>
             <th class="px-4 py-3 font-medium">Product Line</th>
             <th class="px-4 py-3 font-medium">Price</th>
@@ -76,9 +76,25 @@
             </tr>
           }
           @for (product of products; track product.id) {
-            <tr class="border-t border-gray-100 hover:bg-gray-50">
-              <td class="px-4 py-3 text-gray-800">{{ product.name }}</td>
-              <td class="px-4 py-3 text-gray-600">{{ product.description }}</td>
+            <tr
+              class="border-t border-gray-100 hover:bg-gray-50 cursor-pointer"
+              (click)="openModal(product)"
+            >
+              <td class="px-4 py-3">
+                @if (loadingThumbnails.has(product.id)) {
+                  <div class="w-12 h-12 flex items-center justify-center">
+                    <div class="w-5 h-5 border-2 border-gray-300 border-t-gray-700 rounded-full animate-spin"></div>
+                  </div>
+                } @else if (productImages[product.id]?.length) {
+                  <img
+                    [src]="productImages[product.id][0]"
+                    class="w-12 h-12 object-cover rounded-md"
+                  />
+                } @else {
+                  <div class="w-12 h-12 bg-gray-100 rounded-md"></div>
+                }
+              </td>
+              <td class="px-4 py-3 text-gray-800 font-medium">{{ product.name }}</td>
               <td class="px-4 py-3 text-gray-600">{{ product.category }}</td>
               <td class="px-4 py-3 text-gray-600">{{ product.productLine }}</td>
               <td class="px-4 py-3 text-gray-600">${{ product.price.toFixed(2) }}</td>
@@ -89,3 +105,69 @@
     </div>
   }
 </div>
+
+@if (selectedProduct) {
+  <div
+    class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+    (click)="closeModal()"
+  >
+    <div
+      class="bg-white rounded-xl shadow-xl w-full max-w-lg overflow-hidden"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="relative bg-gray-100 h-64 flex items-center justify-center overflow-hidden">
+        @if (productImages[selectedProduct.id]?.length) {
+          <img
+            [src]="productImages[selectedProduct.id][currentImageIndex]"
+            class="h-full w-full object-cover"
+          />
+          @if (productImages[selectedProduct.id].length > 1) {
+            <button
+              (click)="prevImage(); $event.stopPropagation()"
+              [disabled]="currentImageIndex === 0"
+              class="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white rounded-full w-8 h-8 flex items-center justify-center shadow disabled:opacity-30"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <button
+              (click)="nextImage(); $event.stopPropagation()"
+              [disabled]="currentImageIndex === productImages[selectedProduct.id].length - 1"
+              class="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white rounded-full w-8 h-8 flex items-center justify-center shadow disabled:opacity-30"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          }
+          @if (loadingModalImages) {
+            <div class="absolute inset-0 bg-black/20 flex items-center justify-center">
+              <div class="w-8 h-8 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+            </div>
+          }
+        } @else if (loadingModalImages) {
+          <div class="w-8 h-8 border-2 border-gray-300 border-t-gray-700 rounded-full animate-spin"></div>
+        } @else {
+          <span class="text-gray-400 text-sm">No images available</span>
+        }
+        <button
+          (click)="closeModal()"
+          class="absolute top-3 right-3 bg-white/80 hover:bg-white text-gray-700 rounded-full w-8 h-8 flex items-center justify-center shadow"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-3">
+        <h2 class="text-xl font-bold text-gray-800">{{ selectedProduct.name }}</h2>
+        <p class="text-gray-600 text-sm">{{ selectedProduct.description }}</p>
+        <p class="text-gray-800 font-semibold text-lg">${{ selectedProduct.price.toFixed(2) }}</p>
+        <div class="pt-2">
+        </div>
+      </div>
+    </div>
+  </div>
+}
