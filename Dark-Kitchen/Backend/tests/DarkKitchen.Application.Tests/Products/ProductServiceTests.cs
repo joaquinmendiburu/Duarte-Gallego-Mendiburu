@@ -453,6 +453,10 @@ public class ProductServiceTests
             .Setup(r => r.Exist(It.IsAny<Expression<Func<Product, bool>>>()))
             .Returns(false);
 
+        _productImageRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<ProductImage, bool>>>()))
+            .Returns([]);
+
         _imageStorageMock
             .Setup(s => s.Save(productId, 1, newStream))
             .ReturnsAsync($"products/{productId}/1.jpg");
@@ -683,6 +687,10 @@ public class ProductServiceTests
         _productRepositoryMock
             .Setup(r => r.Exist(It.IsAny<Expression<Func<Product, bool>>>()))
             .Returns(false);
+
+        _productImageRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<ProductImage, bool>>>()))
+            .Returns([]);
 
         _imageStorageMock
             .Setup(s => s.Save(productId, 1, It.IsAny<Stream>()))
@@ -1199,5 +1207,41 @@ public class ProductServiceTests
         _auditLogServiceMock.Verify(a => a.Log(
             It.IsAny<AuditedEntity>(), It.IsAny<Guid>(), It.IsAny<AuditAction>(),
             It.IsAny<string>(), It.IsAny<User>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task UpdateProduct_WhenImagesProvided_ShouldDeleteExistingImageRecords()
+    {
+        var productId = Guid.NewGuid();
+        var existingProduct = new Product { Id = productId, Code = "BURG001" };
+        var existingImages = new List<ProductImage>
+        {
+            new() { Id = Guid.NewGuid(), ProductId = productId, Index = 1 },
+            new() { Id = Guid.NewGuid(), ProductId = productId, Index = 2 },
+        };
+
+        _productRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(existingProduct);
+
+        _productRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(false);
+
+        _productImageRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<ProductImage, bool>>>()))
+            .Returns(existingImages);
+
+        _imageStorageMock
+            .Setup(s => s.Save(It.IsAny<Guid>(), It.IsAny<int>(), It.IsAny<Stream>()))
+            .ReturnsAsync("products/img.jpg");
+
+        _mapperMock
+            .Setup(m => m.Map<ProductResponse>(existingProduct))
+            .Returns(new ProductResponse { Id = productId });
+
+        await _service.UpdateProduct(productId, new UpdateProductRequest { Code = "BURG001" }, [new MemoryStream()], _currentUser);
+
+        _productImageRepositoryMock.Verify(r => r.Delete(It.IsAny<ProductImage>()), Times.Exactly(existingImages.Count));
     }
 }
