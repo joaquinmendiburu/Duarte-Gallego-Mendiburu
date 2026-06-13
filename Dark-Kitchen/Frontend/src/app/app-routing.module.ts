@@ -30,6 +30,7 @@ const routes: Routes = [
       { path: 'reports/sales', canActivate: [roleGuard(['Admin'])], loadComponent: () => import('./pages/reports/sales-report.component').then(c => c.SalesReportComponent) },
       { path: 'products', canActivate: [roleGuard(['Admin', 'Client'])], loadComponent: () => import('./pages/products/products.component').then(c => c.ProductsComponent) },
       { path: 'products/manage', canActivate: [roleGuard(['Admin'])], loadComponent: () => import('./pages/products/manage-products.component').then(c => c.ManageProductsComponent) },
+      { path : 'products/manage/add', canActivate: [roleGuard(['Admin'])], loadComponent: () => import('./pages/products/add-product/add-product.component').then(c => c.AddProductComponent)},
     ],
   },
   { path: '**', redirectTo: 'login', pathMatch: 'full' },
