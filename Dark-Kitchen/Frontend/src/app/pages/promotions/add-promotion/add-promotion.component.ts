@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { Router } from '@angular/router';
 import { PromotionsService } from '../../../../core/promotions/promotions.service';
+import { ErrorMessageComponent } from '../../../components/error-message/error-message.component';
 
 function noWhitespaceValidator(control: AbstractControl): ValidationErrors | null {
   const value: string = control.value ?? '';
@@ -21,7 +22,7 @@ function dateRangeValidator(group: AbstractControl): ValidationErrors | null {
 @Component({
   selector: 'app-add-promotion',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, ErrorMessageComponent],
   templateUrl: './add-promotion.component.html',
 })
 export class AddPromotionComponent {

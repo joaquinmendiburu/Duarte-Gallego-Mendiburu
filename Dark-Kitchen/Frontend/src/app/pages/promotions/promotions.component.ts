@@ -4,11 +4,12 @@ import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { PromotionsService } from '../../../core/promotions/promotions.service';
 import { PromotionResponse } from '../../../core/promotions/models/promotion-response.model';
+import { ErrorMessageComponent } from '../../components/error-message/error-message.component';
 
 @Component({
   selector: 'app-promotions',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, ErrorMessageComponent],
   templateUrl: './promotions.component.html',
 })
 export class PromotionsComponent implements OnInit {

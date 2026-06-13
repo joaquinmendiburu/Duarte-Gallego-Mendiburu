@@ -42,8 +42,8 @@ public class ReportsControllerTests
                 TotalQuantity = 150,
                 ImageUrls =
                 [
-                    "/api/v1/products/abc/images/1",
-                    "/api/v1/products/abc/images/2",
+                    "/api/v1/product-images/some-image-id-1",
+                    "/api/v1/product-images/some-image-id-2",
                 ],
             },
         };

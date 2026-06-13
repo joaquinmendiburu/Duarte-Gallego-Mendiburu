@@ -5,11 +5,12 @@ import { ClientsService } from '../../../core/clients/clients.service';
 import { SessionService } from '../../../core/session/session.service';
 import { ClientOrderSummaryResponse } from '../../../core/clients/models/client-order-summary-response.model';
 import { OrderStatus } from '../../../core/models/enums';
+import { ErrorMessageComponent } from '../../components/error-message/error-message.component';
 
 @Component({
   selector: 'app-my-orders',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, ErrorMessageComponent],
   templateUrl: './my-orders.component.html',
 })
 export class MyOrdersComponent implements OnInit {

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { ReportsService } from '../../../core/reports/reports.service';
 import { TopProductReportItemResponse } from '../../../core/reports/models/top-product-report-item-response.model';
+import { ErrorMessageComponent } from '../../components/error-message/error-message.component';
 
 function dateRangeValidator(group: AbstractControl): ValidationErrors | null {
   const dateFrom: string = group.get('dateFrom')?.value ?? '';
@@ -16,7 +17,7 @@ function dateRangeValidator(group: AbstractControl): ValidationErrors | null {
 @Component({
   selector: 'app-top-products-report',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, ErrorMessageComponent],
   templateUrl: './top-products-report.component.html',
 })
 export class TopProductsReportComponent {

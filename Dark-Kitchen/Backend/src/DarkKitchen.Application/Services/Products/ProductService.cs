@@ -127,13 +127,12 @@ public class ProductService(
         var imagesReplaced = imageStreams != null && imageStreams.Count > 0;
         if(imagesReplaced)
         {
-            await imageStorage.DeleteAll(id);
-
-            for(var i = 0; i < imageStreams!.Count; i++)
+            if(imageStreams!.Count > 3)
             {
-                var path = await imageStorage.Save(id, i + 1, imageStreams[i]);
-                productImageRepository.Add(new ProductImage { ProductId = id, Index = i + 1, FilePath = path });
+                throw new ValidationException("images", "A maximum of 3 images are allowed");
             }
+
+            await ReplaceImages(id, imageStreams);
         }
 
         productRepository.Update(product);
@@ -226,6 +225,23 @@ public class ProductService(
         }
 
         return result;
+    }
+
+    private async Task ReplaceImages(Guid productId, IReadOnlyList<Stream> imageStreams)
+    {
+        await imageStorage.DeleteAll(productId);
+
+        var existingImages = productImageRepository.GetAll(pi => pi.ProductId == productId);
+        foreach(var image in existingImages)
+        {
+            productImageRepository.Delete(image);
+        }
+
+        for(var i = 0; i < imageStreams.Count; i++)
+        {
+            var path = await imageStorage.Save(productId, i + 1, imageStreams[i]);
+            productImageRepository.Add(new ProductImage { ProductId = productId, Index = i + 1, FilePath = path });
+        }
     }
 
     private static string BuildCreateDescription(Product product)

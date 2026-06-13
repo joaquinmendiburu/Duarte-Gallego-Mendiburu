@@ -2,7 +2,6 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { catchError, retry } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
 import { ApiRepository } from '../services/api-repository';
 import { environment } from '../../environments/environment';
 import { SessionService } from '../session/session.service';

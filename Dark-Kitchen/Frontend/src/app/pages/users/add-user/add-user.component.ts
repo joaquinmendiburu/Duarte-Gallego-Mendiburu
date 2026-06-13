@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { Router } from '@angular/router';
 import { UsersService } from '../../../../core/users/users.service';
+import { ErrorMessageComponent } from '../../../components/error-message/error-message.component';
 
 function noWhitespaceValidator(control: AbstractControl): ValidationErrors | null {
   const value: string = control.value ?? '';
@@ -32,7 +33,7 @@ function uruguayPhoneValidator(group: AbstractControl): ValidationErrors | null 
 @Component({
   selector: 'app-add-user',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, ErrorMessageComponent],
   templateUrl: './add-user.component.html',
 })
 export class AddUserComponent {

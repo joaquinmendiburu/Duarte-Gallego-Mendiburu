@@ -57,7 +57,7 @@ public class ReportService(
                     TotalQuantity = a.TotalQuantity,
                     ImageUrls = product.Images
                         .OrderBy(i => i.Index)
-                        .Select(i => $"/api/v1/products/{product.Id}/images/{i.Index}")
+                        .Select(i => $"/api/v1/product-images/{i.Id}")
                         .ToList(),
                 };
             })

@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { UsersService } from '../../../../core/users/users.service';
 import { UserResponse } from '../../../../core/users/models/user-response.model';
 import { UpdateUserRequest } from '../../../../core/users/models/update-user-request.model';
+import { ErrorMessageComponent } from '../../../components/error-message/error-message.component';
 
 function noWhitespaceValidator(control: AbstractControl): ValidationErrors | null {
   const value: string = control.value ?? '';
@@ -50,7 +51,7 @@ function uruguayPhoneValidator(group: AbstractControl): ValidationErrors | null 
 @Component({
   selector: 'app-edit-user',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, ErrorMessageComponent],
   templateUrl: './edit-user.component.html',
 })
 export class EditUserComponent implements OnInit {

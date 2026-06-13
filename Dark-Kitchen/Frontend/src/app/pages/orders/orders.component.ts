@@ -6,6 +6,7 @@ import { OrdersService } from '../../../core/orders/orders.service';
 import { OrderSummaryResponse } from '../../../core/orders/models/order-summary-response.model';
 import { GetOrdersRequest } from '../../../core/orders/models/get-orders-request.model';
 import { OrderStatus } from '../../../core/models/enums';
+import { ErrorMessageComponent } from '../../components/error-message/error-message.component';
 
 function toDateString(d: Date): string {
   return d.toISOString().split('T')[0];
@@ -14,7 +15,7 @@ function toDateString(d: Date): string {
 @Component({
   selector: 'app-orders',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, ErrorMessageComponent],
   templateUrl: './orders.component.html',
 })
 export class OrdersComponent implements OnInit {

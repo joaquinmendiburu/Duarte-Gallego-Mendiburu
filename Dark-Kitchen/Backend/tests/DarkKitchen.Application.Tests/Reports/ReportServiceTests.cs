@@ -280,6 +280,8 @@ public class ReportServiceTests
         SetupOrders([order]);
 
         var productId = Guid.NewGuid();
+        var imageId1 = Guid.NewGuid();
+        var imageId2 = Guid.NewGuid();
         var product = new Product
         {
             Id = productId,
@@ -288,8 +290,8 @@ public class ReportServiceTests
             IsActive = true,
             Images =
             [
-                new ProductImage { ProductId = productId, Index = 2, FilePath = "second" },
-                new ProductImage { ProductId = productId, Index = 1, FilePath = "first" },
+                new ProductImage { Id = imageId2, ProductId = productId, Index = 2, FilePath = "second" },
+                new ProductImage { Id = imageId1, ProductId = productId, Index = 1, FilePath = "first" },
             ],
         };
         SetupProducts([product]);
@@ -302,8 +304,8 @@ public class ReportServiceTests
         Assert.AreEqual("Combo Burger XL", result[0].Name);
         Assert.AreEqual(10, result[0].TotalQuantity);
         Assert.AreEqual(2, result[0].ImageUrls.Count);
-        Assert.AreEqual($"/api/v1/products/{productId}/images/1", result[0].ImageUrls[0]);
-        Assert.AreEqual($"/api/v1/products/{productId}/images/2", result[0].ImageUrls[1]);
+        Assert.AreEqual($"/api/v1/product-images/{imageId1}", result[0].ImageUrls[0]);
+        Assert.AreEqual($"/api/v1/product-images/{imageId2}", result[0].ImageUrls[1]);
     }
 
     [TestMethod]

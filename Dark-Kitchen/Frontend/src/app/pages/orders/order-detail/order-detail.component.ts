@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { OrdersService } from '../../../../core/orders/orders.service';
 import { OrderDetailResponse } from '../../../../core/orders/models/order-detail-response.model';
 import { OrderAction, OrderStatus } from '../../../../core/models/enums';
+import { ErrorMessageComponent } from '../../../components/error-message/error-message.component';
 
 interface ActionButton {
   label: string;
@@ -14,7 +15,7 @@ interface ActionButton {
 @Component({
   selector: 'app-order-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, ErrorMessageComponent],
   templateUrl: './order-detail.component.html',
 })
 export class OrderDetailComponent implements OnInit {
