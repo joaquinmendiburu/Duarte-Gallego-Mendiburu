@@ -95,7 +95,7 @@ public class ProductServiceTests
             Category = "Parrilla",
             Price = 490.00m,
             IsActive = true,
-            ImageUrls = ["/api/v1/products/some-id/images/1"]
+            ImageUrls = ["/api/v1/product-images/some-image-id"]
         };
 
         _mapperMock
