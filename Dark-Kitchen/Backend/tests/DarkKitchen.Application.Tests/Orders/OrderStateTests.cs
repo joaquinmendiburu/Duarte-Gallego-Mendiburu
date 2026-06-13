@@ -16,11 +16,14 @@ public class OrderStateTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(InvalidStateTransitionException))]
     public void TransitionTo_WhenPendingAndDispatch_ShouldThrowInvalidStateTransitionException()
     {
         var order = new Order();
-        order.TransitionTo(OrderAction.Dispatch);
+
+        var ex = Assert.ThrowsException<InvalidStateTransitionException>(
+            () => order.TransitionTo(OrderAction.Dispatch));
+
+        Assert.AreEqual("Invalid action 'Dispatch' from state 'Pending'", ex.Message);
     }
 
     [TestMethod]
@@ -61,62 +64,80 @@ public class OrderStateTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(InvalidStateTransitionException))]
     public void TransitionTo_WhenPreparedAndCancel_ShouldThrowInvalidStateTransitionException()
     {
         var order = new Order();
         order.TransitionTo(OrderAction.Prepare);
-        order.TransitionTo(OrderAction.Cancel);
+
+        var ex = Assert.ThrowsException<InvalidStateTransitionException>(
+            () => order.TransitionTo(OrderAction.Cancel));
+
+        Assert.AreEqual("Invalid action 'Cancel' from state 'Prepared'", ex.Message);
     }
 
     [TestMethod]
-    [ExpectedException(typeof(InvalidStateTransitionException))]
     public void TransitionTo_WhenCancelledAndAnyAction_ShouldThrowInvalidStateTransitionException()
     {
         var order = new Order();
         order.TransitionTo(OrderAction.Cancel);
-        order.TransitionTo(OrderAction.Prepare);
+
+        var ex = Assert.ThrowsException<InvalidStateTransitionException>(
+            () => order.TransitionTo(OrderAction.Prepare));
+
+        Assert.AreEqual("Invalid action 'Prepare' from state 'Cancelled'", ex.Message);
     }
 
     [TestMethod]
-    [ExpectedException(typeof(InvalidStateTransitionException))]
     public void TransitionTo_WhenDeliveredAndAnyAction_ShouldThrowInvalidStateTransitionException()
     {
         var order = new Order();
         order.TransitionTo(OrderAction.Prepare);
         order.TransitionTo(OrderAction.Dispatch);
         order.TransitionTo(OrderAction.Deliver);
-        order.TransitionTo(OrderAction.Deliver);
+
+        var ex = Assert.ThrowsException<InvalidStateTransitionException>(
+            () => order.TransitionTo(OrderAction.Deliver));
+
+        Assert.AreEqual("Invalid action 'Deliver' from state 'Delivered'", ex.Message);
     }
 
     [TestMethod]
-    [ExpectedException(typeof(InvalidStateTransitionException))]
     public void TransitionTo_WhenInTransitAndInvalidAction_ShouldThrowInvalidStateTransitionException()
     {
         var order = new Order();
         order.TransitionTo(OrderAction.Prepare);
         order.TransitionTo(OrderAction.Dispatch);
-        order.TransitionTo(OrderAction.Prepare);
+
+        var ex = Assert.ThrowsException<InvalidStateTransitionException>(
+            () => order.TransitionTo(OrderAction.Prepare));
+
+        Assert.AreEqual("Invalid action 'Prepare' from state 'InTransit'", ex.Message);
     }
 
     [TestMethod]
-    [ExpectedException(typeof(InvalidStateTransitionException))]
     public void TransitionTo_WhenNotDeliveredAndAnyAction_ShouldThrowInvalidStateTransitionException()
     {
         var order = new Order();
         order.TransitionTo(OrderAction.Prepare);
         order.TransitionTo(OrderAction.Dispatch);
         order.TransitionTo(OrderAction.NotDeliver);
-        order.TransitionTo(OrderAction.Deliver);
+
+        var ex = Assert.ThrowsException<InvalidStateTransitionException>(
+            () => order.TransitionTo(OrderAction.Deliver));
+
+        Assert.AreEqual("Invalid action 'Deliver' from state 'NotDelivered'", ex.Message);
     }
 
     [TestMethod]
-    [ExpectedException(typeof(InvalidOperationException))]
     public void TransitionTo_WhenUnknownStatus_ShouldThrowInvalidOperationException()
     {
         var order = new Order();
         order.Status = (OrderStatus)999;
-        order.TransitionTo(OrderAction.Prepare);
+
+        var ex = Assert.ThrowsException<InvalidOperationException>(
+            () => order.TransitionTo(OrderAction.Prepare));
+
+        Assert.AreEqual("Unknown status: 999", ex.Message);
     }
 
     [TestMethod]
@@ -146,11 +167,14 @@ public class OrderStateTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(InvalidStateTransitionException))]
     public void TransitionTo_WhenDelayedAndInvalidAction_ShouldThrowInvalidStateTransitionException()
     {
         var order = new Order();
         order.TransitionTo(OrderAction.Delay);
-        order.TransitionTo(OrderAction.Dispatch);
+
+        var ex = Assert.ThrowsException<InvalidStateTransitionException>(
+            () => order.TransitionTo(OrderAction.Dispatch));
+
+        Assert.AreEqual("Invalid action 'Dispatch' from state 'Delayed'", ex.Message);
     }
 }

@@ -100,10 +100,12 @@ public class RepositoryTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(EntityNotFoundException))]
     public void Get_WhenEntityDoesNotExist_ShouldThrowException()
     {
-        _repository.Get(e => e.Name == "NonExisting");
+        var ex = Assert.ThrowsException<EntityNotFoundException>(
+            () => _repository.Get(e => e.Name == "NonExisting"));
+
+        Assert.AreEqual("Entity TestEntity not found", ex.Message);
     }
 
     [TestMethod]

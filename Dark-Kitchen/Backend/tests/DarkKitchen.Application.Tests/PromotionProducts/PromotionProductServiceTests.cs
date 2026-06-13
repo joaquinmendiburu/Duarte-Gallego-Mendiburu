@@ -67,7 +67,9 @@ public class PromotionProductServiceTests
         var response = await _service.AssociateAsync(request);
 
         Assert.AreEqual(expectedResponse, response);
-        _promotionProductRepositoryMock.Verify(r => r.Add(It.IsAny<PromotionProduct>()), Times.Once);
+        _promotionProductRepositoryMock.Verify(r => r.Add(It.Is<PromotionProduct>(pp =>
+            pp.PromotionId == promotionId
+            && pp.ProductId == productId)), Times.Once);
     }
 
     [TestMethod]

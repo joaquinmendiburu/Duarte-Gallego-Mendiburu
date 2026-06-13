@@ -6,11 +6,9 @@ namespace DarkKitchen.Application.Services.Importers;
 
 public class ImporterService(IProductImporterLoader loader) : IImporterService
 {
-    private readonly IProductImporterLoader _loader = loader;
-
     public IEnumerable<ImporterResponse> GetImporters()
     {
-        return _loader.GetImporters().Select(importer => new ImporterResponse
+        return loader.GetImporters().Select(importer => new ImporterResponse
         {
             DllName = importer.DllName,
             Name = importer.Name,

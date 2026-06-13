@@ -1,0 +1,91 @@
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <h1 class="text-2xl font-bold text-gray-800">Top 5 products report</h1>
+  </div>
+
+  <div class="bg-white rounded-xl shadow-sm p-4 flex flex-wrap gap-3 items-end">
+    <div>
+      <label class="block text-sm font-medium text-gray-700 mb-1">Date from</label>
+      <input
+        type="date"
+        [formControl]="$any(filterForm.get('dateFrom'))"
+        (keydown)="onKeyEnter($event)"
+        class="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
+      />
+      @if (dateFrom.invalid && dateFrom.touched) {
+        <p class="mt-1 text-xs text-red-500">Date from is required</p>
+      }
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-gray-700 mb-1">Date to</label>
+      <input
+        type="date"
+        [formControl]="$any(filterForm.get('dateTo'))"
+        (keydown)="onKeyEnter($event)"
+        class="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
+      />
+      @if (dateTo.invalid && dateTo.touched) {
+        <p class="mt-1 text-xs text-red-500">Date to is required</p>
+      }
+      @if (dateTo.valid && filterForm.errors?.['dateRange'] && (dateTo.touched || dateFrom.touched)) {
+        <p class="mt-1 text-xs text-red-500">Date to must be greater than or equal to date from</p>
+      }
+    </div>
+    <button
+      (click)="search()"
+      class="px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-md hover:bg-gray-700 transition-colors"
+    >
+      Search
+    </button>
+  </div>
+
+  @if (errorMessage) {
+    <div class="px-4 py-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-md">
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (isLoading) {
+    <p class="text-sm text-gray-500">Loading report...</p>
+  } @else if (hasSearched) {
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="bg-gray-100 text-gray-600 text-left">
+            <th class="px-4 py-3 font-medium">Code</th>
+            <th class="px-4 py-3 font-medium">Name</th>
+            <th class="px-4 py-3 font-medium">Quantity</th>
+            <th class="px-4 py-3 font-medium">Images</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (products.length === 0) {
+            <tr>
+              <td colspan="4" class="px-4 py-6 text-center text-gray-400">No products found.</td>
+            </tr>
+          }
+          @for (product of products; track product.id) {
+            <tr class="border-t border-gray-100 hover:bg-gray-50">
+              <td class="px-4 py-3 text-gray-800">{{ product.code }}</td>
+              <td class="px-4 py-3 text-gray-800">{{ product.name }}</td>
+              <td class="px-4 py-3 text-gray-600">{{ product.totalQuantity }}</td>
+              <td class="px-4 py-3 text-gray-600">
+                @if (product.imageUrls.length === 0) {
+                  <span class="text-gray-400">No images</span>
+                } @else {
+                  @for (url of product.imageUrls; track url; let i = $index) {
+                    <span class="block text-gray-400 break-all">
+                      {{ i + 1 }}: {{ url }}
+                    </span>
+                  }
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p class="text-sm text-gray-500">Select a date range and click on Search to view the Top 5 products report.</p>
+  }
+</div>

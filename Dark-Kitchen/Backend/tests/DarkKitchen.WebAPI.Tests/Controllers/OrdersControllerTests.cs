@@ -67,7 +67,7 @@ public class OrdersControllerTests
 
         await _controller.CreateOrder(_validRequest);
 
-        _orderServiceMock.Verify(s => s.CreateOrder(It.IsAny<CreateOrderRequest>(), clientId), Times.Once);
+        _orderServiceMock.Verify(s => s.CreateOrder(_validRequest, clientId), Times.Once);
     }
 
     [TestMethod]

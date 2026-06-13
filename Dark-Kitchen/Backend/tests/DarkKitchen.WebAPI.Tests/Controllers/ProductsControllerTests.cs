@@ -176,4 +176,31 @@ public class ProductsControllerTests
 
         Assert.AreEqual(expectedProduct, result!.Value);
     }
+
+    [TestMethod]
+    public async Task ImportProducts_WhenImagesProvided_ShouldMapImagesToRequest()
+    {
+        var dataFileMock = new Mock<IFormFile>();
+        dataFileMock.Setup(f => f.OpenReadStream()).Returns(new MemoryStream());
+
+        var imageMock = new Mock<IFormFile>();
+        imageMock.Setup(f => f.FileName).Returns("burger.jpg");
+        imageMock.Setup(f => f.OpenReadStream()).Returns(new MemoryStream());
+
+        _productServiceMock
+            .Setup(s => s.ImportProductsAsync(
+                It.Is<ImportProductsRequest>(r => r.Images.Count == 1 && r.Images.ContainsKey("burger.jpg")),
+                It.IsAny<User>()))
+            .ReturnsAsync([]);
+
+        var result = await _controller.ImportProducts(
+            importerName: "DarkKitchen.SampleImporter.dll",
+            dataFile: dataFileMock.Object,
+            images: [imageMock.Object]);
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        _productServiceMock.Verify(s => s.ImportProductsAsync(
+            It.Is<ImportProductsRequest>(r => r.Images.Count == 1 && r.Images.ContainsKey("burger.jpg")),
+            It.IsAny<User>()), Times.Once);
+    }
 }

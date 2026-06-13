@@ -9,6 +9,7 @@ public interface ISessionService
 {
     User? GetUserByToken(Guid token);
     LoginResponse Login(LoginRequest request);
+    LoginResponse GetSession(Guid sessionId, Guid token);
     void Logout(Guid token);
     bool HasPermission(Roles role, string permission);
 }

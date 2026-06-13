@@ -2,8 +2,9 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { authGuard } from '../guards/auth.guard';
 import { noAuthGuard } from '../guards/no-auth.guard';
-import { LoginComponent } from './pages/login/login.component';
+import { roleGuard } from '../guards/role.guard';
 import { BaseComponent } from './components/base/base.component';
+import { LoginComponent } from './pages/login/login.component';
 
 const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -15,13 +16,18 @@ const routes: Routes = [
     canActivate: [authGuard],
     children: [
       { path: 'home', loadComponent: () => import('./pages/home/home.component').then(c => c.HomeComponent) },
-      { path: 'users', loadComponent: () => import('./pages/users/users.component').then(c => c.UsersComponent) },
-      { path: 'users/add', loadComponent: () => import('./pages/users/add-user/add-user.component').then(c => c.AddUserComponent) },
-      { path: 'users/edit/:id', loadComponent: () => import('./pages/users/edit-user/edit-user.component').then(c => c.EditUserComponent) },
-      { path: 'promotions', loadComponent: () => import('./pages/promotions/promotions.component').then(c => c.PromotionsComponent) },
-      { path: 'promotions/manage', loadComponent: () => import('./pages/promotions/manage-promotions.component').then(c => c.ManagePromotionsComponent) },
-      { path: 'promotions/manage/add', loadComponent: () => import('./pages/promotions/add-promotion/add-promotion.component').then(c => c.AddPromotionComponent) },
-      { path: 'promotions/manage/edit/:id', loadComponent: () => import('./pages/promotions/edit-promotion/edit-promotion.component').then(c => c.EditPromotionComponent) },
+      { path: 'users', canActivate: [roleGuard(['Admin'])], loadComponent: () => import('./pages/users/users.component').then(c => c.UsersComponent) },
+      { path: 'users/add', canActivate: [roleGuard(['Admin'])], loadComponent: () => import('./pages/users/add-user/add-user.component').then(c => c.AddUserComponent) },
+      { path: 'users/edit/:id', canActivate: [roleGuard(['Admin'])], loadComponent: () => import('./pages/users/edit-user/edit-user.component').then(c => c.EditUserComponent) },
+      { path: 'orders', canActivate: [roleGuard(['Admin', 'Dispatcher'])], loadComponent: () => import('./pages/orders/orders.component').then(c => c.OrdersComponent) },
+      { path: 'orders/detail/:id', canActivate: [roleGuard(['Admin', 'Dispatcher'])], loadComponent: () => import('./pages/orders/order-detail/order-detail.component').then(c => c.OrderDetailComponent) },
+      { path: 'my-orders', canActivate: [roleGuard(['Client'])], loadComponent: () => import('./pages/my-orders/my-orders.component').then(c => c.MyOrdersComponent) },
+      { path: 'promotions', canActivate: [roleGuard(['Admin', 'Client'])], loadComponent: () => import('./pages/promotions/promotions.component').then(c => c.PromotionsComponent) },
+      { path: 'promotions/manage', canActivate: [roleGuard(['Admin'])], loadComponent: () => import('./pages/promotions/manage-promotions.component').then(c => c.ManagePromotionsComponent) },
+      { path: 'promotions/manage/add', canActivate: [roleGuard(['Admin'])], loadComponent: () => import('./pages/promotions/add-promotion/add-promotion.component').then(c => c.AddPromotionComponent) },
+      { path: 'promotions/manage/edit/:id', canActivate: [roleGuard(['Admin'])], loadComponent: () => import('./pages/promotions/edit-promotion/edit-promotion.component').then(c => c.EditPromotionComponent) },
+      { path: 'reports/top-products', canActivate: [roleGuard(['Admin'])], loadComponent: () => import('./pages/reports/top-products-report.component').then(c => c.TopProductsReportComponent) },
+      { path: 'reports/sales', canActivate: [roleGuard(['Admin'])], loadComponent: () => import('./pages/reports/sales-report.component').then(c => c.SalesReportComponent) },
       { path: 'products', loadComponent: () => import('./pages/products/products.component').then(c => c.ProductsComponent) },
     ],
   },

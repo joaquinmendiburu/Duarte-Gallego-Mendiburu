@@ -15,10 +15,6 @@ public sealed class AuditLogService(
     IMapper mapper,
     IAuditLogValidator validator) : IAuditLogService
 {
-    private readonly IRepository<AuditLog> _auditLogRepository = auditLogRepository;
-    private readonly IMapper _mapper = mapper;
-    private readonly IAuditLogValidator _validator = validator;
-
     public void Log(AuditedEntity entity, Guid entityId, AuditAction action, string description, User user)
     {
         var log = new AuditLog
@@ -30,19 +26,19 @@ public sealed class AuditLogService(
             UserId = user.Id,
             UserEmail = user.Email,
         };
-        _auditLogRepository.Add(log);
+        auditLogRepository.Add(log);
     }
 
     public Task<List<AuditLogResponse>> GetAuditLogs(GetAuditLogsRequest request)
     {
-        _validator.ValidateForGet(request);
+        validator.ValidateForGet(request);
 
         var entity = Enum.Parse<AuditedEntity>(request.EntityName!, ignoreCase: true);
         var entityId = request.EntityId!.Value;
         var dateFrom = ParseUtc(request.DateFrom!);
         var dateTo = ParseUtc(request.DateTo!);
 
-        var logs = _auditLogRepository.GetAll(l =>
+        var logs = auditLogRepository.GetAll(l =>
             l.EntityName == entity
             && l.EntityId == entityId
             && l.Timestamp >= dateFrom
@@ -52,7 +48,7 @@ public sealed class AuditLogService(
             .OrderByDescending(l => l.Timestamp)
             .ToList();
 
-        return Task.FromResult(ordered.Select(_mapper.Map<AuditLogResponse>).ToList());
+        return Task.FromResult(ordered.Select(mapper.Map<AuditLogResponse>).ToList());
     }
 
     private static DateTime ParseUtc(string value)
