@@ -5,11 +5,12 @@ import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { ProductsService } from '../../../../core/products/products.service';
 import { ProductResponse } from '../../../../core/products/models/product-response.model';
+import { ErrorMessageComponent } from '../../../components/error-message/error-message.component';
 
 @Component({
   selector: 'app-edit-product',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, ErrorMessageComponent],
   templateUrl: './edit-product.component.html',
 })
 export class EditProductComponent implements OnInit, OnDestroy {

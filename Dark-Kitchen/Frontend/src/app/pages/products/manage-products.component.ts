@@ -4,11 +4,12 @@ import { ReactiveFormsModule,FormBuilder, FormGroup } from '@angular/forms';
 import { RouterModule, Router } from '@angular/router';
 import { ProductsService } from '../../../core/products/products.service';
 import { ProductResponse } from '../../../core/products/models/product-response.model';
+import { ErrorMessageComponent } from '../../components/error-message/error-message.component';
 
 @Component({
   selector: 'app-manage-products',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, ErrorMessageComponent],
   templateUrl: './manage-products.component.html',
 })
 export class ManageProductsComponent implements OnInit{

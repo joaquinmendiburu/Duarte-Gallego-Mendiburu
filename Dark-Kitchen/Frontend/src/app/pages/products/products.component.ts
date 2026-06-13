@@ -5,11 +5,12 @@ import { RouterModule } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { ProductsService } from '../../../core/products/products.service';
 import { ProductResponse } from '../../../core/products/models/product-response.model';
+import { ErrorMessageComponent } from '../../components/error-message/error-message.component';
 
 @Component({
   selector: 'app-products',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, ErrorMessageComponent],
   templateUrl: './products.component.html',
 })
 export class ProductsComponent implements OnInit, OnDestroy {

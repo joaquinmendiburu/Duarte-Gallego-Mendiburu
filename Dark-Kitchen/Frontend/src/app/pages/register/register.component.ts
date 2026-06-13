@@ -4,6 +4,7 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractContro
 import { Router, RouterModule } from '@angular/router';
 import { ClientsService } from '../../../core/clients/clients.service';
 import { SessionService } from '../../../core/session/session.service';
+import { ErrorMessageComponent } from '../../components/error-message/error-message.component';
 
 function noWhitespaceValidator(control: AbstractControl): ValidationErrors | null {
   return control.value?.trim() === '' ? { whitespace: true } : null;
@@ -31,7 +32,7 @@ function uruguayPhoneValidator(group: AbstractControl): ValidationErrors | null 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, ErrorMessageComponent],
   templateUrl: './register.component.html',
 })
 export class RegisterComponent {

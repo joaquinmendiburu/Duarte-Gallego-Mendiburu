@@ -8,6 +8,7 @@ import { ProductsService } from '../../../../core/products/products.service';
 import { PromotionResponse } from '../../../../core/promotions/models/promotion-response.model';
 import { ProductSummaryResponse } from '../../../../core/products/models/product-summary-response.model';
 import { ProductResponse } from '../../../../core/products/models/product-response.model';
+import { ErrorMessageComponent } from '../../../components/error-message/error-message.component';
 
 function noWhitespaceValidator(control: AbstractControl): ValidationErrors | null {
   const value: string = control.value ?? '';
@@ -26,7 +27,7 @@ function dateRangeValidator(group: AbstractControl): ValidationErrors | null {
 @Component({
   selector: 'app-edit-promotion',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, ErrorMessageComponent],
   templateUrl: './edit-promotion.component.html',
 })
 export class EditPromotionComponent implements OnInit {
