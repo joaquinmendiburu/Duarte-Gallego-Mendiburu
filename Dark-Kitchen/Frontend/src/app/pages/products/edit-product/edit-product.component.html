@@ -1,0 +1,169 @@
+<div class="max-w-2xl mx-auto">
+  <div class="bg-white rounded-xl shadow-md p-8">
+    <h1 class="text-2xl font-bold text-gray-800 mb-6">Edit product</h1>
+
+    @if (errorMessage) {
+      <div class="mb-6 px-4 py-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-md">
+        {{ errorMessage }}
+      </div>
+    }
+
+    <div class="grid grid-cols-2 gap-4">
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Code</label>
+        <input
+          type="text"
+          [formControl]="$any(form.get('code'))"
+          class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
+        />
+        @if (code.invalid && code.touched) {
+          <p class="mt-1 text-xs text-red-500">Code is required</p>
+        }
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Name</label>
+        <input
+          type="text"
+          [formControl]="$any(form.get('name'))"
+          class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
+        />
+        @if (name.invalid && name.touched) {
+          <p class="mt-1 text-xs text-red-500">Name is required</p>
+        }
+      </div>
+
+      <div class="col-span-2">
+        <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+        <textarea
+          [formControl]="$any(form.get('description'))"
+          rows="3"
+          class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-400 resize-none"
+        ></textarea>
+        @if (description.invalid && description.touched) {
+          <p class="mt-1 text-xs text-red-500">Description is required</p>
+        }
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+        <input
+          type="text"
+          [formControl]="$any(form.get('category'))"
+          class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
+        />
+        @if (category.invalid && category.touched) {
+          <p class="mt-1 text-xs text-red-500">Category is required</p>
+        }
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Product line</label>
+        <input
+          type="text"
+          [formControl]="$any(form.get('productLine'))"
+          class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
+        />
+        @if (productLine.invalid && productLine.touched) {
+          <p class="mt-1 text-xs text-red-500">Product line is required</p>
+        }
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Price</label>
+        <input
+          type="number"
+          [formControl]="$any(form.get('price'))"
+          class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-400 appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+          min="0.01"
+          step="0.01"
+        />
+        @if (price.invalid && price.touched) {
+          <p class="mt-1 text-xs text-red-500">Price must be greater than 0</p>
+        }
+      </div>
+
+      <div class="flex items-center gap-2 self-end pb-2">
+        <input
+          type="checkbox"
+          id="isActive"
+          [formControl]="$any(form.get('isActive'))"
+          class="h-4 w-4 rounded border-gray-300"
+        />
+        <label for="isActive" class="text-sm font-medium text-gray-700">Active</label>
+      </div>
+
+      <div class="col-span-2">
+        <label class="block text-sm font-medium text-gray-700 mb-1">Add images</label>
+        <input
+          type="file"
+          multiple
+          accept="image/*"
+          (change)="onImagesChange($event)"
+          class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-gray-900 file:text-white hover:file:bg-gray-700"
+        />
+        @if (images.length) {
+          <ul class="mt-2 space-y-1">
+            @for (image of images; track image.name) {
+              <li class="text-xs text-gray-500">{{ image.name }}</li>
+            }
+          </ul>
+        }
+      </div>
+    </div>
+
+    <div class="relative bg-gray-100 h-64 rounded-xl flex items-center justify-center overflow-hidden my-6">
+      @if (loadingImages) {
+        <div class="w-8 h-8 border-2 border-gray-300 border-t-gray-700 rounded-full animate-spin"></div>
+      } @else if (existingImages.length) {
+        <img
+          [src]="existingImages[currentImageIndex]"
+          class="h-full w-full object-cover"
+        />
+        @if (existingImages.length > 1) {
+          <button
+            type="button"
+            (click)="prevImage()"
+            [disabled]="currentImageIndex === 0"
+            class="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white rounded-full w-8 h-8 flex items-center justify-center shadow disabled:opacity-30"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            (click)="nextImage()"
+            [disabled]="currentImageIndex === existingImages.length - 1"
+            class="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white rounded-full w-8 h-8 flex items-center justify-center shadow disabled:opacity-30"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        }
+      } @else {
+        <span class="text-gray-400 text-sm">No images</span>
+      }
+    </div>
+
+    <div class="flex justify-end gap-3 mt-8">
+      <button
+        type="button"
+        (click)="cancel()"
+        class="px-4 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        (click)="submit()"
+        [disabled]="isLoading"
+        class="px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-md hover:bg-gray-700 disabled:opacity-50 transition-colors"
+      >
+        {{ isLoading ? 'Saving...' : 'Save' }}
+      </button>
+    </div>
+  </div>
+</div>
