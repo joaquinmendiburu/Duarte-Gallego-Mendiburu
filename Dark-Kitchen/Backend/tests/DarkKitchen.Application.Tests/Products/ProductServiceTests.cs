@@ -472,6 +472,28 @@ public class ProductServiceTests
     }
 
     [TestMethod]
+    public async Task UpdateProduct_WhenMoreThanThreeImages_ShouldThrowValidationException()
+    {
+        var productId = Guid.NewGuid();
+        var existingProduct = new Product { Id = productId, Code = "BURG001" };
+        IReadOnlyList<Stream> fourStreams = [new MemoryStream(), new MemoryStream(), new MemoryStream(), new MemoryStream()];
+
+        _productRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(existingProduct);
+
+        _productRepositoryMock
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<Product, bool>>>()))
+            .Returns(false);
+
+        await Assert.ThrowsExceptionAsync<ValidationException>(
+            () => _service.UpdateProduct(productId, new UpdateProductRequest { Code = "BURG001" }, fourStreams, _currentUser));
+
+        _imageStorageMock.Verify(s => s.DeleteAll(It.IsAny<Guid>()), Times.Never);
+        _productImageRepositoryMock.Verify(r => r.Add(It.IsAny<ProductImage>()), Times.Never);
+    }
+
+    [TestMethod]
     public async Task UpdateProduct_WhenNoImagesProvided_ShouldNotReplaceImages()
     {
         var productId = Guid.NewGuid();

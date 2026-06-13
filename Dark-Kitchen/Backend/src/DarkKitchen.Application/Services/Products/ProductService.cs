@@ -127,7 +127,12 @@ public class ProductService(
         var imagesReplaced = imageStreams != null && imageStreams.Count > 0;
         if(imagesReplaced)
         {
-            await ReplaceImages(id, imageStreams!);
+            if(imageStreams!.Count > 3)
+            {
+                throw new ValidationException("images", "A maximum of 3 images are allowed");
+            }
+
+            await ReplaceImages(id, imageStreams);
         }
 
         productRepository.Update(product);
