@@ -32,6 +32,7 @@ const routes: Routes = [
       { path: 'products/manage', canActivate: [roleGuard(['Admin'])], loadComponent: () => import('./pages/products/manage-products.component').then(c => c.ManageProductsComponent) },
       { path: 'products/manage/add', canActivate: [roleGuard(['Admin'])], loadComponent: () => import('./pages/products/add-product/add-product.component').then(c => c.AddProductComponent)},
       { path: 'products/manage/edit/:id', canActivate: [roleGuard(['Admin'])], loadComponent: () => import('./pages/products/edit-product/edit-product.component').then(c => c.EditProductComponent)},
+      { path: 'products/import', canActivate: [roleGuard(['Admin'])], loadComponent: () => import('./pages/products/import-products.component').then(c => c.ImportProductsComponent) },
       { path: 'audit-logs', canActivate: [roleGuard(['Admin'])], loadComponent: () => import('./pages/audit-logs/audit-logs.component').then(c => c.AuditLogsComponent) },
     ],
   },

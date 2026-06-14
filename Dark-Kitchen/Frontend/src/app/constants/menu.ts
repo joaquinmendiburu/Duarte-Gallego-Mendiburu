@@ -11,6 +11,7 @@ export const MENU: MenuItem[] = [
     subItems: [
       { label: 'View products', link: '/products', roles: ['Admin', 'Client'] },
       { label: 'Management', link: '/products/manage', roles: ['Admin'] },
+      { label: 'Import products', link: '/products/import', roles: ['Admin'] },
     ],
   },
   {
