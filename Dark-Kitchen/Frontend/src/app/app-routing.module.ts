@@ -1,9 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { authGuard } from '../guards/auth.guard';
-import { noAuthGuard } from '../guards/no-auth.guard';
-import { roleGuard } from '../guards/role.guard';
 import { BaseComponent } from './components/base/base.component';
+import { authGuard, noAuthGuard, roleGuard } from './guards';
 import { LoginComponent } from './pages/login/login.component';
 
 const routes: Routes = [
