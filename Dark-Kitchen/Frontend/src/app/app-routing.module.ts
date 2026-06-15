@@ -21,6 +21,7 @@ const routes: Routes = [
       { path: 'users/edit/:id', canActivate: [roleGuard(['Admin'])], loadComponent: () => import('./pages/users/edit-user/edit-user.component').then(c => c.EditUserComponent) },
       { path: 'orders', canActivate: [roleGuard(['Admin', 'Dispatcher'])], loadComponent: () => import('./pages/orders/orders.component').then(c => c.OrdersComponent) },
       { path: 'orders/detail/:id', canActivate: [roleGuard(['Admin', 'Dispatcher'])], loadComponent: () => import('./pages/orders/order-detail/order-detail.component').then(c => c.OrderDetailComponent) },
+      { path: 'delivery-types', canActivate: [roleGuard(['Admin'])], loadComponent: () => import('./pages/delivery-types/delivery-types.component').then(c => c.DeliveryTypesComponent) },
       { path: 'my-orders', canActivate: [roleGuard(['Client'])], loadComponent: () => import('./pages/my-orders/my-orders.component').then(c => c.MyOrdersComponent) },
       { path: 'cart', canActivate: [roleGuard(['Client'])], loadComponent: () => import('./pages/cart/cart.component').then(c => c.CartComponent) },
       { path: 'promotions', canActivate: [roleGuard(['Admin', 'Client'])], loadComponent: () => import('./pages/promotions/promotions.component').then(c => c.PromotionsComponent) },

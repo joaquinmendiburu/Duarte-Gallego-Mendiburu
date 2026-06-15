@@ -1,0 +1,52 @@
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <h1 class="text-2xl font-bold text-gray-800">Delivery types</h1>
+    <a
+      routerLink="/delivery-types/add"
+      class="px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-md hover:bg-gray-700 transition-colors"
+    >
+      Add delivery type
+    </a>
+  </div>
+
+  <app-error-message [message]="errorMessage" />
+
+  @if (isLoading) {
+    <p class="text-sm text-gray-500">Loading delivery types...</p>
+  } @else {
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="bg-gray-100 text-gray-600 text-left">
+            <th class="px-4 py-3 font-medium">Name</th>
+            <th class="px-4 py-3 font-medium">Shipping cost</th>
+            <th class="px-4 py-3 font-medium">Active</th>
+            <th class="px-4 py-3 font-medium">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (deliveryTypes.length === 0) {
+            <tr>
+              <td colspan="4" class="px-4 py-6 text-center text-gray-400">No delivery types found.</td>
+            </tr>
+          }
+          @for (deliveryType of deliveryTypes; track deliveryType.id) {
+            <tr class="border-t border-gray-100 hover:bg-gray-50">
+              <td class="px-4 py-3 text-gray-800">{{ deliveryType.name }}</td>
+              <td class="px-4 py-3 text-gray-600">$ {{ deliveryType.shippingCost | number:'1.2-2' }}</td>
+              <td class="px-4 py-3 text-gray-600">{{ deliveryType.isActive ? 'Yes' : 'No' }}</td>
+              <td class="px-4 py-3 flex gap-2">
+                <button
+                  (click)="editDeliveryType(deliveryType)"
+                  class="px-3 py-1 bg-gray-900 text-white text-xs font-medium rounded-md hover:bg-gray-700 transition-colors"
+                >
+                  Edit
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
