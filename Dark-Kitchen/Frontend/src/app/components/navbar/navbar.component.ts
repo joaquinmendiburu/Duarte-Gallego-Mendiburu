@@ -1,7 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { SessionService } from '../../../core/session/session.service';
+import { CartService } from '../../../ui-state/cart.service';
 
 @Component({
   selector: 'app-navbar',
@@ -9,21 +11,39 @@ import { SessionService } from '../../../core/session/session.service';
   imports: [CommonModule],
   templateUrl: './navbar.component.html',
 })
-export class NavbarComponent implements OnInit {
+export class NavbarComponent implements OnInit, OnDestroy {
   dropdownOpen = false;
   role: string | null = null;
+  isClient = false;
+  cartItemCount = 0;
+  private _cartSub?: Subscription;
 
   constructor(
     private readonly _sessionService: SessionService,
-    private readonly _router: Router
+    private readonly _router: Router,
+    private readonly _cartService: CartService
   ) {}
 
   ngOnInit(): void {
     this.role = this._sessionService.currentRole;
+    this.isClient = this.role === 'Client';
+    if (this.isClient) {
+      this._cartSub = this._cartService.items$.subscribe(map => {
+        this.cartItemCount = Array.from(map.values()).reduce((acc, i) => acc + i.quantity, 0);
+      });
+    }
+  }
+
+  ngOnDestroy(): void {
+    this._cartSub?.unsubscribe();
   }
 
   toggleDropdown(): void {
     this.dropdownOpen = !this.dropdownOpen;
+  }
+
+  openCart(): void {
+    this._router.navigate(['/cart']);
   }
 
   logout(): void {

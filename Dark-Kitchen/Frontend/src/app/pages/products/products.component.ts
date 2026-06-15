@@ -2,10 +2,12 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { forkJoin } from 'rxjs';
+import { forkJoin, Subscription } from 'rxjs';
 import { ProductsService } from '../../../core/products/products.service';
 import { ProductResponse } from '../../../core/products/models/product-response.model';
 import { ErrorMessageComponent } from '../../components/error-message/error-message.component';
+import { CartService, CartItem } from '../../../ui-state/cart.service';
+import { SessionService } from '../../../core/session/session.service';
 
 @Component({
   selector: 'app-products',
@@ -27,9 +29,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
   loadingModalImages = false;
   currentImageIndex = 0;
 
+  isClient = false;
+  cartItemsMap: Map<string, CartItem> = new Map();
+  private _cartSub?: Subscription;
+
   constructor(
     private readonly _productsService: ProductsService,
-    private readonly _fb: FormBuilder
+    private readonly _fb: FormBuilder,
+    private readonly _cartService: CartService,
+    private readonly _sessionService: SessionService
   ) {
     this.filterForm = this._fb.group({
       name: [''],
@@ -40,11 +48,19 @@ export class ProductsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.isClient = this._sessionService.currentRole === 'Client';
+    if (this.isClient) {
+      this._cartService.reload();
+      this._cartSub = this._cartService.items$.subscribe(map => {
+        this.cartItemsMap = map;
+      });
+    }
     this.loadAllProducts();
   }
 
   ngOnDestroy(): void {
     Object.values(this.productImages).flat().forEach(url => URL.revokeObjectURL(url));
+    this._cartSub?.unsubscribe();
   }
 
   loadAllProducts(): void {
@@ -142,6 +158,26 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   prevImage(): void {
     if (this.currentImageIndex > 0) this.currentImageIndex--;
+  }
+
+  addToCart(product: ProductResponse): void {
+    this._cartService.add(product);
+  }
+
+  increaseCart(product: ProductResponse): void {
+    this._cartService.increase(product.code);
+  }
+
+  decreaseCart(product: ProductResponse): void {
+    this._cartService.decrease(product.code);
+  }
+
+  removeFromCart(product: ProductResponse): void {
+    this._cartService.remove(product.code);
+  }
+
+  getCartQty(product: ProductResponse): number {
+    return this.cartItemsMap.get(product.code)?.quantity ?? 0;
   }
 
   search(): void {
