@@ -102,6 +102,18 @@ export class CartComponent implements OnInit, OnDestroy {
     this._cartService.clear();
   }
 
+  increaseItem(productCode: string): void {
+    this._cartService.increase(productCode);
+  }
+
+  decreaseItem(productCode: string): void {
+    this._cartService.decrease(productCode);
+  }
+
+  removeItem(productCode: string): void {
+    this._cartService.remove(productCode);
+  }
+
   placeOrder(): void {
     if (!this.canPlaceOrder) return;
     this.isPlacingOrder = true;
