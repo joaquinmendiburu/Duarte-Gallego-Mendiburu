@@ -50,8 +50,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.isClient = this._sessionService.currentRole === 'Client';
     if (this.isClient) {
-      this._cartService.reload();
-      this._cartSub = this._cartService.items$.subscribe(map => {
+      this._cartSub = this._cartService.userCart$.subscribe(map => {
         this.cartItemsMap = map;
       });
     }

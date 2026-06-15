@@ -28,7 +28,8 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.role = this._sessionService.currentRole;
     this.isClient = this.role === 'Client';
     if (this.isClient) {
-      this._cartSub = this._cartService.items$.subscribe(map => {
+      this._cartService.reload();
+      this._cartSub = this._cartService.userCart$.subscribe(map => {
         this.cartItemCount = Array.from(map.values()).reduce((acc, i) => acc + i.quantity, 0);
       });
     }

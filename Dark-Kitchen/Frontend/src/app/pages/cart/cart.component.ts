@@ -39,8 +39,7 @@ export class CartComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this._cartService.reload();
-    this._cartSub = this._cartService.items$.subscribe(map => {
+    this._cartSub = this._cartService.userCart$.subscribe(map => {
       this.cartItems = Array.from(map.values());
     });
     const today = new Date().toISOString().split('T')[0];

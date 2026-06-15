@@ -10,12 +10,12 @@ export interface CartItem {
 
 @Injectable({ providedIn: 'root' })
 export class CartService {
-  private readonly _items$ = new BehaviorSubject<Map<string, CartItem>>(new Map());
+  private readonly _userCart$ = new BehaviorSubject<Map<string, CartItem>>(new Map());
 
-  readonly items$ = this._items$.asObservable();
+  readonly userCart$ = this._userCart$.asObservable();
 
   constructor(private readonly _sessionService: SessionService) {
-    this._items$.next(this._loadFromStorage());
+    this._userCart$.next(this._loadFromStorage());
   }
 
   private _storageKey(): string | null {
@@ -43,19 +43,19 @@ export class CartService {
   }
 
   private _emit(items: Map<string, CartItem>): void {
-    this._items$.next(items);
+    this._userCart$.next(items);
     this._persist(items);
   }
 
   add(product: ProductResponse): void {
-    const items = new Map(this._items$.value);
+    const items = new Map(this._userCart$.value);
     const existing = items.get(product.code);
     items.set(product.code, { product, quantity: (existing?.quantity ?? 0) + 1 });
     this._emit(items);
   }
 
   increase(productCode: string): void {
-    const items = new Map(this._items$.value);
+    const items = new Map(this._userCart$.value);
     const item = items.get(productCode);
     if (!item) return;
     items.set(productCode, { ...item, quantity: item.quantity + 1 });
@@ -63,7 +63,7 @@ export class CartService {
   }
 
   decrease(productCode: string): void {
-    const items = new Map(this._items$.value);
+    const items = new Map(this._userCart$.value);
     const item = items.get(productCode);
     if (!item) return;
     if (item.quantity === 1) {
@@ -75,7 +75,7 @@ export class CartService {
   }
 
   remove(productCode: string): void {
-    const items = new Map(this._items$.value);
+    const items = new Map(this._userCart$.value);
     items.delete(productCode);
     this._emit(items);
   }
@@ -85,22 +85,22 @@ export class CartService {
   }
 
   getQuantity(productCode: string): number {
-    return this._items$.value.get(productCode)?.quantity ?? 0;
+    return this._userCart$.value.get(productCode)?.quantity ?? 0;
   }
 
   getItemCount(): number {
     let count = 0;
-    this._items$.value.forEach(item => (count += item.quantity));
+    this._userCart$.value.forEach(item => (count += item.quantity));
     return count;
   }
 
   getSubtotal(): number {
     let total = 0;
-    this._items$.value.forEach(item => (total += item.product.price * item.quantity));
+    this._userCart$.value.forEach(item => (total += item.product.price * item.quantity));
     return total;
   }
 
   reload(): void {
-    this._items$.next(this._loadFromStorage());
+    this._userCart$.next(this._loadFromStorage());
   }
 }
