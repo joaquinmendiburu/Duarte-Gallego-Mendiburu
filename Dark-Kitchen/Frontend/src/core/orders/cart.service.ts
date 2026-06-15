@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { ProductResponse } from '../core/products/models/product-response.model';
-import { SessionService } from '../core/session/session.service';
+import { ProductResponse } from '../products/models/product-response.model';
+import { SessionService } from '../session/session.service';
 
 export interface CartItem {
   product: ProductResponse;
@@ -27,7 +27,7 @@ export class CartService {
     try {
       const key = this._storageKey();
       if (!key) return new Map();
-      const raw = localStorage.getItem(key);
+      const raw = this._sessionService.getStoredItem(key);
       if (!raw) return new Map();
       const entries: [string, CartItem][] = JSON.parse(raw);
       return new Map(entries);
@@ -39,7 +39,7 @@ export class CartService {
   private _persist(items: Map<string, CartItem>): void {
     const key = this._storageKey();
     if (!key) return;
-    localStorage.setItem(key, JSON.stringify(Array.from(items.entries())));
+    this._sessionService.setStoredItem(key, JSON.stringify(Array.from(items.entries())));
   }
 
   private _emit(items: Map<string, CartItem>): void {
