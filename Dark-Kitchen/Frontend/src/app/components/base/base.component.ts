@@ -21,7 +21,7 @@ export class BaseComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this._sessionSub = this._sessionService.sessionInvalidated$.subscribe(() => {
-      this._sessionService.invalidateSession();
+      this._sessionService.clearSession();
       this._router.navigate(['/login']);
     });
   }

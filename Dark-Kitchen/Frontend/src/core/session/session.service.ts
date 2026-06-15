@@ -93,10 +93,6 @@ export class SessionService {
     this._token$.next(null);
   }
 
-  invalidateSession(): void {
-    this._token$.next(null);
-  }
-
   private persistSession(response: LoginResponse): void {
     localStorage.setItem(STORAGE_KEYS.token, response.token);
     localStorage.setItem(STORAGE_KEYS.sessionId, response.id);
