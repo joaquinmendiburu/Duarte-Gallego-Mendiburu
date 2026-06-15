@@ -45,7 +45,7 @@ export class CartComponent implements OnInit, OnDestroy {
     const today = new Date().toISOString().split('T')[0];
     this._deliveryTypesService.getDeliveryTypes().subscribe({
       next: (types) => { this.deliveryTypes = types.filter(t => t.isActive); },
-      error: () => { this.pageErrorMessage = 'No se pudieron cargar los tipos de entrega.'; }
+      error: () => { this.pageErrorMessage = 'Failed to load delivery types.'; }
     });
     this._promotionsService.getPromotions({ date: today, includeAll: false }).subscribe({
       next: (promotions) => { this.promotions = promotions; },
