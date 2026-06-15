@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { PromotionsService } from '../../../core/promotions/promotions.service';
 import { PromotionResponse } from '../../../core/promotions/models/promotion-response.model';
 import { ErrorMessageComponent } from '../../components/error-message/error-message.component';
@@ -12,11 +13,12 @@ import { ErrorMessageComponent } from '../../components/error-message/error-mess
   imports: [CommonModule, ReactiveFormsModule, RouterModule, ErrorMessageComponent],
   templateUrl: './manage-promotions.component.html',
 })
-export class ManagePromotionsComponent implements OnInit {
+export class ManagePromotionsComponent implements OnInit, OnDestroy {
   promotions: PromotionResponse[] = [];
   isLoading = false;
   errorMessage: string | null = null;
   filterForm: FormGroup;
+  private _includeAllSub?: Subscription;
 
   constructor(
     private readonly _promotionsService: PromotionsService,
@@ -32,7 +34,7 @@ export class ManagePromotionsComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.filterForm.get('includeAll')!.valueChanges.subscribe((includeAll: boolean) => {
+    this._includeAllSub = this.filterForm.get('includeAll')!.valueChanges.subscribe((includeAll: boolean) => {
       const dateControl = this.filterForm.get('date')!;
       if (includeAll) {
         dateControl.reset({ value: '', disabled: true });
@@ -41,6 +43,10 @@ export class ManagePromotionsComponent implements OnInit {
       }
     });
     this.loadPromotions();
+  }
+
+  ngOnDestroy(): void {
+    this._includeAllSub?.unsubscribe();
   }
 
   loadPromotions(): void {
