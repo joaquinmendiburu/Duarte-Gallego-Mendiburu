@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable, of } from 'rxjs';
-import { catchError, map, tap } from 'rxjs/operators';
+import { BehaviorSubject, fromEvent, Observable, of } from 'rxjs';
+import { catchError, filter, map, tap } from 'rxjs/operators';
 import { LoginRequest } from './models/login-request.model';
 import { LoginResponse } from './models/login-response.model';
 import { SessionApiRepositoryService } from './session-api-repository.service';
@@ -21,6 +21,11 @@ export class SessionService {
   get token(): Observable<string | null> {
     return this._token$.asObservable();
   }
+
+  readonly sessionInvalidated$ = fromEvent<StorageEvent>(window, 'storage').pipe(
+    filter(event => event.key === STORAGE_KEYS.token && event.newValue === null),
+    map(() => void 0 as void)
+  );
 
   get currentToken(): string | null {
     return this._token$.value;
