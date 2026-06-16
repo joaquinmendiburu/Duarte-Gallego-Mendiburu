@@ -12,9 +12,9 @@ public static class DbInitializer
 
     private static readonly (string Name, decimal ShippingCost, string? LegacyName)[] DeliveryTypeSeeds =
     [
-        ("Envío express", 250m, "express"),
-        ("Envío en el día", 200m, null),
-        ("Envío día siguiente", 180m, "24hs"),
+        ("Express Delivery", 250m, "express"),
+        ("Same-Day Delivery", 200m, null),
+        ("Next-Day Delivery", 180m, "24hs"),
     ];
 
     public static async Task SeedAsync(DarkKitchenDbContext context)
