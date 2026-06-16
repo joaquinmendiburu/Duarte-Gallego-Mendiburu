@@ -1,0 +1,78 @@
+services:
+  darkkitchen-sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: darkkitchen-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "TuPasswordFuerte123!"
+      MSSQL_PID: "Developer"
+    ports:
+      - "1433:1433"
+    volumes:
+      - darkkitchen_sql_data:/var/opt/mssql
+    restart: unless-stopped
+    networks:
+      - darkkitchen-network
+    healthcheck:
+      test: >
+        /opt/mssql-tools18/bin/sqlcmd
+        -S localhost
+        -U sa
+        -P "TuPasswordFuerte123!"
+        -Q "SELECT 1"
+        -C
+        -b
+        -o /dev/null
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  darkkitchen-webapi:
+    build:
+      context: ./Backend
+      dockerfile: src/DarkKitchen.WebAPI/Dockerfile
+    container_name: darkkitchen-webapi
+    ports:
+      - "5000:8080"
+    depends_on:
+      darkkitchen-sqlserver:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Development"
+      ASPNETCORE_URLS: "http://+:8080"
+      ConnectionStrings__DefaultConnection: "Server=darkkitchen-sqlserver,1433;Database=DarkKitchenDb;User Id=sa;Password=TuPasswordFuerte123!;TrustServerCertificate=True;Encrypt=False"
+    restart: unless-stopped
+    networks:
+      - darkkitchen-network
+
+  darkkitchen-frontend:
+    build:
+      context: ./Frontend
+      dockerfile: Dockerfile
+    container_name: darkkitchen-frontend
+    ports:
+      - "8081:80"
+    depends_on:
+      - darkkitchen-webapi
+    restart: unless-stopped
+    networks:
+      - darkkitchen-network
+
+  darkkitchen-adminer:
+    image: adminer:latest
+    container_name: darkkitchen-adminer
+    ports:
+      - "8080:8080"
+    depends_on:
+      - darkkitchen-sqlserver
+    restart: unless-stopped
+    networks:
+      - darkkitchen-network
+
+volumes:
+  darkkitchen_sql_data:
+
+networks:
+  darkkitchen-network:
+    driver: bridge
