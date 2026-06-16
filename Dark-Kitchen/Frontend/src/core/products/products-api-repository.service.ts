@@ -2,7 +2,7 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { catchError, retry } from 'rxjs/operators';
-import { environment } from '../../environments/environment.development';
+import { environment } from '../../environments/environment';
 import { ApiRepository } from '../services/api-repository';
 import { SessionService } from '../session/session.service';
 import { CreateProductRequest, GetProductsRequest, ProductResponse, UpdateProductRequest } from './models';
