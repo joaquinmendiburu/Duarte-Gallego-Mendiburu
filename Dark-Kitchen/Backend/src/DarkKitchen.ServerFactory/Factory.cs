@@ -96,6 +96,7 @@ public static class Factory
     {
         using var scope = serviceProvider.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<DarkKitchenDbContext>();
+        await context.Database.MigrateAsync();
         await DbInitializer.SeedAsync(context);
     }
 }
