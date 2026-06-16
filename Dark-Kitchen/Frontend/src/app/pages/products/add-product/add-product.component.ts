@@ -1,9 +1,9 @@
-import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Component } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ProductsService } from '../../../../core/products/products.service';
-import { ErrorMessageComponent } from '../../../components/error-message/error-message.component';
+import { ErrorMessageComponent } from '../../../components';
 
 @Component({
   selector: 'app-add-product',

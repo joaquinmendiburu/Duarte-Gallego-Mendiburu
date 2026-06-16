@@ -25,7 +25,7 @@ public class DeliveryTypesControllerTests
         };
         _validRequest = new CreateDeliveryTypeRequest
         {
-            Name = "Envío nocturno",
+            Name = "Night Delivery",
             ShippingCost = 300m,
             IsActive = true,
         };
@@ -36,9 +36,9 @@ public class DeliveryTypesControllerTests
     {
         var expectedResponse = new List<DeliveryTypeResponse>
         {
-            new() { Id = Guid.NewGuid(), Name = "Envío express", ShippingCost = 250m, IsActive = true },
-            new() { Id = Guid.NewGuid(), Name = "Envío en el día", ShippingCost = 200m, IsActive = true },
-            new() { Id = Guid.NewGuid(), Name = "Envío día siguiente", ShippingCost = 180m, IsActive = true },
+            new() { Id = Guid.NewGuid(), Name = "Express Delivery", ShippingCost = 250m, IsActive = true },
+            new() { Id = Guid.NewGuid(), Name = "Same-Day Delivery", ShippingCost = 200m, IsActive = true },
+            new() { Id = Guid.NewGuid(), Name = "Next-Day Delivery", ShippingCost = 180m, IsActive = true },
         };
 
         _deliveryTypeServiceMock
@@ -59,7 +59,7 @@ public class DeliveryTypesControllerTests
         var expectedResponse = new DeliveryTypeResponse
         {
             Id = Guid.NewGuid(),
-            Name = "Envío nocturno",
+            Name = "Night Delivery",
             ShippingCost = 300m,
             IsActive = true,
         };
@@ -82,14 +82,14 @@ public class DeliveryTypesControllerTests
         var id = Guid.NewGuid();
         var request = new UpdateDeliveryTypeRequest
         {
-            Name = "Envío nocturno premium",
+            Name = "Premium Night Delivery",
             ShippingCost = 350m,
             IsActive = true,
         };
         var expectedResponse = new DeliveryTypeResponse
         {
             Id = id,
-            Name = "Envío nocturno premium",
+            Name = "Premium Night Delivery",
             ShippingCost = 350m,
             IsActive = true,
         };

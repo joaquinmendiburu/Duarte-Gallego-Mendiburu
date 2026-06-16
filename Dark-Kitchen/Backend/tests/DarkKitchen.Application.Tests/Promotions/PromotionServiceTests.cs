@@ -91,7 +91,7 @@ public class PromotionServiceTests
     {
         _validatorMock
             .Setup(v => v.ValidateForCreation(It.IsAny<CreatePromotionRequest>()))
-            .Throws(new ValidationException("name", "El campo name es requerido"));
+            .Throws(new ValidationException("name", "name is required"));
 
         await Assert.ThrowsExceptionAsync<ValidationException>(() =>
             _service.CreatePromotion(_validRequest, _currentUser));
@@ -180,7 +180,7 @@ public class PromotionServiceTests
 
         _validatorMock
             .Setup(v => v.ValidateForUpdate(It.IsAny<UpdatePromotionRequest>()))
-            .Throws(new ValidationException("name", "El campo name es requerido"));
+            .Throws(new ValidationException("name", "name is required"));
 
         await Assert.ThrowsExceptionAsync<ValidationException>(() =>
             _service.UpdatePromotion(id, new UpdatePromotionRequest(), _currentUser));
@@ -631,7 +631,7 @@ public class PromotionServiceTests
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
         var burgerProduct = new Product { Id = Guid.NewGuid(), Code = "BURG001", Name = "Combo Burger XL", ProductLine = "Combo burgers" };
-        var pastaProduct = new Product { Id = Guid.NewGuid(), Code = "PAST003", Name = "Pasta Bologne", ProductLine = "Pastas" };
+        var pastaProduct = new Product { Id = Guid.NewGuid(), Code = "PAST003", Name = "Bolognese Pasta", ProductLine = "Pasta" };
         var burgerPromo = new Promotion
         {
             Id = Guid.NewGuid(),
@@ -712,7 +712,7 @@ public class PromotionServiceTests
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
         var burgerProduct = new Product { Id = Guid.NewGuid(), Code = "BURG001", Name = "Combo Burger XL", ProductLine = "Combo burgers" };
-        var pastaProduct = new Product { Id = Guid.NewGuid(), Code = "PAST003", Name = "Pasta Bologne", ProductLine = "Pastas" };
+        var pastaProduct = new Product { Id = Guid.NewGuid(), Code = "PAST003", Name = "Bolognese Pasta", ProductLine = "Pasta" };
         var burgerPromo = new Promotion
         {
             Id = Guid.NewGuid(),
@@ -846,7 +846,7 @@ public class PromotionServiceTests
             Id = Guid.NewGuid(),
             Code = "BURG001",
             Name = "Mislabeled Pasta",
-            ProductLine = "Pastas",
+            ProductLine = "Pasta",
         };
         var mixedPromo = new Promotion
         {
@@ -884,7 +884,7 @@ public class PromotionServiceTests
     public async Task GetPromotions_WhenDateAndProductLineProvided_ShouldAndBothFilters()
     {
         var burgerJune = new Product { Id = Guid.NewGuid(), Code = "BURG001", Name = "Combo Burger XL", ProductLine = "Combo burgers" };
-        var pastaJune = new Product { Id = Guid.NewGuid(), Code = "PAST003", Name = "Pasta Bologne", ProductLine = "Pastas" };
+        var pastaJune = new Product { Id = Guid.NewGuid(), Code = "PAST003", Name = "Bolognese Pasta", ProductLine = "Pasta" };
         var burgerApril = new Product { Id = Guid.NewGuid(), Code = "BURG002", Name = "Combo Burger Mini", ProductLine = "Combo burgers" };
         var activeMatching = new Promotion
         {
@@ -898,7 +898,7 @@ public class PromotionServiceTests
         var activeWrongLine = new Promotion
         {
             Id = Guid.NewGuid(),
-            Name = "Active + Pastas",
+            Name = "Active + Pasta",
             ValidFrom = new DateOnly(2026, 6, 1),
             ValidTo = new DateOnly(2026, 6, 30),
             DiscountPercentage = 15m,
@@ -1014,7 +1014,7 @@ public class PromotionServiceTests
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
         var burgerProduct = new Product { Id = Guid.NewGuid(), Code = "BURG001", Name = "Combo Burger XL", ProductLine = "Combo burgers" };
-        var pastaProduct = new Product { Id = Guid.NewGuid(), Code = "PAST003", Name = "Pasta Bologne", ProductLine = "Pastas" };
+        var pastaProduct = new Product { Id = Guid.NewGuid(), Code = "PAST003", Name = "Bolognese Pasta", ProductLine = "Pasta" };
         var burgerPromo = new Promotion
         {
             Id = Guid.NewGuid(),
@@ -1061,7 +1061,7 @@ public class PromotionServiceTests
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
         var burgerProduct = new Product { Id = Guid.NewGuid(), Code = "BURG001", Name = "Combo Burger XL", ProductLine = "Combo burgers" };
-        var pastaProduct = new Product { Id = Guid.NewGuid(), Code = "PAST003", Name = "Pasta Bologne", ProductLine = "Pastas" };
+        var pastaProduct = new Product { Id = Guid.NewGuid(), Code = "PAST003", Name = "Bolognese Pasta", ProductLine = "Pasta" };
         var burgerPromo = new Promotion
         {
             Id = Guid.NewGuid(),
@@ -1108,7 +1108,7 @@ public class PromotionServiceTests
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
         var burgerProduct = new Product { Id = Guid.NewGuid(), Code = "BURG001", Name = "Combo Burger XL", ProductLine = "Combo burgers" };
-        var pastaProduct = new Product { Id = Guid.NewGuid(), Code = "PAST003", Name = "Pasta Bologne", ProductLine = "Pastas" };
+        var pastaProduct = new Product { Id = Guid.NewGuid(), Code = "PAST003", Name = "Bolognese Pasta", ProductLine = "Pasta" };
         var burgerPromo = new Promotion
         {
             Id = Guid.NewGuid(),

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Linq.Expressions;
 using AutoMapper;
 using DarkKitchen.Application.DTOs.Promotion.Request;
@@ -111,12 +112,7 @@ public class PromotionService(
             return DateOnly.FromDateTime(DateTime.Today);
         }
 
-        var isParseable = DateOnly.TryParseExact(
-            date,
-            "yyyy-MM-dd",
-            null,
-            System.Globalization.DateTimeStyles.None,
-            out var parsed);
+        var isParseable = DateOnly.TryParseExact(date, "yyyy-MM-dd", null, DateTimeStyles.None, out var parsed);
 
         if(!isParseable)
         {

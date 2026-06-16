@@ -1,10 +1,10 @@
-import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
+import { Component } from '@angular/core';
+import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { ClientsService } from '../../../core/clients/clients.service';
 import { SessionService } from '../../../core/session/session.service';
-import { ErrorMessageComponent } from '../../components/error-message/error-message.component';
+import { ErrorMessageComponent } from '../../components';
 
 function noWhitespaceValidator(control: AbstractControl): ValidationErrors | null {
   return control.value?.trim() === '' ? { whitespace: true } : null;

@@ -14,10 +14,7 @@ export abstract class ApiRepository {
     };
   }
 
-  constructor(
-    protected readonly _endpoint: string,
-    protected readonly _http: HttpClient
-  ) {
+  constructor(protected readonly _endpoint: string, protected readonly _http: HttpClient) {
     this.fullEndpoint = `${environment.apiUrl}/api/v1${_endpoint}`;
   }
 

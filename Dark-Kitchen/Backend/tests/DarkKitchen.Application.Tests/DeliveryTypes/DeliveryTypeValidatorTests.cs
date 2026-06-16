@@ -17,13 +17,13 @@ public class DeliveryTypeValidatorTests
         _validator = new DeliveryTypeValidator();
         _validRequest = new CreateDeliveryTypeRequest
         {
-            Name = "Envío nocturno",
+            Name = "Night Delivery",
             ShippingCost = 300m,
             IsActive = true,
         };
         _validUpdateRequest = new UpdateDeliveryTypeRequest
         {
-            Name = "Envío nocturno",
+            Name = "Night Delivery",
             ShippingCost = 300m,
             IsActive = true,
         };

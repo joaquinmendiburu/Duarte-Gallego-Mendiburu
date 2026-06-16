@@ -22,9 +22,9 @@ public class ProductValidatorTests
         {
             Code = "BURG1",
             Name = "Combo Burger XL",
-            Description = "Hamburguesa doble con papas fritas y bebida a elección",
+            Description = "Double burger with fries and a drink of your choice",
             ProductLine = "Combo burgers",
-            Category = "Parrilla",
+            Category = "Grill",
             Price = 490.00m,
             IsActive = true
         };
@@ -33,9 +33,9 @@ public class ProductValidatorTests
         {
             Code = "BURG1",
             Name = "Combo Burger XL",
-            Description = "Hamburguesa doble con papas fritas y bebida a elección",
+            Description = "Double burger with fries and a drink of your choice",
             ProductLine = "Combo burgers",
-            Category = "Parrilla",
+            Category = "Grill",
             Price = 490.00m,
             IsActive = true
         };
@@ -43,9 +43,9 @@ public class ProductValidatorTests
         _validImportData = new ImportedProductData(
             Code: "BURG1",
             Name: "Combo Burger XL",
-            Description: "Hamburguesa doble con papas fritas y bebida a elección",
+            Description: "Double burger with fries and a drink of your choice",
             ProductLine: "Combo burgers",
-            Category: "Parrilla",
+            Category: "Grill",
             Price: 490.00m)
         {
             ImageFileNames = ["img1.jpg"]
@@ -135,7 +135,7 @@ public class ProductValidatorTests
     [TestMethod]
     public void Validate_WhenDescriptionIsTooShort_ShouldThrowValidationException()
     {
-        var request = _validRequest with { Description = "Muy corta" };
+        var request = _validRequest with { Description = "Too short" };
 
         var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForCreation(request));
 
@@ -281,7 +281,7 @@ public class ProductValidatorTests
     [TestMethod]
     public void ValidateForUpdate_WhenDescriptionIsTooShort_ShouldThrowValidationException()
     {
-        var request = _validUpdateRequest with { Description = "Muy corta" };
+        var request = _validUpdateRequest with { Description = "Too short" };
 
         var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForUpdate(request));
 
@@ -427,7 +427,7 @@ public class ProductValidatorTests
     [TestMethod]
     public void ValidateForImport_WhenDescriptionIsTooShort_ShouldThrowValidationException()
     {
-        var data = _validImportData with { Description = "Muy corta" };
+        var data = _validImportData with { Description = "Too short" };
 
         var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForImport(data, new Dictionary<string, Stream>()));
 

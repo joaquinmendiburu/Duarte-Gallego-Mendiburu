@@ -34,7 +34,7 @@ public class OrdersControllerTests
         _validRequest = new CreateOrderRequest
         {
             DeliveryType = "express",
-            Address = new AddressRequest { Street = "18 de Julio", DoorNumber = "1234" },
+            Address = new AddressRequest { Street = "Cuareim", DoorNumber = "1471" },
             Items = [new OrderItemRequest { ProductCode = "BURG001", Quantity = 2 }]
         };
     }
@@ -42,7 +42,7 @@ public class OrdersControllerTests
     [TestMethod]
     public async Task Post_WhenValidRequest_ShouldReturn201()
     {
-        var expected = new OrderResponse { Id = Guid.NewGuid(), Status = "Pendiente" };
+        var expected = new OrderResponse { Id = Guid.NewGuid(), Status = "Pending" };
         _orderServiceMock
             .Setup(s => s.CreateOrder(It.IsAny<CreateOrderRequest>(), It.IsAny<Guid>()))
             .ReturnsAsync(expected);
@@ -76,7 +76,7 @@ public class OrdersControllerTests
         var orderId = Guid.NewGuid();
         _controller.HttpContext.Items[Item.UserLogged] = new User { Id = Guid.NewGuid(), Role = Roles.Admin };
 
-        var expected = new OrderStateResponse { Id = orderId, Status = "Preparado", UpdatedAt = DateTime.UtcNow };
+        var expected = new OrderStateResponse { Id = orderId, Status = "Prepared", UpdatedAt = DateTime.UtcNow };
         _orderServiceMock
             .Setup(s => s.UpdateState(orderId, "Prepare", Roles.Admin))
             .ReturnsAsync(expected);
@@ -131,8 +131,8 @@ public class OrdersControllerTests
         {
             DateFrom = new DateOnly(2026, 1, 1),
             DateTo = new DateOnly(2026, 3, 31),
-            Status = "Pendiente",
-            Address = "18 de Julio"
+            Status = "Pending",
+            Address = "Cuareim"
         };
 
         _orderServiceMock
@@ -145,8 +145,8 @@ public class OrdersControllerTests
             s => s.GetOrders(It.Is<GetOrdersRequest>(r =>
                 r.DateFrom == new DateOnly(2026, 1, 1)
                 && r.DateTo == new DateOnly(2026, 3, 31)
-                && r.Status == "Pendiente"
-                && r.Address == "18 de Julio")),
+                && r.Status == "Pending"
+                && r.Address == "Cuareim")),
             Times.Once);
     }
 

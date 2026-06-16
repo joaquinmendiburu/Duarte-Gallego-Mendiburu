@@ -1,10 +1,10 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { ProductsService } from '../../../core/products/products.service';
-import { ProductResponse } from '../../../core/products/models/product-response.model';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Subscription, forkJoin, switchMap, timer } from 'rxjs';
 import { ImportersService } from '../../../core/importers/importers.service';
 import { ImporterResponse } from '../../../core/importers/models/importer-response.model';
-import { forkJoin, timer, Subscription, switchMap } from 'rxjs';
-import { ErrorMessageComponent } from '../../components/error-message/error-message.component';
+import { ProductResponse } from '../../../core/products/models';
+import { ProductsService } from '../../../core/products/products.service';
+import { ErrorMessageComponent } from '../../components';
 
 @Component({
   selector: 'app-import-products',
@@ -22,7 +22,7 @@ export class ImportProductsComponent implements OnInit, OnDestroy {
   importedProducts: ProductResponse[] = [];
   errorMessage: string | null = null;
 
-  productImages: { [productId: string]: string[] } = {};
+  productImages: Record<string, string[] | undefined> = {};
   loadingThumbnails = new Set<string>();
   selectedProduct: ProductResponse | null = null;
   loadingModalImages = false;
@@ -45,7 +45,7 @@ export class ImportProductsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this._pollingSubscription?.unsubscribe();
-    Object.values(this.productImages).flat().forEach(url => URL.revokeObjectURL(url));
+    Object.values(this.productImages).flat().forEach(url => { if (url) URL.revokeObjectURL(url); });
   }
 
   onDataFileChange(event: Event): void {
@@ -68,7 +68,7 @@ export class ImportProductsComponent implements OnInit, OnDestroy {
     this.errorMessage = null;
     this.importedCount = null;
     this.importedProducts = [];
-    Object.values(this.productImages).flat().forEach(url => URL.revokeObjectURL(url));
+    Object.values(this.productImages).flat().forEach(url => { if (url) URL.revokeObjectURL(url); });
     this.productImages = {};
     this._productsService.importProducts(this.selectedImporterName, this.dataFile, this.images).subscribe({
       next: (products: ProductResponse[]) => {

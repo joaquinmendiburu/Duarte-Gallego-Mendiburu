@@ -2,10 +2,8 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiRepository } from '../services/api-repository';
-import { CreateUserRequest } from '../users/models/create-user-request.model';
-import { UserResponse } from '../users/models/user-response.model';
-import { ClientOrderSummaryResponse } from './models/client-order-summary-response.model';
-import { GetClientOrdersRequest } from './models/get-client-orders-request.model';
+import { CreateUserRequest, UserResponse } from '../users/models';
+import { ClientOrderSummaryResponse, GetClientOrdersRequest } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ClientsApiRepositoryService extends ApiRepository {

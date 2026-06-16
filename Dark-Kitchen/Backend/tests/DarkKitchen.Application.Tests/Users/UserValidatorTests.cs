@@ -372,14 +372,14 @@ public class UserValidatorTests
     }
 
     [DataTestMethod]
-    [DataRow(null, "Go", null, null, null, null)] // lastName muy corto
-    [DataRow(null, null, "no-es-un-email", null, null, null)] // email inválido
-    [DataRow(null, null, null, "XX", null, null)] // countryCode inválido
-    [DataRow(null, null, null, "AR", "abc", null)] // phone formato inválido
-    [DataRow(null, null, null, "UY", "09570007", null)] // phone UY longitud incorrecta
-    [DataRow(null, null, null, null, "095700075", null)] // phone sin countryCode
-    [DataRow(null, null, null, null, null, "Corta@1")] // password muy corta
-    [DataRow(null, null, null, null, null, "sinmayusculanisimbolo123")] // password sin complejidad
+    [DataRow(null, "Go", null, null, null, null)] // lastName too short
+    [DataRow(null, null, "invalid-email", null, null, null)] // email invalid
+    [DataRow(null, null, null, "XX", null, null)] // countryCode invalid
+    [DataRow(null, null, null, "AR", "abc", null)] // phone invalid format
+    [DataRow(null, null, null, "UY", "09570007", null)] // phone UY invalid length
+    [DataRow(null, null, null, null, "095700075", null)] // phone without countryCode
+    [DataRow(null, null, null, null, null, "Short@1!")] // password too short
+    [DataRow(null, null, null, null, null, "NoComplex@123")] // password with wrong format
     public void ValidateForUserUpdate_WhenFieldProvidedWithInvalidFormat_ShouldThrowValidationException(
     string? firstName, string? lastName, string? email,
     string? countryCode, string? phone, string? password)

@@ -139,7 +139,7 @@ public class UserServiceTests
         var validatorMock = new Mock<IUserValidator>();
         _ = validatorMock
             .Setup(v => v.ValidateForClientCreation(It.IsAny<CreateUserRequest>()))
-            .Throws(new ValidationException("firstName", "El campo firstName es requerido"));
+            .Throws(new ValidationException("firstName", "firstName is required"));
 
         var service = new UserService(
             _userRepositoryMock.Object,
@@ -268,7 +268,7 @@ public class UserServiceTests
     {
         _validatorMock
             .Setup(v => v.ValidateForInternalUserCreation(It.IsAny<CreateUserRequest>()))
-            .Throws(new ValidationException("role", "El campo role debe ser 'Admin' o 'Dispatcher'"));
+            .Throws(new ValidationException("role", "Role must be 'Admin' or 'Dispatcher'"));
 
         await Assert.ThrowsExceptionAsync<ValidationException>(
             () => _service.CreateInternalUser(_validRequest));
@@ -507,9 +507,9 @@ public class UserServiceTests
         var id = Guid.NewGuid();
         var existingUser = new User
         {
-            FirstName = "Viejo",
-            LastName = "Apellido",
-            Email = "viejo@demo.com",
+            FirstName = "Legacy",
+            LastName = "LastName",
+            Email = "legacy@demo.com",
             CountryCode = "UY",
             Phone = "095000000",
             Password = "OldPass@word123!",
@@ -608,7 +608,7 @@ public class UserServiceTests
     {
         _validatorMock
             .Setup(v => v.ValidateForUserUpdate(It.IsAny<UpdateUserRequest>()))
-            .Throws(new ValidationException("firstName", "El campo firstName es requerido"));
+            .Throws(new ValidationException("firstName", "firstName is required"));
 
         await Assert.ThrowsExceptionAsync<ValidationException>(
             () => _service.UpdateUser(Guid.NewGuid(), new UpdateUserRequest
@@ -864,7 +864,7 @@ public class UserServiceTests
     {
         var clientId = Guid.NewGuid();
         await Assert.ThrowsExceptionAsync<ValidationException>(() =>
-            _service.GetClientOrders(clientId, new GetClientOrdersRequest { Status = "EstadoInvalido" }, clientId));
+            _service.GetClientOrders(clientId, new GetClientOrdersRequest { Status = "InvalidState" }, clientId));
     }
 
     [TestMethod]

@@ -2,8 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiRepository } from '../services/api-repository';
-import { CreatePromotionProductRequest } from './models/create-promotion-product-request.model';
-import { PromotionProductResponse } from './models/promotion-product-response.model';
+import { CreatePromotionProductRequest, PromotionProductResponse } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class PromotionProductsApiRepositoryService extends ApiRepository {

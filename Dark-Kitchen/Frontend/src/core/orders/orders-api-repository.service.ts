@@ -2,13 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiRepository } from '../services/api-repository';
-import { CreateOrderRequest } from './models/create-order-request.model';
-import { GetOrdersRequest } from './models/get-orders-request.model';
-import { OrderDetailResponse } from './models/order-detail-response.model';
-import { OrderResponse } from './models/order-response.model';
-import { OrderStateResponse } from './models/order-state-response.model';
-import { OrderSummaryResponse } from './models/order-summary-response.model';
-import { UpdateOrderStateRequest } from './models/update-order-state-request.model';
+import { CreateOrderRequest, GetOrdersRequest, OrderDetailResponse, OrderResponse, OrderStateResponse, OrderSummaryResponse, UpdateOrderStateRequest } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class OrdersApiRepositoryService extends ApiRepository {

@@ -1,13 +1,13 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { forkJoin, Subscription } from 'rxjs';
+import { Subscription, forkJoin } from 'rxjs';
+import { ProductResponse } from '../../../core/products/models';
 import { ProductsService } from '../../../core/products/products.service';
-import { ProductResponse } from '../../../core/products/models/product-response.model';
-import { ErrorMessageComponent } from '../../components/error-message/error-message.component';
-import { CartService, CartItem } from '../../../ui-state/cart.service';
 import { SessionService } from '../../../core/session/session.service';
+import { ErrorMessageComponent } from '../../components';
+import { CartItem, CartService } from '../../ui-state/cart.service';
 
 @Component({
   selector: 'app-products',
@@ -23,7 +23,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   errorMessage: string | null = null;
   filterForm: FormGroup;
 
-  productImages: { [productId: string]: string[] } = {};
+  productImages: Record<string, string[] | undefined> = {};
   loadingThumbnails = new Set<string>();
   selectedProduct: ProductResponse | null = null;
   loadingModalImages = false;
@@ -31,6 +31,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   isClient = false;
   cartItemsMap: Map<string, CartItem> = new Map();
+  categoryDropdownOpen = false;
   private _cartSub?: Subscription;
 
   constructor(
@@ -41,7 +42,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   ) {
     this.filterForm = this._fb.group({
       name: [''],
-      category: [[]],
+      category: [[] as string[]],
       productLine: [''],
       isActive: [true],
     });
@@ -58,7 +59,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    Object.values(this.productImages).flat().forEach(url => URL.revokeObjectURL(url));
+    Object.values(this.productImages).flat().forEach(url => { if (url) URL.revokeObjectURL(url); });
     this._cartSub?.unsubscribe();
   }
 
@@ -179,6 +180,37 @@ export class ProductsComponent implements OnInit, OnDestroy {
     return this.cartItemsMap.get(product.code)?.quantity ?? 0;
   }
 
+  get selectedCategories(): string[] {
+    return (this.filterForm.get('category')?.value as string[]) ?? [];
+  }
+
+  get categoryLabel(): string {
+    const selected = this.selectedCategories;
+    if (!selected.length) return 'All Categories';
+    if (selected.length === 1) return selected[0];
+    return `${selected.length} selected`;
+  }
+
+  toggleCategoryDropdown(): void {
+    this.categoryDropdownOpen = !this.categoryDropdownOpen;
+  }
+
+  isCategorySelected(category: string): boolean {
+    return this.selectedCategories.includes(category);
+  }
+
+  toggleCategory(category: string): void {
+    const control = this.filterForm.get('category');
+    const selected = [...this.selectedCategories];
+    const index = selected.indexOf(category);
+    if (index >= 0) {
+      selected.splice(index, 1);
+    } else {
+      selected.push(category);
+    }
+    control?.setValue(selected);
+  }
+
   search(): void {
     this.loadProducts();
   }
@@ -186,19 +218,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
   onKeyEnter(event: KeyboardEvent): void {
     if (event.key === 'Enter') {
       this.search();
-    }
-  }
-
-  isCategorySelected(category: string): boolean {
-    return this.filterForm.get('category')?.value?.includes(category) ?? false;
-  }
-
-  toggleCategory(category: string): void {
-    const currentCategories = this.filterForm.get('category')?.value || [];
-    if (currentCategories.includes(category)) {
-      this.filterForm.get('category')?.setValue(currentCategories.filter((c: string) => c !== category));
-    } else {
-      this.filterForm.get('category')?.setValue([...currentCategories, category]);
     }
   }
 }

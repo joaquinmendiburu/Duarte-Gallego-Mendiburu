@@ -1,9 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { DeliveryTypesApiRepositoryService } from './delivery-types-api-repository.service';
-import { CreateDeliveryTypeRequest } from './models/create-delivery-type-request.model';
-import { UpdateDeliveryTypeRequest } from './models/update-delivery-type-request.model';
-import { DeliveryTypeResponse } from './models/delivery-type-response.model';
+import { CreateDeliveryTypeRequest, DeliveryTypeResponse, UpdateDeliveryTypeRequest } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class DeliveryTypesService {

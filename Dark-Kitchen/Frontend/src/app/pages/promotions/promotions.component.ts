@@ -1,10 +1,10 @@
-import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
+import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { PromotionResponse } from '../../../core/promotions/models';
 import { PromotionsService } from '../../../core/promotions/promotions.service';
-import { PromotionResponse } from '../../../core/promotions/models/promotion-response.model';
-import { ErrorMessageComponent } from '../../components/error-message/error-message.component';
+import { ErrorMessageComponent } from '../../components';
 
 @Component({
   selector: 'app-promotions',

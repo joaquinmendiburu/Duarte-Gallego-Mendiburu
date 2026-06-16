@@ -52,9 +52,9 @@ public class ProductsControllerTests
         {
             Code = "BURG001",
             Name = "Combo Burger XL",
-            Description = "Hamburguesa doble con papas fritas y bebida a elección",
+            Description = "Double burger with fries and a drink of your choice",
             ProductLine = "Combo burgers",
-            Category = "Parrilla",
+            Category = "Grill",
             Price = 490.00m,
             IsActive = true
         };
@@ -68,9 +68,9 @@ public class ProductsControllerTests
             Id = Guid.NewGuid(),
             Code = "BURG001",
             Name = "Combo Burger XL",
-            Description = "Hamburguesa doble con papas fritas y bebida a elección",
+            Description = "Double burger with fries and a drink of your choice",
             ProductLine = "Combo burgers",
-            Category = "Parrilla",
+            Category = "Grill",
             Price = 490.00m,
             IsActive = true,
             ImageUrls = ["/api/v1/product-images/some-image-id"]
@@ -115,9 +115,9 @@ public class ProductsControllerTests
             Id = productId,
             Code = "BURG001",
             Name = "Combo Burger XL",
-            Description = "Hamburguesa doble con papas fritas y bebida a elección",
+            Description = "Double burger with fries and a drink of your choice",
             ProductLine = "Combo burgers",
-            Category = "Parrilla",
+            Category = "Grill",
             Price = 490.00m,
             IsActive = true,
             ImageUrls = ["/api/v1/product-images/some-image-id"]
@@ -127,9 +127,9 @@ public class ProductsControllerTests
         {
             Code = "BURG001",
             Name = "Combo Burger XL",
-            Description = "Hamburguesa doble con papas fritas y bebida a elección",
+            Description = "Double burger with fries and a drink of your choice",
             ProductLine = "Combo burgers",
-            Category = "Parrilla",
+            Category = "Grill",
             Price = 490.00m,
             IsActive = true
         };

@@ -18,7 +18,7 @@ public class OrderValidatorTests
         _validRequest = new CreateOrderRequest
         {
             DeliveryType = "express",
-            Address = new AddressRequest { Street = "18 de Julio", DoorNumber = "1234" },
+            Address = new AddressRequest { Street = "Cuareim", DoorNumber = "1471" },
             Items = [new OrderItemRequest { ProductCode = "BURG001", Quantity = 2 }]
         };
     }

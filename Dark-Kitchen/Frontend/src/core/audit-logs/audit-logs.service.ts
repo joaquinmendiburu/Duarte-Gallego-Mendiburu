@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { AuditLogsApiRepositoryService } from './audit-logs-api-repository.service';
-import { GetAuditLogsRequest } from './models/get-audit-logs-request.model';
-import { AuditLogResponse } from './models/audit-log-response.model';
+import { AuditLogResponse, GetAuditLogsRequest } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class AuditLogsService {

@@ -1,22 +1,14 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, fromEvent, Observable, of } from 'rxjs';
 import { catchError, filter, map, tap } from 'rxjs/operators';
-import { LoginRequest } from './models/login-request.model';
-import { LoginResponse } from './models/login-response.model';
+import { LoginRequest, LoginResponse } from './models';
 import { SessionApiRepositoryService } from './session-api-repository.service';
 
-const STORAGE_KEYS = {
-  token: 'token',
-  sessionId: 'sessionId',
-  role: 'role',
-  userId: 'userId',
-} as const;
+const STORAGE_KEYS = { token: 'token', sessionId: 'sessionId', role: 'role', userId: 'userId' } as const;
 
 @Injectable({ providedIn: 'root' })
 export class SessionService {
-  private readonly _token$ = new BehaviorSubject<string | null>(
-    localStorage.getItem(STORAGE_KEYS.token)
-  );
+  private readonly _token$ = new BehaviorSubject<string | null>(localStorage.getItem(STORAGE_KEYS.token));
 
   get token(): Observable<string | null> {
     return this._token$.asObservable();
@@ -78,6 +70,14 @@ export class SessionService {
 
   isLoggedIn(): boolean {
     return !!this.currentToken;
+  }
+
+  getStoredItem(key: string): string | null {
+    return localStorage.getItem(key);
+  }
+
+  setStoredItem(key: string, value: string): void {
+    localStorage.setItem(key, value);
   }
 
   hasAnyRole(roles: string[]): boolean {

@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Net.Mail;
 using DarkKitchen.Application.DTOs.User.Request;
 using DarkKitchen.Application.Interfaces.Validators;
 using DarkKitchen.Domain.Exceptions;
@@ -60,7 +62,7 @@ public sealed class UserValidator : ValidatorBase, IUserValidator
 
     private void ValidateEmail(string email)
     {
-        if(!System.Net.Mail.MailAddress.TryCreate(email, out _))
+        if(!MailAddress.TryCreate(email, out _))
         {
             throw new ValidationException("email", "Email format is invalid");
         }
@@ -254,9 +256,9 @@ public sealed class UserValidator : ValidatorBase, IUserValidator
 
     private static HashSet<string> GetIsoCountryCodes()
     {
-        return System.Globalization.CultureInfo
-            .GetCultures(System.Globalization.CultureTypes.SpecificCultures)
-            .Select(c => new System.Globalization.RegionInfo(c.Name).TwoLetterISORegionName)
+        return CultureInfo
+            .GetCultures(CultureTypes.SpecificCultures)
+            .Select(c => new RegionInfo(c.Name).TwoLetterISORegionName)
             .ToHashSet();
     }
 }

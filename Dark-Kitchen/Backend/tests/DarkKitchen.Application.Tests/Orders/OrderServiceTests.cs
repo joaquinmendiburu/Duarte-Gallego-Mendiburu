@@ -67,7 +67,7 @@ public class OrderServiceTests
         _validRequest = new CreateOrderRequest
         {
             DeliveryType = "express",
-            Address = new AddressRequest { Street = "18 de Julio", DoorNumber = "1234" },
+            Address = new AddressRequest { Street = "Cuareim", DoorNumber = "1471" },
             Items = [new OrderItemRequest { ProductCode = "BURG001", Quantity = 2 }]
         };
     }
@@ -346,7 +346,7 @@ public class OrderServiceTests
 
         await _service.GetOrderById(orderId);
 
-        Assert.IsTrue(capturedIncludes.Length > 0, "Get debe llamarse con al menos un include para cargar el cliente");
+        Assert.IsTrue(capturedIncludes.Length > 0, "Get should be called with at least one include to load the client");
     }
 
     [TestMethod]
@@ -414,8 +414,8 @@ public class OrderServiceTests
         var dateFrom = new DateOnly(2026, 1, 1);
         var dateTo = new DateOnly(2026, 12, 31);
 
-        var matchingOrder = new Order { Address = new OrderAddress { Street = "18 de Julio", DoorNumber = "1234" } };
-        var nonMatchingOrder = new Order { Address = new OrderAddress { Street = "Av. Brasil", DoorNumber = "456" } };
+        var matchingOrder = new Order { Address = new OrderAddress { Street = "Cuareim", DoorNumber = "1471" } };
+        var nonMatchingOrder = new Order { Address = new OrderAddress { Street = "Mercedes", DoorNumber = "456" } };
         var orders = new List<Order> { matchingOrder, nonMatchingOrder };
 
         _orderRepositoryMock
@@ -432,7 +432,7 @@ public class OrderServiceTests
         {
             DateFrom = dateFrom,
             DateTo = dateTo,
-            Address = "julio 1234"
+            Address = "Cuareim 1471"
         });
 
         var list = result.ToList();
@@ -449,13 +449,13 @@ public class OrderServiceTests
         var match = new Order
         {
             Status = OrderStatus.Pending,
-            Address = new OrderAddress { Street = "18 de Julio", DoorNumber = "1" },
+            Address = new OrderAddress { Street = "Cuareim", DoorNumber = "1" },
             CreatedAt = new DateTime(2026, 1, 15)
         };
         var noMatch = new Order
         {
             Status = OrderStatus.Prepared,
-            Address = new OrderAddress { Street = "Av. Brasil", DoorNumber = "2" },
+            Address = new OrderAddress { Street = "Mercedes", DoorNumber = "2" },
             CreatedAt = new DateTime(2026, 1, 15)
         };
         var orders = new List<Order> { match, noMatch };
@@ -475,7 +475,7 @@ public class OrderServiceTests
             DateFrom = dateFrom,
             DateTo = dateTo,
             Status = "Pending",
-            Address = "julio"
+            Address = "Cuareim 1"
         });
 
         var list = result.ToList();
@@ -491,7 +491,7 @@ public class OrderServiceTests
             {
                 DateFrom = new DateOnly(2026, 1, 1),
                 DateTo = new DateOnly(2026, 1, 31),
-                Status = "EstadoInvalido"
+                Status = "InvalidState"
             }));
     }
 
@@ -559,7 +559,7 @@ public class OrderServiceTests
 
         await _service.GetOrderById(orderId);
 
-        Assert.IsTrue(capturedIncludes.Length > 1, "Get debe llamarse con includes para cargar tanto el cliente como los items");
+        Assert.IsTrue(capturedIncludes.Length > 1, "Get should be called with includes to load both the client and the items");
     }
 
     [TestMethod]

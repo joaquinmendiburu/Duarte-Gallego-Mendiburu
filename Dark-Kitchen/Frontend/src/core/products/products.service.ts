@@ -1,10 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { CreateProductRequest, GetProductsRequest, ProductResponse, UpdateProductRequest } from './models';
 import { ProductsApiRepositoryService } from './products-api-repository.service';
-import { CreateProductRequest } from './models/create-product-request.model';
-import { UpdateProductRequest } from './models/update-product-request.model';
-import { GetProductsRequest } from './models/get-products-request.model';
-import { ProductResponse } from './models/product-response.model';
 
 @Injectable({ providedIn: 'root' })
 export class ProductsService {

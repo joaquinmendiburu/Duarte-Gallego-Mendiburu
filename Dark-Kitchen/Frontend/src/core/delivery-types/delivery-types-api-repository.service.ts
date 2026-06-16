@@ -2,9 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiRepository } from '../services/api-repository';
-import { CreateDeliveryTypeRequest } from './models/create-delivery-type-request.model';
-import { DeliveryTypeResponse } from './models/delivery-type-response.model';
-import { UpdateDeliveryTypeRequest } from './models/update-delivery-type-request.model';
+import { CreateDeliveryTypeRequest, DeliveryTypeResponse, UpdateDeliveryTypeRequest } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class DeliveryTypesApiRepositoryService extends ApiRepository {

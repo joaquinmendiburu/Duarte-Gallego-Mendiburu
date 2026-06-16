@@ -2,8 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { AuditLogsService } from '../../../core/audit-logs/audit-logs.service';
-import { AuditLogResponse } from '../../../core/audit-logs/models/audit-log-response.model';
-import { ErrorMessageComponent } from '../../components/error-message/error-message.component';
+import { AuditLogResponse } from '../../../core/audit-logs/models';
+import { ErrorMessageComponent } from '../../components';
 
 function dateRangeValidator(group: AbstractControl): ValidationErrors | null {
   const dateFrom: string = group.get('dateFrom')?.value ?? '';

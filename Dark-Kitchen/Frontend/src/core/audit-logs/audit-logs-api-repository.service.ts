@@ -2,8 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiRepository } from '../services/api-repository';
-import { AuditLogResponse } from './models/audit-log-response.model';
-import { GetAuditLogsRequest } from './models/get-audit-logs-request.model';
+import { AuditLogResponse, GetAuditLogsRequest } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class AuditLogsApiRepositoryService extends ApiRepository {

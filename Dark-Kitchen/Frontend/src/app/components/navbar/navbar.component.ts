@@ -1,9 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { SessionService } from '../../../core/session/session.service';
-import { CartService } from '../../../ui-state/cart.service';
+import { CartService } from '../../ui-state/cart.service';
 
 @Component({
   selector: 'app-navbar',
@@ -44,7 +44,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   }
 
   openCart(): void {
-    this._router.navigate(['/cart']);
+    this._router.navigate(['/my-cart']);
   }
 
   logout(): void {

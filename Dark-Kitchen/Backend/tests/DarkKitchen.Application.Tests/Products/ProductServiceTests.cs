@@ -64,9 +64,9 @@ public class ProductServiceTests
         {
             Code = "BURG001",
             Name = "Combo Burger XL",
-            Description = "Hamburguesa doble con papas fritas y bebida a elección",
+            Description = "Double burger with fries and a drink of your choice",
             ProductLine = "Combo burgers",
-            Category = "Parrilla",
+            Category = "Grill",
             Price = 490.00m,
             IsActive = true
         };
@@ -78,7 +78,7 @@ public class ProductServiceTests
     public async Task CreateProduct_WhenValidRequest_ShouldReturnProductResponse()
     {
         _productRepositoryMock
-            .Setup(r => r.Exist(It.IsAny<System.Linq.Expressions.Expression<System.Func<Product, bool>>>()))
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<Product, bool>>>()))
             .Returns(false);
 
         _imageStorageMock
@@ -90,9 +90,9 @@ public class ProductServiceTests
             Id = Guid.NewGuid(),
             Code = "BURG001",
             Name = "Combo Burger XL",
-            Description = "Hamburguesa doble con papas fritas y bebida a elección",
+            Description = "Double burger with fries and a drink of your choice",
             ProductLine = "Combo burgers",
-            Category = "Parrilla",
+            Category = "Grill",
             Price = 490.00m,
             IsActive = true,
             ImageUrls = ["/api/v1/product-images/some-image-id"]
@@ -109,9 +109,9 @@ public class ProductServiceTests
         _productRepositoryMock.Verify(r => r.Add(It.Is<Product>(p =>
             p.Code == "BURG001"
             && p.Name == "Combo Burger XL"
-            && p.Description == "Hamburguesa doble con papas fritas y bebida a elección"
+            && p.Description == "Double burger with fries and a drink of your choice"
             && p.ProductLine == "Combo burgers"
-            && p.Category == "Parrilla"
+            && p.Category == "Grill"
             && p.Price == 490.00m
             && p.IsActive == true)), Times.Once);
     }
@@ -121,7 +121,7 @@ public class ProductServiceTests
     {
         _validatorMock
             .Setup(v => v.ValidateForCreation(It.IsAny<CreateProductRequest>()))
-            .Throws(new ValidationException("code", "El código es inválido"));
+            .Throws(new ValidationException("code", "Code can only contain letters and numbers"));
 
         await Assert.ThrowsExceptionAsync<ValidationException>(
             () => _service.CreateProduct(_validRequest, _validImageStreams, _currentUser));
@@ -133,7 +133,7 @@ public class ProductServiceTests
     public async Task CreateProduct_WhenCodeAlreadyExists_ShouldThrowEntityAlreadyExistsException()
     {
         _productRepositoryMock
-            .Setup(r => r.Exist(It.IsAny<System.Linq.Expressions.Expression<System.Func<Product, bool>>>()))
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<Product, bool>>>()))
             .Returns(true);
 
         await Assert.ThrowsExceptionAsync<EntityAlreadyExistsException>(
@@ -291,19 +291,19 @@ public class ProductServiceTests
     [TestMethod]
     public async Task GetProducts_WhenCategoryProvided_ShouldReturnOnlyMatchingProducts()
     {
-        var burger1 = new Product { Id = Guid.NewGuid(), Category = "Parrilla" };
-        var burger2 = new Product { Id = Guid.NewGuid(), Category = "Parrilla" };
-        var pizza = new Product { Id = Guid.NewGuid(), Category = "Horno" };
+        var burger1 = new Product { Id = Guid.NewGuid(), Category = "Grill" };
+        var burger2 = new Product { Id = Guid.NewGuid(), Category = "Grill" };
+        var pizza = new Product { Id = Guid.NewGuid(), Category = "Oven" };
         var products = new List<Product> { burger1, burger2, pizza };
 
         _productRepositoryMock
             .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>(), It.IsAny<Expression<Func<Product, object>>[]>()))
             .Returns((Expression<Func<Product, bool>> pred, Expression<Func<Product, object>>[] _) => products.Where(pred.Compile()).ToList());
 
-        _mapperMock.Setup(m => m.Map<ProductResponse>(burger1)).Returns(new ProductResponse { Id = burger1.Id, Category = "Parrilla" });
-        _mapperMock.Setup(m => m.Map<ProductResponse>(burger2)).Returns(new ProductResponse { Id = burger2.Id, Category = "Parrilla" });
+        _mapperMock.Setup(m => m.Map<ProductResponse>(burger1)).Returns(new ProductResponse { Id = burger1.Id, Category = "Grill" });
+        _mapperMock.Setup(m => m.Map<ProductResponse>(burger2)).Returns(new ProductResponse { Id = burger2.Id, Category = "Grill" });
 
-        var result = await _service.GetProducts(new GetProductsRequest { Category = ["Parrilla"] });
+        var result = await _service.GetProducts(new GetProductsRequest { Category = ["Grill"] });
 
         Assert.AreEqual(2, result.Count);
     }
@@ -358,9 +358,9 @@ public class ProductServiceTests
             Id = productId,
             Code = "BURG001",
             Name = "Combo Burger XL",
-            Description = "Hamburguesa doble con papas fritas y bebida a elección",
+            Description = "Double burger with fries and a drink of your choice",
             ProductLine = "Combo burgers",
-            Category = "Parrilla",
+            Category = "Grill",
             Price = 490.00m,
             IsActive = true
         };
@@ -369,9 +369,9 @@ public class ProductServiceTests
         {
             Code = "BURG002",
             Name = "Combo Burger XXL",
-            Description = "Hamburguesa triple con papas fritas y bebida a elección",
+            Description = "Triple burger with fries and a drink of your choice",
             ProductLine = "Combo burgers",
-            Category = "Parrilla",
+            Category = "Grill",
             Price = 590.00m,
             IsActive = true
         };
@@ -524,7 +524,7 @@ public class ProductServiceTests
 
         _validatorMock
             .Setup(v => v.ValidateForUpdate(It.IsAny<UpdateProductRequest>()))
-            .Throws(new ValidationException("code", "El código es inválido"));
+            .Throws(new ValidationException("code", "Code can only contain letters and numbers"));
 
         await Assert.ThrowsExceptionAsync<ValidationException>(
             () => _service.UpdateProduct(productId, new UpdateProductRequest(), null, _currentUser));
@@ -543,7 +543,7 @@ public class ProductServiceTests
             Name = "Old Name 12345",
             Description = "Old description that is long enough.",
             ProductLine = "Combo burgers",
-            Category = "Parrilla",
+            Category = "Grill",
             Price = 100m,
             IsActive = true,
         };
@@ -553,7 +553,7 @@ public class ProductServiceTests
             Name = "New Name 12345",
             Description = "Old description that is long enough.",
             ProductLine = "Combo burgers",
-            Category = "Parrilla",
+            Category = "Grill",
             Price = 150m,
             IsActive = false,
         };
@@ -639,7 +639,7 @@ public class ProductServiceTests
             Name = "Same Name",
             Description = "Same desc",
             ProductLine = "Combo burgers",
-            Category = "Parrilla",
+            Category = "Grill",
             Price = 100m,
             IsActive = true,
         };
@@ -649,7 +649,7 @@ public class ProductServiceTests
             Name = "Same Name",
             Description = "Same desc",
             ProductLine = "Combo burgers",
-            Category = "Parrilla",
+            Category = "Grill",
             Price = 100m,
             IsActive = true,
         };
@@ -687,7 +687,7 @@ public class ProductServiceTests
             Name = "Same Name",
             Description = "Same desc",
             ProductLine = "Combo burgers",
-            Category = "Parrilla",
+            Category = "Grill",
             Price = 100m,
             IsActive = true,
         };
@@ -697,7 +697,7 @@ public class ProductServiceTests
             Name = "Same Name",
             Description = "Same desc",
             ProductLine = "Combo burgers",
-            Category = "Parrilla",
+            Category = "Grill",
             Price = 100m,
             IsActive = true,
         };
@@ -801,7 +801,7 @@ public class ProductServiceTests
 
         await _service.GetProducts(new GetProductsRequest());
 
-        Assert.IsTrue(capturedIncludes.Length > 0, "GetAll debe llamarse con al menos un include para cargar las imágenes");
+        Assert.IsTrue(capturedIncludes.Length > 0, "GetAll should be called with at least one include to load images");
     }
 
     [TestMethod]
@@ -930,7 +930,7 @@ public class ProductServiceTests
 
         _validatorMock
             .Setup(v => v.ValidateForImport(It.IsAny<ImportedProductData>(), It.IsAny<IReadOnlyDictionary<string, Stream>>()))
-            .Throws(new ValidationException("code", "Code is invalid"));
+            .Throws(new ValidationException("code", "Code can only contain letters and numbers"));
 
         var request = new ImportProductsRequest
         {
@@ -1183,7 +1183,7 @@ public class ProductServiceTests
 
         _validatorMock
             .Setup(v => v.ValidateForImport(It.IsAny<ImportedProductData>(), It.IsAny<IReadOnlyDictionary<string, Stream>>()))
-            .Throws(new ValidationException("code", "Code is invalid"));
+            .Throws(new ValidationException("code", "Code can only contain letters and numbers"));
 
         var request = new ImportProductsRequest
         {

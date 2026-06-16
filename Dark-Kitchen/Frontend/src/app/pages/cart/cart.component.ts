@@ -1,15 +1,15 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { CartService, CartItem } from '../../../ui-state/cart.service';
-import { OrdersService } from '../../../core/orders/orders.service';
 import { DeliveryTypesService } from '../../../core/delivery-types/delivery-types.service';
-import { DeliveryTypeResponse } from '../../../core/delivery-types/models/delivery-type-response.model';
+import { DeliveryTypeResponse } from '../../../core/delivery-types/models';
+import { OrdersService } from '../../../core/orders/orders.service';
+import { PromotionResponse } from '../../../core/promotions/models';
 import { PromotionsService } from '../../../core/promotions/promotions.service';
-import { PromotionResponse } from '../../../core/promotions/models/promotion-response.model';
-import { ErrorMessageComponent } from '../../components/error-message/error-message.component';
+import { ErrorMessageComponent } from '../../components';
+import { CartItem, CartService } from '../../ui-state/cart.service';
 
 const IVA_RATE = 0.22;
 
