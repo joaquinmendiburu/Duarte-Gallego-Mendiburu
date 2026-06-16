@@ -4,7 +4,8 @@ import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, Validatio
 import { Router, RouterModule } from '@angular/router';
 import { ClientsService } from '../../../core/clients/clients.service';
 import { SessionService } from '../../../core/session/session.service';
-import { ErrorMessageComponent } from '../../components';
+import { ErrorMessageComponent, PhoneInputComponent } from '../../components';
+import { phoneFormatValidator } from '../../components/phone-input/phone-rules';
 
 function noWhitespaceValidator(control: AbstractControl): ValidationErrors | null {
   return control.value?.trim() === '' ? { whitespace: true } : null;
@@ -20,19 +21,10 @@ function passwordStrengthValidator(control: AbstractControl): ValidationErrors |
   return hasUpper && hasLower && hasDigit && hasSymbol ? null : { passwordStrength: true };
 }
 
-function uruguayPhoneValidator(group: AbstractControl): ValidationErrors | null {
-  const countryCode: string = group.get('countryCode')?.value ?? '';
-  const phone: string = group.get('phone')?.value ?? '';
-  if (countryCode === 'UY' && phone && !/^09\d{7}$/.test(phone)) {
-    return { uruguayPhone: true };
-  }
-  return null;
-}
-
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, ErrorMessageComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, ErrorMessageComponent, PhoneInputComponent],
   templateUrl: './register.component.html',
 })
 export class RegisterComponent {
@@ -51,11 +43,11 @@ export class RegisterComponent {
         firstName: ['', [Validators.required, noWhitespaceValidator]],
         lastName: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(25)]],
         email: ['', [Validators.required, Validators.email]],
-        countryCode: ['', [Validators.required, Validators.pattern(/^[A-Z]{2}$/)]],
+        countryCode: ['UY', [Validators.required, Validators.pattern(/^[A-Z]{2}$/)]],
         phone: ['', [Validators.required, Validators.pattern(/^\d{4,12}$/)]],
         password: ['', [Validators.required, Validators.minLength(15), Validators.maxLength(25), passwordStrengthValidator]],
       },
-      { validators: uruguayPhoneValidator }
+      { validators: phoneFormatValidator }
     );
   }
 
