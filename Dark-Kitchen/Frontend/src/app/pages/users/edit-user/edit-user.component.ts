@@ -4,7 +4,8 @@ import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, Validatio
 import { Router } from '@angular/router';
 import { UpdateUserRequest, UserResponse } from '../../../../core/users/models';
 import { UsersService } from '../../../../core/users/users.service';
-import { ErrorMessageComponent } from '../../../components';
+import { ErrorMessageComponent, PhoneInputComponent } from '../../../components';
+import { phoneFormatValidator } from '../../../components/phone-input/phone-rules';
 
 function noWhitespaceValidator(control: AbstractControl): ValidationErrors | null {
   const value: string = control.value ?? '';
@@ -38,19 +39,10 @@ function optionalMaxLength(max: number) {
   };
 }
 
-function uruguayPhoneValidator(group: AbstractControl): ValidationErrors | null {
-  const countryCode: string = group.get('countryCode')?.value ?? '';
-  const phone: string = group.get('phone')?.value ?? '';
-  if (countryCode === 'UY' && phone && !/^09\d{7}$/.test(phone)) {
-    return { uruguayPhone: true };
-  }
-  return null;
-}
-
 @Component({
   selector: 'app-edit-user',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ErrorMessageComponent],
+  imports: [CommonModule, ReactiveFormsModule, ErrorMessageComponent, PhoneInputComponent],
   templateUrl: './edit-user.component.html',
 })
 export class EditUserComponent implements OnInit {
@@ -69,11 +61,11 @@ export class EditUserComponent implements OnInit {
         firstName: ['', [Validators.required, noWhitespaceValidator]],
         lastName: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(25)]],
         email: ['', [Validators.required, Validators.email]],
-        countryCode: ['', [Validators.required, Validators.pattern(/^[A-Z]{2}$/)]],
+        countryCode: ['UY', [Validators.required, Validators.pattern(/^[A-Z]{2}$/)]],
         phone: ['', [Validators.required, Validators.pattern(/^\d{4,12}$/)]],
         password: ['', [optionalMinLength(15), optionalMaxLength(25), passwordStrengthValidator]],
       },
-      { validators: uruguayPhoneValidator }
+      { validators: phoneFormatValidator }
     );
   }
 
