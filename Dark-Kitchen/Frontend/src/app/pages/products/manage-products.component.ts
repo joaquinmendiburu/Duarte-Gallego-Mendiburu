@@ -4,12 +4,12 @@ import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { ProductResponse } from '../../../core/products/models';
 import { ProductsService } from '../../../core/products/products.service';
-import { ErrorMessageComponent } from '../../components';
+import { ErrorMessageComponent, MultiSelectComponent, SpinnerComponent } from '../../components';
 
 @Component({
   selector: 'app-manage-products',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, ErrorMessageComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, ErrorMessageComponent, MultiSelectComponent, SpinnerComponent],
   templateUrl: './manage-products.component.html',
 })
 export class ManageProductsComponent implements OnInit{
@@ -88,19 +88,6 @@ export class ManageProductsComponent implements OnInit{
   onKeyEnter(event: KeyboardEvent): void {
     if (event.key === 'Enter') {
       this.search();
-    }
-  }
-
-  isCategorySelected(category: string): boolean {
-    return this.filterForm.get('category')?.value?.includes(category) ?? false;
-  }
-
-  toggleCategory(category: string): void {
-    const currentCategories = this.filterForm.get('category')?.value || [];
-    if (currentCategories.includes(category)) {
-      this.filterForm.get('category')?.setValue(currentCategories.filter((c: string) => c !== category));
-    } else {
-      this.filterForm.get('category')?.setValue([...currentCategories, category]);
     }
   }
 

@@ -8,6 +8,8 @@ import { PromotionProductsService } from '../../../../core/promotion-products/pr
 import { PromotionResponse } from '../../../../core/promotions/models';
 import { PromotionsService } from '../../../../core/promotions/promotions.service';
 import { ErrorMessageComponent } from '../../../components';
+import { ToastService } from '../../../ui-state/toast.service';
+import { getApiErrorMessage } from '../../../utils/api-error.util';
 
 function noWhitespaceValidator(control: AbstractControl): ValidationErrors | null {
   const value: string = control.value ?? '';
@@ -33,7 +35,6 @@ export class EditPromotionComponent implements OnInit {
   form: FormGroup;
   promotionId!: string;
   isLoading = false;
-  errorMessage: string | null = null;
 
   associatedProducts: ProductSummaryResponse[] = [];
   availableProducts: ProductResponse[] = [];
@@ -46,7 +47,8 @@ export class EditPromotionComponent implements OnInit {
     private readonly _promotionProductsService: PromotionProductsService,
     private readonly _productsService: ProductsService,
     private readonly _router: Router,
-    private readonly _fb: FormBuilder
+    private readonly _fb: FormBuilder,
+    private readonly _toastService: ToastService
   ) {
     this.form = this._fb.group(
       {
@@ -82,12 +84,14 @@ export class EditPromotionComponent implements OnInit {
       return;
     }
     this.isLoading = true;
-    this.errorMessage = null;
     const { name, discountPercentage, validFrom, validTo } = this.form.value;
     this._promotionsService.updatePromotion(this.promotionId, { name, discountPercentage, validFrom, validTo }).subscribe({
-      next: () => this._router.navigate(['/promotions/manage']),
+      next: () => {
+        this._toastService.success('Promotion updated successfully');
+        this._router.navigate(['/promotions/manage']);
+      },
       error: (err: Error) => {
-        this.errorMessage = err.message;
+        this._toastService.error(`Could not update promotion: ${getApiErrorMessage(err)}`);
         this.isLoading = false;
       },
     });
@@ -123,10 +127,11 @@ export class EditPromotionComponent implements OnInit {
       .subscribe({
         next: () => {
           this.productControl.setValue('');
+          this._toastService.success('Product added to promotion');
           this.refreshAssociatedProducts();
         },
         error: (err: Error) => {
-          this.productErrorMessage = err.message;
+          this._toastService.error(`Could not add product: ${getApiErrorMessage(err)}`);
           this.isProductActionInProgress = false;
         },
       });
@@ -137,9 +142,12 @@ export class EditPromotionComponent implements OnInit {
     this.isProductActionInProgress = true;
     this.productErrorMessage = null;
     this._promotionProductsService.disassociate(product.associationId).subscribe({
-      next: () => this.refreshAssociatedProducts(),
+      next: () => {
+        this._toastService.success('Product removed from promotion');
+        this.refreshAssociatedProducts();
+      },
       error: (err: Error) => {
-        this.productErrorMessage = err.message;
+        this._toastService.error(`Could not remove product: ${getApiErrorMessage(err)}`);
         this.isProductActionInProgress = false;
       },
     });
@@ -153,7 +161,7 @@ export class EditPromotionComponent implements OnInit {
         this.isProductActionInProgress = false;
       },
       error: (err: Error) => {
-        this.productErrorMessage = err.message;
+        this._toastService.error(`Could not refresh products: ${getApiErrorMessage(err)}`);
         this.isProductActionInProgress = false;
       },
     });

@@ -5,6 +5,8 @@ import { ImporterResponse } from '../../../core/importers/models/importer-respon
 import { ProductResponse } from '../../../core/products/models';
 import { ProductsService } from '../../../core/products/products.service';
 import { ErrorMessageComponent } from '../../components';
+import { ToastService } from '../../ui-state/toast.service';
+import { getApiErrorMessage } from '../../utils/api-error.util';
 
 @Component({
   selector: 'app-import-products',
@@ -32,7 +34,8 @@ export class ImportProductsComponent implements OnInit, OnDestroy {
 
   constructor(
     private readonly _importersService: ImportersService,
-    private readonly _productsService: ProductsService
+    private readonly _productsService: ProductsService,
+    private readonly _toastService: ToastService
   ) {}
 
   ngOnInit(): void {
@@ -75,10 +78,11 @@ export class ImportProductsComponent implements OnInit, OnDestroy {
         this.importedCount = products.length;
         this.importedProducts = products;
         this.isLoading = false;
+        this._toastService.success(`Imported ${products.length} products successfully`);
         products.forEach(p => this.loadThumbnail(p));
       },
       error: (err: Error) => {
-        this.errorMessage = err.message;
+        this._toastService.error(`Could not import products: ${getApiErrorMessage(err)}`);
         this.isLoading = false;
       },
     });

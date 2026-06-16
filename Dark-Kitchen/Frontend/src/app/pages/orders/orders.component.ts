@@ -4,7 +4,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterModule } from '@angular/router';
 import { GetOrdersRequest, OrderSummaryResponse } from '../../../core/orders/models';
 import { OrdersService } from '../../../core/orders/orders.service';
-import { ErrorMessageComponent } from '../../components/error-message/error-message.component';
+import { ErrorMessageComponent, SpinnerComponent } from '../../components';
 import { OrderStatus } from '../../enums';
 
 function toDateString(d: Date): string {
@@ -14,7 +14,7 @@ function toDateString(d: Date): string {
 @Component({
   selector: 'app-orders',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, ErrorMessageComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, ErrorMessageComponent, SpinnerComponent],
   templateUrl: './orders.component.html',
 })
 export class OrdersComponent implements OnInit {

@@ -56,7 +56,7 @@
     <app-error-message [message]="errorMessage" />
 
     @if (isLoading) {
-      <p class="text-sm text-gray-500">Loading orders...</p>
+      <app-spinner [centered]="true" size="xl" color="dark" />
     } @else {
       <div class="bg-white rounded-xl shadow-sm overflow-hidden">
         <table class="w-full text-sm">

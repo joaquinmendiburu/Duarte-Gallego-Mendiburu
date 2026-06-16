@@ -4,7 +4,10 @@ import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, Validatio
 import { Router } from '@angular/router';
 import { UpdateUserRequest, UserResponse } from '../../../../core/users/models';
 import { UsersService } from '../../../../core/users/users.service';
-import { ErrorMessageComponent } from '../../../components';
+import { PhoneInputComponent } from '../../../components';
+import { phoneFormatValidator } from '../../../components/phone-input/phone-rules';
+import { ToastService } from '../../../ui-state/toast.service';
+import { getApiErrorMessage } from '../../../utils/api-error.util';
 
 function noWhitespaceValidator(control: AbstractControl): ValidationErrors | null {
   const value: string = control.value ?? '';
@@ -38,42 +41,33 @@ function optionalMaxLength(max: number) {
   };
 }
 
-function uruguayPhoneValidator(group: AbstractControl): ValidationErrors | null {
-  const countryCode: string = group.get('countryCode')?.value ?? '';
-  const phone: string = group.get('phone')?.value ?? '';
-  if (countryCode === 'UY' && phone && !/^09\d{7}$/.test(phone)) {
-    return { uruguayPhone: true };
-  }
-  return null;
-}
-
 @Component({
   selector: 'app-edit-user',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ErrorMessageComponent],
+  imports: [CommonModule, ReactiveFormsModule, PhoneInputComponent],
   templateUrl: './edit-user.component.html',
 })
 export class EditUserComponent implements OnInit {
   form: FormGroup;
   originalUser!: UserResponse;
   isLoading = false;
-  errorMessage: string | null = null;
 
   constructor(
     private readonly _usersService: UsersService,
     private readonly _router: Router,
-    private readonly _fb: FormBuilder
+    private readonly _fb: FormBuilder,
+    private readonly _toastService: ToastService
   ) {
     this.form = this._fb.group(
       {
         firstName: ['', [Validators.required, noWhitespaceValidator]],
         lastName: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(25)]],
         email: ['', [Validators.required, Validators.email]],
-        countryCode: ['', [Validators.required, Validators.pattern(/^[A-Z]{2}$/)]],
+        countryCode: ['UY', [Validators.required, Validators.pattern(/^[A-Z]{2}$/)]],
         phone: ['', [Validators.required, Validators.pattern(/^\d{4,12}$/)]],
         password: ['', [optionalMinLength(15), optionalMaxLength(25), passwordStrengthValidator]],
       },
-      { validators: uruguayPhoneValidator }
+      { validators: phoneFormatValidator }
     );
   }
 
@@ -120,11 +114,13 @@ export class EditUserComponent implements OnInit {
     }
 
     this.isLoading = true;
-    this.errorMessage = null;
     this._usersService.updateUser(o.id, request).subscribe({
-      next: () => this._router.navigate(['/users']),
+      next: () => {
+        this._toastService.success('User updated successfully');
+        this._router.navigate(['/users']);
+      },
       error: (err: Error) => {
-        this.errorMessage = err.message;
+        this._toastService.error(`Could not update user: ${getApiErrorMessage(err)}`);
         this.isLoading = false;
       },
     });

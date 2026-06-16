@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { SessionService } from '../../../core/session/session.service';
 import { CartService } from '../../ui-state/cart.service';
+import { ToastService } from '../../ui-state/toast.service';
 
 @Component({
   selector: 'app-navbar',
@@ -21,7 +22,8 @@ export class NavbarComponent implements OnInit, OnDestroy {
   constructor(
     private readonly _sessionService: SessionService,
     private readonly _router: Router,
-    private readonly _cartService: CartService
+    private readonly _cartService: CartService,
+    private readonly _toastService: ToastService
   ) {}
 
   ngOnInit(): void {
@@ -49,7 +51,10 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   logout(): void {
     this._sessionService.logout().subscribe({
-      next: () => this._router.navigate(['/login']),
+      next: () => {
+        this._toastService.success('Logged out successfully');
+        this._router.navigate(['/login']);
+      },
       error: () => {
         this._sessionService.clearSession();
         this._router.navigate(['/login']);

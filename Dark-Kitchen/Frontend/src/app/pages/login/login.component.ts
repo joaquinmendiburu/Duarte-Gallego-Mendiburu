@@ -3,22 +3,23 @@ import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { SessionService } from '../../../core/session/session.service';
-import { ErrorMessageComponent } from '../../components';
+import { ToastService } from '../../ui-state/toast.service';
+import { getApiErrorMessage } from '../../utils/api-error.util';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, ErrorMessageComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule],
   templateUrl: './login.component.html',
 })
 export class LoginComponent {
   form: FormGroup;
-  errorMessage: string | null = null;
   isLoading = false;
 
   constructor(
     private readonly _fb: FormBuilder,
     private readonly _sessionService: SessionService,
+    private readonly _toastService: ToastService,
     private readonly _router: Router
   ) {
     this.form = this._fb.group({
@@ -33,11 +34,13 @@ export class LoginComponent {
       return;
     }
     this.isLoading = true;
-    this.errorMessage = null;
     this._sessionService.login(this.form.value).subscribe({
-      next: () => this._router.navigate(['/home']),
+      next: () => {
+        this._toastService.success('Logged in successfully');
+        this._router.navigate(['/home']);
+      },
       error: (err: Error) => {
-        this.errorMessage = err.message;
+        this._toastService.error(`Login failed: ${getApiErrorMessage(err)}`);
         this.isLoading = false;
       },
     });

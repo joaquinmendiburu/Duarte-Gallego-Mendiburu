@@ -3,12 +3,12 @@ import { Component, OnInit } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { DeliveryTypesService } from '../../../core/delivery-types/delivery-types.service';
 import { DeliveryTypeResponse } from '../../../core/delivery-types/models';
-import { ErrorMessageComponent } from '../../components';
+import { ErrorMessageComponent, SpinnerComponent } from '../../components';
 
 @Component({
   selector: 'app-delivery-types',
   standalone: true,
-  imports: [CommonModule, RouterModule, ErrorMessageComponent],
+  imports: [CommonModule, RouterModule, ErrorMessageComponent, SpinnerComponent],
   templateUrl: './delivery-types.component.html',
 })
 export class DeliveryTypesComponent implements OnInit {

@@ -3,8 +3,11 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { OrderDetailResponse } from '../../../../core/orders/models/order-detail-response.model';
 import { OrdersService } from '../../../../core/orders/orders.service';
-import { ErrorMessageComponent } from '../../../components';
+import { ErrorMessageComponent, SpinnerComponent } from '../../../components';
+import { getDialCode } from '../../../components/phone-input/phone-rules';
 import { OrderAction, OrderStatus } from '../../../enums';
+import { ToastService } from '../../../ui-state/toast.service';
+import { getApiErrorMessage } from '../../../utils/api-error.util';
 
 interface ActionButton {
   label: string;
@@ -15,7 +18,7 @@ interface ActionButton {
 @Component({
   selector: 'app-order-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, ErrorMessageComponent],
+  imports: [CommonModule, RouterModule, ErrorMessageComponent, SpinnerComponent],
   templateUrl: './order-detail.component.html',
 })
 export class OrderDetailComponent implements OnInit {
@@ -27,7 +30,8 @@ export class OrderDetailComponent implements OnInit {
   constructor(
     private readonly _ordersService: OrdersService,
     private readonly _route: ActivatedRoute,
-    private readonly _router: Router
+    private readonly _router: Router,
+    private readonly _toastService: ToastService
   ) {}
 
   ngOnInit(): void {
@@ -108,12 +112,18 @@ export class OrderDetailComponent implements OnInit {
     }
   }
 
+  dialCode(iso: string): string {
+    return getDialCode(iso);
+  }
+
   changeState(action: OrderAction): void {
-    this.errorMessage = null;
     this._ordersService.updateOrderState(this.orderId, { action }).subscribe({
-      next: () => this.loadOrder(this.orderId),
+      next: () => {
+        this._toastService.success('Order status updated successfully');
+        this.loadOrder(this.orderId);
+      },
       error: (err: Error) => {
-        this.errorMessage = err.message;
+        this._toastService.error(`Could not update order: ${getApiErrorMessage(err)}`);
       },
     });
   }

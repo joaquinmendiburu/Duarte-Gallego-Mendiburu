@@ -5,12 +5,13 @@ import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { ProductResponse } from '../../../../core/products/models';
 import { ProductsService } from '../../../../core/products/products.service';
-import { ErrorMessageComponent } from '../../../components';
+import { ToastService } from '../../../ui-state/toast.service';
+import { getApiErrorMessage } from '../../../utils/api-error.util';
 
 @Component({
   selector: 'app-edit-product',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ErrorMessageComponent],
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './edit-product.component.html',
 })
 export class EditProductComponent implements OnInit, OnDestroy {
@@ -21,12 +22,12 @@ export class EditProductComponent implements OnInit, OnDestroy {
   loadingImages = false;
   currentImageIndex = 0;
   isLoading = false;
-  errorMessage: string | null = null;
 
   constructor(
     private readonly _productsService: ProductsService,
     private readonly _router: Router,
-    private readonly _fb: FormBuilder
+    private readonly _fb: FormBuilder,
+    private readonly _toastService: ToastService
   ) {
     this.form = this._fb.group({
       code: ['', Validators.required],
@@ -99,12 +100,14 @@ export class EditProductComponent implements OnInit, OnDestroy {
       return;
     }
     this.isLoading = true;
-    this.errorMessage = null;
     const { code, name, description, productLine, category, price, isActive } = this.form.value;
     this._productsService.updateProduct(this.product.id, { code, name, description, productLine, category, price, isActive }, this.images).subscribe({
-      next: () => this._router.navigate(['/products/manage']),
+      next: () => {
+        this._toastService.success('Product updated successfully');
+        this._router.navigate(['/products/manage']);
+      },
       error: (err: Error) => {
-        this.errorMessage = err.message;
+        this._toastService.error(`Could not update product: ${getApiErrorMessage(err)}`);
         this.isLoading = false;
       },
     });

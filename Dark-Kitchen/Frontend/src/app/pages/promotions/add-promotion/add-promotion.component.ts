@@ -3,7 +3,8 @@ import { Component } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { PromotionsService } from '../../../../core/promotions/promotions.service';
-import { ErrorMessageComponent } from '../../../components';
+import { ToastService } from '../../../ui-state/toast.service';
+import { getApiErrorMessage } from '../../../utils/api-error.util';
 
 function noWhitespaceValidator(control: AbstractControl): ValidationErrors | null {
   const value: string = control.value ?? '';
@@ -22,18 +23,18 @@ function dateRangeValidator(group: AbstractControl): ValidationErrors | null {
 @Component({
   selector: 'app-add-promotion',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ErrorMessageComponent],
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './add-promotion.component.html',
 })
 export class AddPromotionComponent {
   form: FormGroup;
   isLoading = false;
-  errorMessage: string | null = null;
 
   constructor(
     private readonly _promotionsService: PromotionsService,
     private readonly _router: Router,
-    private readonly _fb: FormBuilder
+    private readonly _fb: FormBuilder,
+    private readonly _toastService: ToastService
   ) {
     this.form = this._fb.group(
       {
@@ -52,12 +53,14 @@ export class AddPromotionComponent {
       return;
     }
     this.isLoading = true;
-    this.errorMessage = null;
     const { name, discountPercentage, validFrom, validTo } = this.form.value;
     this._promotionsService.createPromotion({ name, discountPercentage, validFrom, validTo }).subscribe({
-      next: () => this._router.navigate(['/promotions/manage']),
+      next: () => {
+        this._toastService.success('Promotion created successfully');
+        this._router.navigate(['/promotions/manage']);
+      },
       error: (err: Error) => {
-        this.errorMessage = err.message;
+        this._toastService.error(`Could not create promotion: ${getApiErrorMessage(err)}`);
         this.isLoading = false;
       },
     });

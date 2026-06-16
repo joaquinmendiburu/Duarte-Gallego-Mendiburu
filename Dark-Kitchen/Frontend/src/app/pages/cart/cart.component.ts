@@ -10,6 +10,8 @@ import { PromotionResponse } from '../../../core/promotions/models';
 import { PromotionsService } from '../../../core/promotions/promotions.service';
 import { ErrorMessageComponent } from '../../components';
 import { CartItem, CartService } from '../../ui-state/cart.service';
+import { ToastService } from '../../ui-state/toast.service';
+import { getApiErrorMessage } from '../../utils/api-error.util';
 
 const IVA_RATE = 0.22;
 
@@ -27,7 +29,6 @@ export class CartComponent implements OnInit, OnDestroy {
   address = { street: '', doorNumber: '', apartment: '' };
   isPlacingOrder = false;
   pageErrorMessage: string | null = null;
-  orderErrorMessage: string | null = null;
   private _cartSub?: Subscription;
 
   constructor(
@@ -35,7 +36,8 @@ export class CartComponent implements OnInit, OnDestroy {
     private readonly _ordersService: OrdersService,
     private readonly _deliveryTypesService: DeliveryTypesService,
     private readonly _promotionsService: PromotionsService,
-    private readonly _router: Router
+    private readonly _router: Router,
+    private readonly _toastService: ToastService
   ) {}
 
   ngOnInit(): void {
@@ -117,7 +119,6 @@ export class CartComponent implements OnInit, OnDestroy {
   placeOrder(): void {
     if (!this.canPlaceOrder) return;
     this.isPlacingOrder = true;
-    this.orderErrorMessage = null;
     this._ordersService.createOrder({
       deliveryType: this.selectedDeliveryTypeName!,
       address: {
@@ -132,10 +133,11 @@ export class CartComponent implements OnInit, OnDestroy {
     }).subscribe({
       next: () => {
         this._cartService.clear();
+        this._toastService.success('Order placed successfully');
         this._router.navigate(['/my-orders']);
       },
       error: (err: Error) => {
-        this.orderErrorMessage = err.message;
+        this._toastService.error(`Could not place order: ${getApiErrorMessage(err)}`);
         this.isPlacingOrder = false;
       },
     });

@@ -5,13 +5,13 @@ import { RouterLink } from '@angular/router';
 import { ClientsService } from '../../../core/clients/clients.service';
 import { ClientOrderSummaryResponse } from '../../../core/clients/models';
 import { SessionService } from '../../../core/session/session.service';
-import { ErrorMessageComponent } from '../../components';
+import { ErrorMessageComponent, SpinnerComponent } from '../../components';
 import { OrderStatus } from "../../enums";
 
 @Component({
   selector: 'app-my-orders',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ErrorMessageComponent, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, ErrorMessageComponent, RouterLink, SpinnerComponent],
   templateUrl: './my-orders.component.html',
 })
 export class MyOrdersComponent implements OnInit {
