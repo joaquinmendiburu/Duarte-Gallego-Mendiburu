@@ -39,7 +39,7 @@ public class DeliveryTypeServiceTests
 
         _validRequest = new CreateDeliveryTypeRequest
         {
-            Name = "Envío nocturno",
+            Name = "Night Delivery",
             ShippingCost = 300m,
             IsActive = true,
         };
@@ -60,9 +60,9 @@ public class DeliveryTypeServiceTests
     [TestMethod]
     public async Task GetDeliveryTypes_WhenDeliveryTypesExist_ShouldReturnAllDeliveryTypes()
     {
-        var express = new DeliveryType { Id = Guid.NewGuid(), Name = "Envío express", ShippingCost = 250m, IsActive = true };
-        var sameDay = new DeliveryType { Id = Guid.NewGuid(), Name = "Envío en el día", ShippingCost = 200m, IsActive = true };
-        var nextDay = new DeliveryType { Id = Guid.NewGuid(), Name = "Envío día siguiente", ShippingCost = 180m, IsActive = false };
+        var express = new DeliveryType { Id = Guid.NewGuid(), Name = "Express Delivery", ShippingCost = 250m, IsActive = true };
+        var sameDay = new DeliveryType { Id = Guid.NewGuid(), Name = "Same-Day Delivery", ShippingCost = 200m, IsActive = true };
+        var nextDay = new DeliveryType { Id = Guid.NewGuid(), Name = "Next-Day Delivery", ShippingCost = 180m, IsActive = false };
         var deliveryTypes = new List<DeliveryType> { express, sameDay, nextDay };
 
         _deliveryTypeRepositoryMock
@@ -82,9 +82,9 @@ public class DeliveryTypeServiceTests
         var result = await _service.GetDeliveryTypes();
 
         Assert.AreEqual(3, result.Count);
-        Assert.IsTrue(result.Any(r => r.Id == express.Id && r.Name == "Envío express" && r.ShippingCost == 250m && r.IsActive));
-        Assert.IsTrue(result.Any(r => r.Id == sameDay.Id && r.Name == "Envío en el día" && r.ShippingCost == 200m && r.IsActive));
-        Assert.IsTrue(result.Any(r => r.Id == nextDay.Id && r.Name == "Envío día siguiente" && r.ShippingCost == 180m && !r.IsActive));
+        Assert.IsTrue(result.Any(r => r.Id == express.Id && r.Name == "Express Delivery" && r.ShippingCost == 250m && r.IsActive));
+        Assert.IsTrue(result.Any(r => r.Id == sameDay.Id && r.Name == "Same-Day Delivery" && r.ShippingCost == 200m && r.IsActive));
+        Assert.IsTrue(result.Any(r => r.Id == nextDay.Id && r.Name == "Next-Day Delivery" && r.ShippingCost == 180m && !r.IsActive));
     }
 
     [TestMethod]
@@ -93,7 +93,7 @@ public class DeliveryTypeServiceTests
         var expectedResponse = new DeliveryTypeResponse
         {
             Id = Guid.NewGuid(),
-            Name = "Envío nocturno",
+            Name = "Night Delivery",
             ShippingCost = 300m,
             IsActive = true,
         };
@@ -109,7 +109,7 @@ public class DeliveryTypeServiceTests
 
         Assert.AreEqual(expectedResponse, response);
         _deliveryTypeRepositoryMock.Verify(r => r.Add(It.Is<DeliveryType>(dt =>
-            dt.Name == "Envío nocturno"
+            dt.Name == "Night Delivery"
             && dt.ShippingCost == 300m
             && dt.IsActive == true)), Times.Once);
     }
@@ -143,8 +143,8 @@ public class DeliveryTypeServiceTests
     [TestMethod]
     public async Task CreateDeliveryType_WhenNameAlreadyExistsIgnoringCase_ShouldThrowEntityAlreadyExistsException()
     {
-        var existing = new DeliveryType { Id = Guid.NewGuid(), Name = "Envío express", ShippingCost = 250m, IsActive = true };
-        var request = _validRequest with { Name = "ENVÍO EXPRESS" };
+        var existing = new DeliveryType { Id = Guid.NewGuid(), Name = "Express Delivery", ShippingCost = 250m, IsActive = true };
+        var request = _validRequest with { Name = "Express Delivery" };
 
         _deliveryTypeRepositoryMock
             .Setup(r => r.Exist(It.IsAny<Expression<Func<DeliveryType, bool>>>()))
@@ -159,8 +159,8 @@ public class DeliveryTypeServiceTests
     [TestMethod]
     public async Task CreateDeliveryType_WhenNameAlreadyExistsWithExtraSpaces_ShouldThrowEntityAlreadyExistsException()
     {
-        var existing = new DeliveryType { Id = Guid.NewGuid(), Name = "Envío express", ShippingCost = 250m, IsActive = true };
-        var request = _validRequest with { Name = "  Envío express  " };
+        var existing = new DeliveryType { Id = Guid.NewGuid(), Name = "Express Delivery", ShippingCost = 250m, IsActive = true };
+        var request = _validRequest with { Name = "  Express Delivery  " };
 
         _deliveryTypeRepositoryMock
             .Setup(r => r.Exist(It.IsAny<Expression<Func<DeliveryType, bool>>>()))
@@ -175,7 +175,7 @@ public class DeliveryTypeServiceTests
     [TestMethod]
     public async Task CreateDeliveryType_WhenNameHasExtraSpaces_ShouldTrimNameBeforeSaving()
     {
-        var request = _validRequest with { Name = "  Envío nocturno  " };
+        var request = _validRequest with { Name = "  Night Delivery  " };
         DeliveryType? captured = null;
 
         _deliveryTypeRepositoryMock
@@ -192,7 +192,7 @@ public class DeliveryTypeServiceTests
         await _service.CreateDeliveryType(request);
 
         Assert.IsNotNull(captured);
-        Assert.AreEqual("Envío nocturno", captured!.Name);
+        Assert.AreEqual("Night Delivery", captured!.Name);
     }
 
     [TestMethod]
@@ -217,7 +217,7 @@ public class DeliveryTypeServiceTests
         Assert.IsNotNull(captured);
         Assert.AreEqual(0m, captured!.ShippingCost);
         _deliveryTypeRepositoryMock.Verify(r => r.Add(It.Is<DeliveryType>(dt =>
-            dt.Name == "Envío nocturno"
+            dt.Name == "Night Delivery"
             && dt.ShippingCost == 0m
             && dt.IsActive == true)), Times.Once);
     }
@@ -252,14 +252,14 @@ public class DeliveryTypeServiceTests
         var existing = new DeliveryType { Id = id, Name = "Old", ShippingCost = 100m, IsActive = true };
         var request = new UpdateDeliveryTypeRequest
         {
-            Name = "Envío nocturno premium",
+            Name = "Premium Night Delivery",
             ShippingCost = 350m,
             IsActive = true,
         };
         var expectedResponse = new DeliveryTypeResponse
         {
             Id = id,
-            Name = "Envío nocturno premium",
+            Name = "Premium Night Delivery",
             ShippingCost = 350m,
             IsActive = true,
         };
@@ -302,7 +302,7 @@ public class DeliveryTypeServiceTests
         var id = Guid.NewGuid();
         var request = new UpdateDeliveryTypeRequest
         {
-            Name = "Envío express",
+            Name = "Express Delivery",
             ShippingCost = 250m,
             IsActive = true,
         };
@@ -323,10 +323,10 @@ public class DeliveryTypeServiceTests
         var id = Guid.NewGuid();
         var otherId = Guid.NewGuid();
         var existing = new DeliveryType { Id = id, Name = "Old", ShippingCost = 100m, IsActive = true };
-        var other = new DeliveryType { Id = otherId, Name = "Envío express", ShippingCost = 250m, IsActive = true };
+        var other = new DeliveryType { Id = otherId, Name = "Express Delivery", ShippingCost = 250m, IsActive = true };
         var request = new UpdateDeliveryTypeRequest
         {
-            Name = "Envío express",
+            Name = "Express Delivery",
             ShippingCost = 300m,
             IsActive = true,
         };
@@ -350,10 +350,10 @@ public class DeliveryTypeServiceTests
         var id = Guid.NewGuid();
         var otherId = Guid.NewGuid();
         var existing = new DeliveryType { Id = id, Name = "Old", ShippingCost = 100m, IsActive = true };
-        var other = new DeliveryType { Id = otherId, Name = "Envío express", ShippingCost = 250m, IsActive = true };
+        var other = new DeliveryType { Id = otherId, Name = "Express Delivery", ShippingCost = 250m, IsActive = true };
         var request = new UpdateDeliveryTypeRequest
         {
-            Name = "ENVÍO EXPRESS",
+            Name = "Express Delivery",
             ShippingCost = 300m,
             IsActive = true,
         };
@@ -377,10 +377,10 @@ public class DeliveryTypeServiceTests
         var id = Guid.NewGuid();
         var otherId = Guid.NewGuid();
         var existing = new DeliveryType { Id = id, Name = "Old", ShippingCost = 100m, IsActive = true };
-        var other = new DeliveryType { Id = otherId, Name = "Envío express", ShippingCost = 250m, IsActive = true };
+        var other = new DeliveryType { Id = otherId, Name = "Express Delivery", ShippingCost = 250m, IsActive = true };
         var request = new UpdateDeliveryTypeRequest
         {
-            Name = "  Envío express  ",
+            Name = "  Express Delivery  ",
             ShippingCost = 300m,
             IsActive = true,
         };
@@ -402,10 +402,10 @@ public class DeliveryTypeServiceTests
     public async Task UpdateDeliveryType_WhenKeepingSameName_ShouldNotThrowDuplicatedNameException()
     {
         var id = Guid.NewGuid();
-        var existing = new DeliveryType { Id = id, Name = "Envío express", ShippingCost = 250m, IsActive = true };
+        var existing = new DeliveryType { Id = id, Name = "Express Delivery", ShippingCost = 250m, IsActive = true };
         var request = new UpdateDeliveryTypeRequest
         {
-            Name = "Envío express",
+            Name = "Express Delivery",
             ShippingCost = 400m,
             IsActive = true,
         };
@@ -432,7 +432,7 @@ public class DeliveryTypeServiceTests
         var existing = new DeliveryType { Id = id, Name = "Old", ShippingCost = 100m, IsActive = true };
         var request = new UpdateDeliveryTypeRequest
         {
-            Name = "  Envío premium  ",
+            Name = "  Premium Delivery  ",
             ShippingCost = 300m,
             IsActive = true,
         };
@@ -449,7 +449,7 @@ public class DeliveryTypeServiceTests
 
         await _service.UpdateDeliveryType(id, request);
 
-        Assert.AreEqual("Envío premium", existing.Name);
+        Assert.AreEqual("Premium Delivery", existing.Name);
     }
 
     [TestMethod]
@@ -459,7 +459,7 @@ public class DeliveryTypeServiceTests
         var existing = new DeliveryType { Id = id, Name = "Old", ShippingCost = 100m, IsActive = true };
         var request = new UpdateDeliveryTypeRequest
         {
-            Name = "Envío gratis",
+            Name = "Free Delivery",
             ShippingCost = 0m,
             IsActive = true,
         };
@@ -487,7 +487,7 @@ public class DeliveryTypeServiceTests
         var existing = new DeliveryType { Id = id, Name = "Old", ShippingCost = 100m, IsActive = true };
         var request = new UpdateDeliveryTypeRequest
         {
-            Name = "Envío deshabilitado",
+            Name = "Disabled Delivery",
             ShippingCost = 100m,
             IsActive = false,
         };

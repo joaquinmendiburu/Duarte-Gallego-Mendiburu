@@ -30,11 +30,11 @@ public class RepositoryTests
     [TestMethod]
     public void Exist_WhenEntityExists_ShouldReturnTrue()
     {
-        var entity = new TestEntity { Name = "existe" };
+        var entity = new TestEntity { Name = "exists" };
         _context.Set<TestEntity>().Add(entity);
         _context.SaveChanges();
 
-        var result = _repository.Exist(e => e.Name == "existe");
+        var result = _repository.Exist(e => e.Name == "exists");
 
         Assert.IsTrue(result);
     }
@@ -42,7 +42,7 @@ public class RepositoryTests
     [TestMethod]
     public void Exist_WhenEntityDoesNotExist_ShouldReturnFalse()
     {
-        var result = _repository.Exist(e => e.Name == "no existe");
+        var result = _repository.Exist(e => e.Name == "does not exist");
 
         Assert.IsFalse(result);
     }
@@ -115,10 +115,10 @@ public class RepositoryTests
         _context.Set<TestEntity>().Add(entity);
         _context.SaveChanges();
 
-        entity.Name = "modificado";
+        entity.Name = "modified";
         _repository.Update(entity);
 
-        Assert.AreEqual("modificado", _context.TestEntities.First().Name);
+        Assert.AreEqual("modified", _context.TestEntities.First().Name);
     }
 
     [TestMethod]

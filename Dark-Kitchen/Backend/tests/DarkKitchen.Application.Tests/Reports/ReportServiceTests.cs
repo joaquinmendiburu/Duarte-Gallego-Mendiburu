@@ -79,7 +79,7 @@ public class ReportServiceTests
         var request = new TopProductsReportRequest { DateFrom = "2026-01-01", DateTo = "2026-03-31" };
         _validatorMock
             .Setup(v => v.ValidateForTopProducts(It.IsAny<TopProductsReportRequest>()))
-            .Throws(new ValidationException("dateFrom", "El campo dateFrom es requerido"));
+            .Throws(new ValidationException("dateFrom", "dateFrom is required"));
 
         await Assert.ThrowsExceptionAsync<ValidationException>(() =>
             _service.GetTopProducts(request));
@@ -421,7 +421,7 @@ public class ReportServiceTests
         var request = new SalesReportRequest { DateFrom = "2026-01-01", DateTo = "2026-02-28" };
         _validatorMock
             .Setup(v => v.ValidateForSales(It.IsAny<SalesReportRequest>()))
-            .Throws(new ValidationException("dateFrom", "El campo dateFrom es requerido"));
+            .Throws(new ValidationException("dateFrom", "dateFrom is required"));
 
         await Assert.ThrowsExceptionAsync<ValidationException>(() =>
             _service.GetSales(request));
