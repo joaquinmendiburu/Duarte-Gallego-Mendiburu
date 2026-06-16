@@ -1,3 +1,4 @@
+using System.Text;
 using DarkKitchen.Domain.Exceptions.Entities;
 using DarkKitchen.Plugins.Runtime.Importers;
 
@@ -90,7 +91,7 @@ public class ProductImporterManagerTests
         File.Copy(sampleDll, Path.Combine(_tempDir, "DarkKitchen.SampleImporter.dll"));
 
         var json = """[{"Code":"P001","Name":"Product 1","Description":"Desc","ProductLine":"Line A","Category":"Cat A","Price":100}]""";
-        using var dataFile = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(json));
+        using var dataFile = new MemoryStream(Encoding.UTF8.GetBytes(json));
 
         var result = await _manager.ExecuteImportsAsync("DarkKitchen.SampleImporter.dll", dataFile);
 

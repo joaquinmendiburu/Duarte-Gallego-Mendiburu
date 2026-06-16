@@ -78,7 +78,7 @@ public class ProductServiceTests
     public async Task CreateProduct_WhenValidRequest_ShouldReturnProductResponse()
     {
         _productRepositoryMock
-            .Setup(r => r.Exist(It.IsAny<System.Linq.Expressions.Expression<System.Func<Product, bool>>>()))
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<Product, bool>>>()))
             .Returns(false);
 
         _imageStorageMock
@@ -133,7 +133,7 @@ public class ProductServiceTests
     public async Task CreateProduct_WhenCodeAlreadyExists_ShouldThrowEntityAlreadyExistsException()
     {
         _productRepositoryMock
-            .Setup(r => r.Exist(It.IsAny<System.Linq.Expressions.Expression<System.Func<Product, bool>>>()))
+            .Setup(r => r.Exist(It.IsAny<Expression<Func<Product, bool>>>()))
             .Returns(true);
 
         await Assert.ThrowsExceptionAsync<EntityAlreadyExistsException>(
