@@ -1,6 +1,7 @@
 import { BaseComponent } from './base/base.component';
 import { ErrorMessageComponent } from './error-message/error-message.component';
 import { NavbarComponent } from './navbar/navbar.component';
+import { PhoneInputComponent } from './phone-input/phone-input.component';
 import { SidebarComponent } from './sidebar/sidebar.component';
 
-export { BaseComponent, ErrorMessageComponent, NavbarComponent, SidebarComponent };
+export { BaseComponent, ErrorMessageComponent, NavbarComponent, PhoneInputComponent, SidebarComponent };
