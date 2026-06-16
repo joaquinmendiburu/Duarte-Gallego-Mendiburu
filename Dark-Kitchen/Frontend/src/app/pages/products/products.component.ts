@@ -6,13 +6,13 @@ import { Subscription, forkJoin } from 'rxjs';
 import { ProductResponse } from '../../../core/products/models';
 import { ProductsService } from '../../../core/products/products.service';
 import { SessionService } from '../../../core/session/session.service';
-import { ErrorMessageComponent, MultiSelectComponent } from '../../components';
+import { ErrorMessageComponent, MultiSelectComponent, SpinnerComponent } from '../../components';
 import { CartItem, CartService } from '../../ui-state/cart.service';
 
 @Component({
   selector: 'app-products',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, ErrorMessageComponent, MultiSelectComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, ErrorMessageComponent, MultiSelectComponent, SpinnerComponent],
   templateUrl: './products.component.html',
 })
 export class ProductsComponent implements OnInit, OnDestroy {

@@ -12,7 +12,7 @@
   <app-error-message [message]="errorMessage" />
 
   @if (isLoading) {
-    <p class="text-sm text-gray-500">Loading delivery types...</p>
+    <app-spinner [centered]="true" size="xl" color="dark" />
   } @else {
     <div class="bg-white rounded-xl shadow-sm overflow-hidden">
       <table class="w-full text-sm">
@@ -33,8 +33,18 @@
           @for (deliveryType of deliveryTypes; track deliveryType.id) {
             <tr class="border-t border-gray-100 hover:bg-gray-50">
               <td class="px-4 py-3 text-gray-800">{{ deliveryType.name }}</td>
-              <td class="px-4 py-3 text-gray-600">$ {{ deliveryType.shippingCost | number:'1.2-2' }}</td>
-              <td class="px-4 py-3 text-gray-600">{{ deliveryType.isActive ? 'Yes' : 'No' }}</td>
+              <td class="px-4 py-3 text-gray-800 font-medium">${{ deliveryType.shippingCost | number:'1.2-2' }}</td>
+              <td class="px-4 py-3 text-gray-600">
+                @if (deliveryType.isActive) {
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                    Active
+                  </span>
+                } @else {
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                    Inactive
+                  </span>
+                }
+              </td>
               <td class="px-4 py-3 flex gap-2">
                 <button
                   (click)="editDeliveryType(deliveryType)"

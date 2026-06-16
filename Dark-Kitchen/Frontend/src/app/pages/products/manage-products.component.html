@@ -75,7 +75,7 @@
   <app-error-message [message]="errorMessage" />
 
   @if (isLoading) {
-    <p class="text-sm text-gray-500">Loading products...</p>
+    <app-spinner [centered]="true" size="xl" color="dark" />
   } @else {
     <div class="bg-white rounded-xl shadow-sm overflow-hidden">
       <table class="w-full text-sm">
@@ -104,7 +104,7 @@
               <td class="px-4 py-3 text-gray-600">{{ product.description }}</td>
               <td class="px-4 py-3 text-gray-600">{{ product.category }}</td>
               <td class="px-4 py-3 text-gray-600">{{ product.productLine }}</td>
-              <td class="px-4 py-3 text-gray-600">${{ product.price.toFixed(2) }}</td>
+              <td class="px-4 py-3 text-gray-800 font-medium">${{ product.price.toFixed(2) }}</td>
               <td class="px-4 py-3 text-gray-600">
                 @if (product.isActive) {
                   <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">

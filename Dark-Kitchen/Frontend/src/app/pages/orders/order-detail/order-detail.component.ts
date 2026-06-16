@@ -3,7 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { OrderDetailResponse } from '../../../../core/orders/models/order-detail-response.model';
 import { OrdersService } from '../../../../core/orders/orders.service';
-import { ErrorMessageComponent } from '../../../components';
+import { ErrorMessageComponent, SpinnerComponent } from '../../../components';
 import { getDialCode } from '../../../components/phone-input/phone-rules';
 import { OrderAction, OrderStatus } from '../../../enums';
 import { ToastService } from '../../../ui-state/toast.service';
@@ -18,7 +18,7 @@ interface ActionButton {
 @Component({
   selector: 'app-order-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, ErrorMessageComponent],
+  imports: [CommonModule, RouterModule, ErrorMessageComponent, SpinnerComponent],
   templateUrl: './order-detail.component.html',
 })
 export class OrderDetailComponent implements OnInit {

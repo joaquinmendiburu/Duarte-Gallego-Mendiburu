@@ -3,7 +3,7 @@ import { Component } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors } from '@angular/forms';
 import { SalesReportResponse } from '../../../core/reports/models';
 import { ReportsService } from '../../../core/reports/reports.service';
-import { ErrorMessageComponent } from '../../components';
+import { ErrorMessageComponent, SpinnerComponent } from '../../components';
 
 function salesDateRangeValidator(group: AbstractControl): ValidationErrors | null {
   const dateFrom: string = group.get('dateFrom')?.value ?? '';
@@ -20,7 +20,7 @@ function salesDateRangeValidator(group: AbstractControl): ValidationErrors | nul
 @Component({
   selector: 'app-sales-report',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ErrorMessageComponent],
+  imports: [CommonModule, ReactiveFormsModule, ErrorMessageComponent, SpinnerComponent],
   templateUrl: './sales-report.component.html',
 })
 export class SalesReportComponent {

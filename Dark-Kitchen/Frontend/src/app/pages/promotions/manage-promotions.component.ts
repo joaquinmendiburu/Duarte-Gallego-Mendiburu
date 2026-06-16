@@ -5,12 +5,12 @@ import { Router, RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { PromotionResponse } from '../../../core/promotions/models';
 import { PromotionsService } from '../../../core/promotions/promotions.service';
-import { ErrorMessageComponent } from '../../components';
+import { ErrorMessageComponent, SpinnerComponent } from '../../components';
 
 @Component({
   selector: 'app-manage-promotions',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, ErrorMessageComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, ErrorMessageComponent, SpinnerComponent],
   templateUrl: './manage-promotions.component.html',
 })
 export class ManagePromotionsComponent implements OnInit, OnDestroy {
@@ -29,12 +29,13 @@ export class ManagePromotionsComponent implements OnInit, OnDestroy {
       date: [''],
       productLine: [''],
       productCode: [''],
-      includeAll: [false],
+      includeAll: ['false'],
     });
   }
 
   ngOnInit(): void {
-    this._includeAllSub = this.filterForm.get('includeAll')!.valueChanges.subscribe((includeAll: boolean) => {
+    this._includeAllSub = this.filterForm.get('includeAll')!.valueChanges.subscribe((value: string) => {
+      const includeAll = value === 'true';
       const dateControl = this.filterForm.get('date')!;
       if (includeAll) {
         dateControl.reset({ value: '', disabled: true });
@@ -53,11 +54,12 @@ export class ManagePromotionsComponent implements OnInit, OnDestroy {
     this.isLoading = true;
     this.errorMessage = null;
     const { date, productLine, productCode, includeAll } = this.filterForm.getRawValue();
+    const includeAllValue = includeAll === 'true';
     const request = {
-      date: includeAll ? undefined : (date?.trim() || undefined),
+      date: includeAllValue ? undefined : (date?.trim() || undefined),
       productLine: productLine?.trim() || undefined,
       productCode: productCode?.trim() || undefined,
-      includeAll: !!includeAll,
+      includeAll: includeAllValue,
     };
     this._promotionsService.getPromotions(request).subscribe({
       next: (promotions) => {

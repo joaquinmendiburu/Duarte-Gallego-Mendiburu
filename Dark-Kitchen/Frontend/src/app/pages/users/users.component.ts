@@ -4,7 +4,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { UserResponse } from '../../../core/users/models';
 import { UsersService } from '../../../core/users/users.service';
-import { ErrorMessageComponent } from '../../components';
+import { ErrorMessageComponent, SpinnerComponent } from '../../components';
 import { getDialCode } from '../../components/phone-input/phone-rules';
 import { ToastService } from '../../ui-state/toast.service';
 import { getApiErrorMessage } from '../../utils/api-error.util';
@@ -12,7 +12,7 @@ import { getApiErrorMessage } from '../../utils/api-error.util';
 @Component({
   selector: 'app-users',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, ErrorMessageComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, ErrorMessageComponent, SpinnerComponent],
   templateUrl: './users.component.html',
 })
 export class UsersComponent implements OnInit {

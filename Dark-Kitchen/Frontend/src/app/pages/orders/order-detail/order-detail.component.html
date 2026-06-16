@@ -12,7 +12,7 @@
   <app-error-message [message]="errorMessage" />
 
   @if (isLoading) {
-    <p class="text-sm text-gray-500">Loading order...</p>
+    <app-spinner [centered]="true" size="xl" color="dark" />
   }
 
   @if (order) {
