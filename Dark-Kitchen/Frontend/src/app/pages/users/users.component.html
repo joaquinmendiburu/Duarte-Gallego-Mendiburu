@@ -108,7 +108,7 @@
               <td class="px-4 py-3 text-gray-800">{{ user.firstName }}</td>
               <td class="px-4 py-3 text-gray-800">{{ user.lastName }}</td>
               <td class="px-4 py-3 text-gray-600">{{ user.email }}</td>
-              <td class="px-4 py-3 text-gray-600">{{ user.countryCode }} {{ user.phone }}</td>
+              <td class="px-4 py-3 text-gray-600">{{ dialCode(user.countryCode) }} {{ user.phone }}</td>
               <td class="px-4 py-3 text-gray-600">{{ user.role }}</td>
               <td class="px-4 py-3 flex gap-2">
                 <button

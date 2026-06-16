@@ -5,6 +5,7 @@ import { Router, RouterModule } from '@angular/router';
 import { UserResponse } from '../../../core/users/models';
 import { UsersService } from '../../../core/users/users.service';
 import { ErrorMessageComponent } from '../../components';
+import { getDialCode } from '../../components/phone-input/phone-rules';
 
 @Component({
   selector: 'app-users',
@@ -59,6 +60,10 @@ export class UsersComponent implements OnInit {
 
   search(): void {
     this.loadUsers();
+  }
+
+  dialCode(iso: string): string {
+    return getDialCode(iso);
   }
 
   onKeyEnter(event: KeyboardEvent): void {
