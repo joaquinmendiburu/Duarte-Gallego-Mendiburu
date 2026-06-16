@@ -73,9 +73,9 @@ public static class DbInitializer
             FirstName = "System",
             LastName = "Administrator",
             Email = AdminEmail,
-            Password = "Admin123!",
+            Password = "SecurePassword@1357",
             CountryCode = "UY",
-            Phone = "000000000",
+            Phone = "099999999",
             Role = Roles.Admin,
             IsDeleted = false,
         });
