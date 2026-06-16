@@ -11,7 +11,7 @@ import { OrderStatus } from "../../enums";
 @Component({
   selector: 'app-my-orders',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ErrorMessageComponent],
+  imports: [CommonModule, ReactiveFormsModule, ErrorMessageComponent, RouterLink],
   templateUrl: './my-orders.component.html',
 })
 export class MyOrdersComponent implements OnInit {
