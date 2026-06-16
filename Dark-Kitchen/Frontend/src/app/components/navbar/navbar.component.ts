@@ -2,8 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { CartService } from '../../../core/orders/cart.service';
 import { SessionService } from '../../../core/session/session.service';
+import { CartService } from '../../ui-state/cart.service';
 
 @Component({
   selector: 'app-navbar',

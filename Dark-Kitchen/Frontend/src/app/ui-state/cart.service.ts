@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { ProductResponse } from '../products/models/product-response.model';
-import { SessionService } from '../session/session.service';
+import { ProductResponse } from '../../core/products/models';
+import { SessionService } from '../../core/session/session.service';
 
 export interface CartItem {
   product: ProductResponse;

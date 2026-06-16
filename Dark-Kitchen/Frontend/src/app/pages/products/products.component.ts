@@ -3,11 +3,11 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { Subscription, forkJoin } from 'rxjs';
-import { CartItem, CartService } from '../../../core/orders/cart.service';
 import { ProductResponse } from '../../../core/products/models';
 import { ProductsService } from '../../../core/products/products.service';
 import { SessionService } from '../../../core/session/session.service';
 import { ErrorMessageComponent } from '../../components';
+import { CartItem, CartService } from '../../ui-state/cart.service';
 
 @Component({
   selector: 'app-products',

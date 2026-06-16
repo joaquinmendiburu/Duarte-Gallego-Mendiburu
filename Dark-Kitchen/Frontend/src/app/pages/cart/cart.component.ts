@@ -5,11 +5,11 @@ import { Router, RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { DeliveryTypesService } from '../../../core/delivery-types/delivery-types.service';
 import { DeliveryTypeResponse } from '../../../core/delivery-types/models';
-import { CartItem, CartService } from '../../../core/orders/cart.service';
 import { OrdersService } from '../../../core/orders/orders.service';
 import { PromotionResponse } from '../../../core/promotions/models';
 import { PromotionsService } from '../../../core/promotions/promotions.service';
 import { ErrorMessageComponent } from '../../components';
+import { CartItem, CartService } from '../../ui-state/cart.service';
 
 const IVA_RATE = 0.22;
 
