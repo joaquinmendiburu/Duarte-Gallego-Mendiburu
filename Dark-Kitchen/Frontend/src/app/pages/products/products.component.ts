@@ -41,7 +41,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   ) {
     this.filterForm = this._fb.group({
       name: [''],
-      category: [[]],
+      category: [''],
       productLine: [''],
       isActive: [true],
     });
@@ -86,7 +86,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     const { name, category, productLine, isActive } = this.filterForm.value;
     const request = {
       name: name?.trim() || undefined,
-      category: category?.length ? category : undefined,
+      category: category ? [category] : undefined,
       productLine: productLine ? productLine : undefined,
       isActive: isActive,
     };
@@ -186,19 +186,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
   onKeyEnter(event: KeyboardEvent): void {
     if (event.key === 'Enter') {
       this.search();
-    }
-  }
-
-  isCategorySelected(category: string): boolean {
-    return this.filterForm.get('category')?.value?.includes(category) ?? false;
-  }
-
-  toggleCategory(category: string): void {
-    const currentCategories = this.filterForm.get('category')?.value || [];
-    if (currentCategories.includes(category)) {
-      this.filterForm.get('category')?.setValue(currentCategories.filter((c: string) => c !== category));
-    } else {
-      this.filterForm.get('category')?.setValue([...currentCategories, category]);
     }
   }
 }
