@@ -9,7 +9,7 @@
     </a>
   </div>
 
-  <div class="bg-white rounded-xl shadow-sm p-4 space-y-4">
+  <div class="bg-white rounded-xl shadow-sm p-4">
     <div class="flex flex-wrap gap-3 items-end">
       <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Product name</label>
@@ -44,6 +44,13 @@
           }
         </select>
       </div>
+      <app-multi-select
+        [formControl]="$any(filterForm.get('category'))"
+        [options]="categories"
+        label="Category"
+        placeholder="All Categories"
+        emptyMessage="No categories."
+      />
       <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Show</label>
         <select
@@ -56,24 +63,6 @@
           <option value="false">Inactive</option>
         </select>
       </div>
-    </div>
-
-    <div class="flex flex-wrap gap-2 items-center">
-      <label class="block text-sm font-medium text-gray-700 w-full">Category</label>
-      @for (category of categories; track category) {
-        <button
-          type="button"
-          (click)="toggleCategory(category)"
-          [class]="isCategorySelected(category)
-              ? 'px-3 py-1 rounded-md text-sm bg-gray-900 text-white'
-              : 'px-3 py-1 rounded-md text-sm border border-gray-900 text-gray-900 bg-transparent'"
-        >
-          {{ category }}
-        </button>
-      }
-    </div>
-
-    <div>
       <button
         (click)="search()"
         class="px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-md hover:bg-gray-700 transition-colors"

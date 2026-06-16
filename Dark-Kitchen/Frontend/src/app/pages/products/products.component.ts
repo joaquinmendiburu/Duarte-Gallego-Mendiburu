@@ -6,13 +6,13 @@ import { Subscription, forkJoin } from 'rxjs';
 import { ProductResponse } from '../../../core/products/models';
 import { ProductsService } from '../../../core/products/products.service';
 import { SessionService } from '../../../core/session/session.service';
-import { ErrorMessageComponent } from '../../components';
+import { ErrorMessageComponent, MultiSelectComponent } from '../../components';
 import { CartItem, CartService } from '../../ui-state/cart.service';
 
 @Component({
   selector: 'app-products',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, ErrorMessageComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, ErrorMessageComponent, MultiSelectComponent],
   templateUrl: './products.component.html',
 })
 export class ProductsComponent implements OnInit, OnDestroy {
@@ -31,7 +31,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   isClient = false;
   cartItemsMap: Map<string, CartItem> = new Map();
-  categoryDropdownOpen = false;
   private _cartSub?: Subscription;
 
   constructor(
@@ -178,37 +177,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   getCartQty(product: ProductResponse): number {
     return this.cartItemsMap.get(product.code)?.quantity ?? 0;
-  }
-
-  get selectedCategories(): string[] {
-    return (this.filterForm.get('category')?.value as string[]) ?? [];
-  }
-
-  get categoryLabel(): string {
-    const selected = this.selectedCategories;
-    if (!selected.length) return 'All Categories';
-    if (selected.length === 1) return selected[0];
-    return `${selected.length} selected`;
-  }
-
-  toggleCategoryDropdown(): void {
-    this.categoryDropdownOpen = !this.categoryDropdownOpen;
-  }
-
-  isCategorySelected(category: string): boolean {
-    return this.selectedCategories.includes(category);
-  }
-
-  toggleCategory(category: string): void {
-    const control = this.filterForm.get('category');
-    const selected = [...this.selectedCategories];
-    const index = selected.indexOf(category);
-    if (index >= 0) {
-      selected.splice(index, 1);
-    } else {
-      selected.push(category);
-    }
-    control?.setValue(selected);
   }
 
   search(): void {
