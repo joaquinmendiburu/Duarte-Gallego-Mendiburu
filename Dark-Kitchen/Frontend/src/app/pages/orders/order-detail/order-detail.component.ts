@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { OrderDetailResponse } from '../../../../core/orders/models/order-detail-response.model';
 import { OrdersService } from '../../../../core/orders/orders.service';
 import { ErrorMessageComponent } from '../../../components';
+import { getDialCode } from '../../../components/phone-input/phone-rules';
 import { OrderAction, OrderStatus } from '../../../enums';
 
 interface ActionButton {
@@ -106,6 +107,10 @@ export class OrderDetailComponent implements OnInit {
       default:
         return [];
     }
+  }
+
+  dialCode(iso: string): string {
+    return getDialCode(iso);
   }
 
   changeState(action: OrderAction): void {
