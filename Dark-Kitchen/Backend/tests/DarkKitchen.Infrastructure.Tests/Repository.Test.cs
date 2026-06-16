@@ -145,7 +145,7 @@ public class RepositoryTests
         _context.Set<TestEntity>().Add(entity);
         _context.SaveChanges();
 
-        var result = _repository.GetAll(null, e => e.Child);
+        var result = _repository.GetAll(null, e => e.Child!);
 
         Assert.AreEqual(1, result.Count);
         Assert.IsNotNull(result[0].Child);
@@ -160,7 +160,7 @@ public class RepositoryTests
             new TestEntity { Name = "other", Child = new TestChildEntity { Value = "not-included" } });
         _context.SaveChanges();
 
-        var result = _repository.GetAll(e => e.Name.StartsWith("test"), e => e.Child);
+        var result = _repository.GetAll(e => e.Name.StartsWith("test"), e => e.Child!);
 
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual("test1", result[0].Name);
@@ -180,7 +180,7 @@ public class RepositoryTests
         _context.Set<TestEntity>().Add(entity);
         _context.SaveChanges();
 
-        var result = _repository.Get(e => e.Name == "test", e => e.Child);
+        var result = _repository.Get(e => e.Name == "test", e => e.Child!);
 
         Assert.IsNotNull(result);
         Assert.IsNotNull(result.Child);
