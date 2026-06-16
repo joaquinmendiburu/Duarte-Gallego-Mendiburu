@@ -12,19 +12,40 @@ services:
     restart: unless-stopped
     networks:
       - darkkitchen-network
+    healthcheck:
+      test: ["CMD", "/opt/mssql-tools18/bin/sqlcmd", "-S", "localhost", "-U", "sa", "-P", "TuPasswordFuerte123!", "-Q", "SELECT 1", "-No"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
 
   darkkitchen-webapi:
     build:
-      context: .
+      context: ./Backend
       dockerfile: src/DarkKitchen.WebAPI/Dockerfile
     container_name: darkkitchen-webapi
     ports:
       - "5000:8080"
     depends_on:
-      - darkkitchen-sqlserver
+      darkkitchen-sqlserver:
+        condition: service_healthy
     environment:
       ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: "http://+:8080"
       ConnectionStrings__DefaultConnection: "Server=darkkitchen-sqlserver;Database=DarkKitchenDb;User Id=sa;Password=TuPasswordFuerte123!;TrustServerCertificate=True;"
+    networks:
+      - darkkitchen-network
+
+  darkkitchen-frontend:
+    build:
+      context: ./Frontend
+      dockerfile: Dockerfile
+    container_name: darkkitchen-frontend
+    ports:
+      - "8081:80"
+    depends_on:
+      - darkkitchen-webapi
+    restart: unless-stopped
     networks:
       - darkkitchen-network
 
