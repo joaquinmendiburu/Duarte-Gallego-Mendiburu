@@ -23,7 +23,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   errorMessage: string | null = null;
   filterForm: FormGroup;
 
-  productImages: { [productId: string]: string[] } = {};
+  productImages: Record<string, string[] | undefined> = {};
   loadingThumbnails = new Set<string>();
   selectedProduct: ProductResponse | null = null;
   loadingModalImages = false;
@@ -58,7 +58,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    Object.values(this.productImages).flat().forEach(url => URL.revokeObjectURL(url));
+    Object.values(this.productImages).flat().forEach(url => { if (url) URL.revokeObjectURL(url); });
     this._cartSub?.unsubscribe();
   }
 
