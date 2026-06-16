@@ -3,7 +3,8 @@ import { Component } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { UsersService } from '../../../../core/users/users.service';
-import { ErrorMessageComponent } from '../../../components';
+import { ErrorMessageComponent, PhoneInputComponent } from '../../../components';
+import { phoneFormatValidator } from '../../../components/phone-input/phone-rules';
 
 function noWhitespaceValidator(control: AbstractControl): ValidationErrors | null {
   const value: string = control.value ?? '';
@@ -21,19 +22,10 @@ function passwordStrengthValidator(control: AbstractControl): ValidationErrors |
   return valid ? null : { passwordStrength: true };
 }
 
-function uruguayPhoneValidator(group: AbstractControl): ValidationErrors | null {
-  const countryCode: string = group.get('countryCode')?.value ?? '';
-  const phone: string = group.get('phone')?.value ?? '';
-  if (countryCode === 'UY' && !/^09\d{7}$/.test(phone)) {
-    return { uruguayPhone: true };
-  }
-  return null;
-}
-
 @Component({
   selector: 'app-add-user',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ErrorMessageComponent],
+  imports: [CommonModule, ReactiveFormsModule, ErrorMessageComponent, PhoneInputComponent],
   templateUrl: './add-user.component.html',
 })
 export class AddUserComponent {
@@ -51,12 +43,12 @@ export class AddUserComponent {
         firstName: ['', [Validators.required, noWhitespaceValidator]],
         lastName: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(25)]],
         email: ['', [Validators.required, Validators.email]],
-        countryCode: ['', [Validators.required, Validators.pattern(/^[A-Z]{2}$/)]],
+        countryCode: ['UY', [Validators.required, Validators.pattern(/^[A-Z]{2}$/)]],
         phone: ['', [Validators.required, Validators.pattern(/^\d{4,12}$/)]],
         password: ['', [Validators.required, Validators.minLength(15), Validators.maxLength(25), passwordStrengthValidator]],
         role: ['', Validators.required],
       },
-      { validators: uruguayPhoneValidator }
+      { validators: phoneFormatValidator }
     );
   }
 
