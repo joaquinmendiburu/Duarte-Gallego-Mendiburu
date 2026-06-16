@@ -372,15 +372,14 @@ public class UserValidatorTests
     }
 
     [DataTestMethod]
-    [DataRow(null, "Go", null, null, null, null)] // lastName muy corto
-    [DataRow(null, null, "no-es-un-email", null, null, null)] // email inválido
-    [DataRow(null, null, null, "XX", null, null)] // countryCode inválido
-    [DataRow(null, null, null, "AR", "abc", null)] // phone formato inválido
-    [DataRow(null, null, null, "UY", "09570007", null)] // phone UY longitud incorrecta
-    [DataRow(null, null, null, null, "095700075", null)] // phone sin countryCode
-    [DataRow(null, null, null, null, null, "Corta@1")] // password muy corta
-    [DataRow(null, null, null, null, null, "sinmayusculanisimbolo123")] // password sin complejidad
-    [ExpectedException(typeof(ValidationException))]
+    [DataRow(null, "Go", null, null, null, null)] // lastName too short
+    [DataRow(null, null, "invalid-email", null, null, null)] // email invalid
+    [DataRow(null, null, null, "XX", null, null)] // countryCode invalid
+    [DataRow(null, null, null, "AR", "abc", null)] // phone invalid format
+    [DataRow(null, null, null, "UY", "09570007", null)] // phone UY invalid length
+    [DataRow(null, null, null, null, "095700075", null)] // phone without countryCode
+    [DataRow(null, null, null, null, null, "Short@1!")] // password too short
+    [DataRow(null, null, null, null, null, "NoComplex@123")] // password with wrong format
     public void ValidateForUserUpdate_WhenFieldProvidedWithInvalidFormat_ShouldThrowValidationException(
     string? firstName, string? lastName, string? email,
     string? countryCode, string? phone, string? password)
@@ -395,6 +394,212 @@ public class UserValidatorTests
             Password = password
         };
 
-        _validator.ValidateForUserUpdate(request);
+        Assert.ThrowsException<ValidationException>(() => _validator.ValidateForUserUpdate(request));
+    }
+
+    [TestMethod]
+    public void ValidateForClientCreation_WhenPasswordContainsAscendingNumericSequence_ShouldThrowValidationException()
+    {
+        var request = new CreateUserRequest
+        {
+            FirstName = "Ana",
+            LastName = "Lopez",
+            Email = "ana@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075",
+            Password = "SecurePassword@1234"
+        };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForClientCreation(request));
+
+        Assert.AreEqual("password", ex.Field);
+    }
+
+    [TestMethod]
+    public void ValidateForClientCreation_WhenPasswordContainsDescendingNumericSequence_ShouldThrowValidationException()
+    {
+        var request = new CreateUserRequest
+        {
+            FirstName = "Ana",
+            LastName = "Lopez",
+            Email = "ana@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075",
+            Password = "SecurePassword@4321"
+        };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForClientCreation(request));
+
+        Assert.AreEqual("password", ex.Field);
+    }
+
+    [TestMethod]
+    public void ValidateForClientCreation_WhenPasswordContainsSequenceStartingAtZero_ShouldThrowValidationException()
+    {
+        var request = new CreateUserRequest
+        {
+            FirstName = "Ana",
+            LastName = "Lopez",
+            Email = "ana@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075",
+            Password = "SecurePassword@0123"
+        };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForClientCreation(request));
+
+        Assert.AreEqual("password", ex.Field);
+    }
+
+    [DataTestMethod]
+    [DataRow("SecurePassword@6789")]
+    [DataRow("SecurePassword@9876")]
+    [DataRow("SecurePassword@3210")]
+    public void ValidateForClientCreation_WhenPasswordContainsOtherNumericSequences_ShouldThrowValidationException(string password)
+    {
+        var request = new CreateUserRequest
+        {
+            FirstName = "Ana",
+            LastName = "Lopez",
+            Email = "ana@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075",
+            Password = password
+        };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForClientCreation(request));
+
+        Assert.AreEqual("password", ex.Field);
+    }
+
+    [TestMethod]
+    public void ValidateForUserCreation_WhenPasswordContainsAscendingNumericSequence_ShouldThrowValidationException()
+    {
+        var request = new CreateUserRequest
+        {
+            FirstName = "Ana",
+            LastName = "Lopez",
+            Email = "ana@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075",
+            Password = "SecurePassword@1234",
+            Role = "Admin"
+        };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForInternalUserCreation(request));
+
+        Assert.AreEqual("password", ex.Field);
+    }
+
+    [TestMethod]
+    public void ValidateForUserUpdate_WhenPasswordContainsAscendingNumericSequence_ShouldThrowValidationException()
+    {
+        var request = new UpdateUserRequest
+        {
+            Password = "SecurePassword@1234"
+        };
+
+        var ex = Assert.ThrowsException<ValidationException>(() => _validator.ValidateForUserUpdate(request));
+
+        Assert.AreEqual("password", ex.Field);
+    }
+
+    [TestMethod]
+    public void ValidateForClientCreation_WhenPasswordContainsNonConsecutiveDigits_ShouldNotThrow()
+    {
+        var request = new CreateUserRequest
+        {
+            FirstName = "Ana",
+            LastName = "Lopez",
+            Email = "ana@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075",
+            Password = "SecurePassword@1357"
+        };
+
+        _validator.ValidateForClientCreation(request);
+    }
+
+    [TestMethod]
+    public void ValidateForClientCreation_WhenPasswordContainsShuffledDigits_ShouldNotThrow()
+    {
+        var request = new CreateUserRequest
+        {
+            FirstName = "Ana",
+            LastName = "Lopez",
+            Email = "ana@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075",
+            Password = "SecurePassword@1324"
+        };
+
+        _validator.ValidateForClientCreation(request);
+    }
+
+    [TestMethod]
+    public void ValidateForClientCreation_WhenPasswordContainsRepeatedDigits_ShouldNotThrow()
+    {
+        var request = new CreateUserRequest
+        {
+            FirstName = "Ana",
+            LastName = "Lopez",
+            Email = "ana@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075",
+            Password = "SecurePassword@1111"
+        };
+
+        _validator.ValidateForClientCreation(request);
+    }
+
+    [TestMethod]
+    public void ValidateForClientCreation_WhenPasswordContainsInterruptedSequence_ShouldNotThrow()
+    {
+        var request = new CreateUserRequest
+        {
+            FirstName = "Ana",
+            LastName = "Lopez",
+            Email = "ana@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075",
+            Password = "SecurePassword@12a34"
+        };
+
+        _validator.ValidateForClientCreation(request);
+    }
+
+    [TestMethod]
+    public void ValidateForClientCreation_WhenPasswordContainsOnlyThreeDigitSequence_ShouldNotThrow()
+    {
+        var request = new CreateUserRequest
+        {
+            FirstName = "Ana",
+            LastName = "Lopez",
+            Email = "ana@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075",
+            Password = "SecurePassword@123Z"
+        };
+
+        _validator.ValidateForClientCreation(request);
+    }
+
+    [DataTestMethod]
+    [DataRow("Admin")]
+    [DataRow("Dispatcher")]
+    public void ValidateForInternalUserCreation_WhenRoleIsValid_ShouldNotThrow(string role)
+    {
+        var request = new CreateUserRequest
+        {
+            FirstName = "Ana",
+            LastName = "Lopez",
+            Email = "ana@demo.com",
+            CountryCode = "UY",
+            Phone = "095700075",
+            Password = "Secure@Password1!",
+            Role = role
+        };
+
+        _validator.ValidateForInternalUserCreation(request);
     }
 }

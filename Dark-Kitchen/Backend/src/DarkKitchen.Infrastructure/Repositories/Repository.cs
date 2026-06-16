@@ -28,6 +28,17 @@ public sealed class Repository<TEntity>(DbContext context) : IRepository<TEntity
         return predicate is null ? query.ToList() : query.Where(predicate).ToList();
     }
 
+    public List<TEntity> GetAll<TInclude, TThenInclude>(
+        Expression<Func<TEntity, bool>>? predicate,
+        Expression<Func<TEntity, IEnumerable<TInclude>>> include,
+        Expression<Func<TInclude, TThenInclude>> thenInclude)
+        where TInclude : class
+        where TThenInclude : class
+    {
+        var query = _entities.AsNoTracking().Include(include).ThenInclude(thenInclude);
+        return predicate is null ? query.ToList() : query.Where(predicate).ToList();
+    }
+
     public TEntity Get(Expression<Func<TEntity, bool>> predicate, params Expression<Func<TEntity, object>>[] includes)
     {
         var query = includes.Aggregate(_entities.AsQueryable(), (current, include) => current.Include(include));

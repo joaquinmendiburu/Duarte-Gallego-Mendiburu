@@ -23,12 +23,12 @@ public class OrdersController(IOrderService orderService) : DarkKitchenControlle
         return CreatedAtAction(nameof(CreateOrder), new { id = response.Id }, response);
     }
 
-    [HttpPatch("{id}/state")]
+    [HttpPut("{id}/state")]
     [AuthorizationFilter(Permission.UpdateOrderState)]
     public async Task<IActionResult> UpdateOrderState(Guid id, [FromBody] UpdateOrderStateRequest request)
     {
         var currentUser = GetUserLogged();
-        var response = await _orderService.UpdateState(id, request.State!, currentUser.Role);
+        var response = await _orderService.UpdateState(id, request.Action!, currentUser.Role);
         return Ok(response);
     }
 
@@ -45,15 +45,6 @@ public class OrdersController(IOrderService orderService) : DarkKitchenControlle
     public async Task<IActionResult> GetOrders([FromQuery] GetOrdersRequest request)
     {
         var response = await _orderService.GetOrders(request);
-        return Ok(response);
-    }
-
-    [HttpGet("my-orders")]
-    [AuthorizationFilter(Permission.GetMyOrders)]
-    public async Task<IActionResult> GetMyOrders([FromQuery] GetMyOrdersRequest request)
-    {
-        var currentUser = GetUserLogged();
-        var response = await _orderService.GetMyOrders(request, currentUser.Id);
         return Ok(response);
     }
 }

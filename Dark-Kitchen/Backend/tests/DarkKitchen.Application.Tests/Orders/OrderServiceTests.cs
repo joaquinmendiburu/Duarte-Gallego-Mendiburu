@@ -67,7 +67,7 @@ public class OrderServiceTests
         _validRequest = new CreateOrderRequest
         {
             DeliveryType = "express",
-            Address = new AddressRequest { Street = "18 de Julio", DoorNumber = "1234" },
+            Address = new AddressRequest { Street = "Cuareim", DoorNumber = "1471" },
             Items = [new OrderItemRequest { ProductCode = "BURG001", Quantity = 2 }]
         };
     }
@@ -85,28 +85,36 @@ public class OrderServiceTests
                 It.IsAny<Expression<Func<Promotion, object>>>()))
             .Returns([]);
 
-        var expectedResponse = new OrderResponse { Id = Guid.NewGuid(), Status = "Pendiente" };
+        var expectedResponse = new OrderResponse { Id = Guid.NewGuid(), Status = "Pending" };
         _mapperMock.Setup(m => m.Map<OrderResponse>(It.IsAny<Order>())).Returns(expectedResponse);
 
         var result = await _service.CreateOrder(_validRequest, _clientId);
 
         Assert.AreEqual(expectedResponse, result);
-        _orderRepositoryMock.Verify(r => r.Add(It.IsAny<Order>()), Times.Once);
+        _orderRepositoryMock.Verify(r => r.Add(It.Is<Order>(o =>
+            o.ClientId == _clientId &&
+            o.Items.Count == 1 &&
+            o.Subtotal == 980m &&
+            o.Discount == 0m &&
+            o.SubtotalAfterDiscount == 980m &&
+            o.ShippingCost == 200m &&
+            o.Total == 1395.6m)), Times.Once);
     }
 
     [TestMethod]
-    [ExpectedException(typeof(InvalidRequestException))]
     public async Task CreateOrder_WhenProductCodeNotFound_ShouldThrowInvalidRequestException()
     {
         _productRepositoryMock
             .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
             .Returns([]);
 
-        await _service.CreateOrder(_validRequest, _clientId);
+        var exception = await Assert.ThrowsExceptionAsync<InvalidRequestException>(() =>
+            _service.CreateOrder(_validRequest, _clientId));
+
+        Assert.AreEqual("Product with code BURG001 not found", exception.Message);
     }
 
     [TestMethod]
-    [ExpectedException(typeof(InactiveProductException))]
     public async Task CreateOrder_WhenProductIsInactive_ShouldThrowInactiveProductException()
     {
         var inactiveProduct = new Product { Code = "BURG001", Name = "Burger", Price = 490m, IsActive = false };
@@ -114,7 +122,10 @@ public class OrderServiceTests
             .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
             .Returns([inactiveProduct]);
 
-        await _service.CreateOrder(_validRequest, _clientId);
+        var exception = await Assert.ThrowsExceptionAsync<InactiveProductException>(() =>
+            _service.CreateOrder(_validRequest, _clientId));
+
+        Assert.AreEqual("Product BURG001 is inactive", exception.Message);
     }
 
     [TestMethod]
@@ -254,25 +265,28 @@ public class OrderServiceTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(EntityNotFoundException))]
     public async Task UpdateState_WhenOrderNotFound_ShouldThrowEntityNotFoundException()
     {
         _orderRepositoryMock
             .Setup(r => r.Get(It.IsAny<Expression<Func<Order, bool>>>()))
             .Throws(new EntityNotFoundException("Order not found"));
 
-        await _service.UpdateState(Guid.NewGuid(), "Prepared", Roles.Admin);
+        var exception = await Assert.ThrowsExceptionAsync<EntityNotFoundException>(() =>
+            _service.UpdateState(Guid.NewGuid(), "Prepare", Roles.Admin));
+
+        Assert.AreEqual("Order not found", exception.Message);
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ValidationException))]
     public async Task UpdateState_WhenInvalidStateString_ShouldThrowValidationException()
     {
-        await _service.UpdateState(Guid.NewGuid(), "InvalidState", Roles.Admin);
+        var exception = await Assert.ThrowsExceptionAsync<ValidationException>(() =>
+            _service.UpdateState(Guid.NewGuid(), "Invalid-Action", Roles.Admin));
+
+        Assert.AreEqual("Invalid action: Invalid-Action", exception.Message);
     }
 
     [TestMethod]
-    [ExpectedException(typeof(InvalidStateTransitionException))]
     public async Task UpdateState_WhenInvalidStateTransition_ShouldThrowInvalidStateTransitionException()
     {
         var order = new Order();
@@ -280,14 +294,19 @@ public class OrderServiceTests
             .Setup(r => r.Get(It.IsAny<Expression<Func<Order, bool>>>()))
             .Returns(order);
 
-        await _service.UpdateState(Guid.NewGuid(), "InTransit", Roles.Admin);
+        var exception = await Assert.ThrowsExceptionAsync<InvalidStateTransitionException>(() =>
+            _service.UpdateState(Guid.NewGuid(), "Dispatch", Roles.Admin));
+
+        Assert.AreEqual("Invalid action 'Dispatch' from state 'Pending'", exception.Message);
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ForbiddenOperationException))]
     public async Task UpdateState_WhenCancelledAndNotAdmin_ShouldThrowForbiddenOperationException()
     {
-        await _service.UpdateState(Guid.NewGuid(), "Cancelled", Roles.Dispatcher);
+        var exception = await Assert.ThrowsExceptionAsync<ForbiddenOperationException>(() =>
+            _service.UpdateState(Guid.NewGuid(), "Cancel", Roles.Dispatcher));
+
+        Assert.AreEqual("Only Admin can cancel orders", exception.Message);
     }
 
     [TestMethod]
@@ -327,7 +346,7 @@ public class OrderServiceTests
 
         await _service.GetOrderById(orderId);
 
-        Assert.IsTrue(capturedIncludes.Length > 0, "Get debe llamarse con al menos un include para cargar el cliente");
+        Assert.IsTrue(capturedIncludes.Length > 0, "Get should be called with at least one include to load the client");
     }
 
     [TestMethod]
@@ -395,8 +414,8 @@ public class OrderServiceTests
         var dateFrom = new DateOnly(2026, 1, 1);
         var dateTo = new DateOnly(2026, 12, 31);
 
-        var matchingOrder = new Order { Address = new OrderAddress { Street = "18 de Julio", DoorNumber = "1234" } };
-        var nonMatchingOrder = new Order { Address = new OrderAddress { Street = "Av. Brasil", DoorNumber = "456" } };
+        var matchingOrder = new Order { Address = new OrderAddress { Street = "Cuareim", DoorNumber = "1471" } };
+        var nonMatchingOrder = new Order { Address = new OrderAddress { Street = "Mercedes", DoorNumber = "456" } };
         var orders = new List<Order> { matchingOrder, nonMatchingOrder };
 
         _orderRepositoryMock
@@ -413,7 +432,7 @@ public class OrderServiceTests
         {
             DateFrom = dateFrom,
             DateTo = dateTo,
-            Address = "julio 1234"
+            Address = "Cuareim 1471"
         });
 
         var list = result.ToList();
@@ -430,13 +449,13 @@ public class OrderServiceTests
         var match = new Order
         {
             Status = OrderStatus.Pending,
-            Address = new OrderAddress { Street = "18 de Julio", DoorNumber = "1" },
+            Address = new OrderAddress { Street = "Cuareim", DoorNumber = "1" },
             CreatedAt = new DateTime(2026, 1, 15)
         };
         var noMatch = new Order
         {
             Status = OrderStatus.Prepared,
-            Address = new OrderAddress { Street = "Av. Brasil", DoorNumber = "2" },
+            Address = new OrderAddress { Street = "Mercedes", DoorNumber = "2" },
             CreatedAt = new DateTime(2026, 1, 15)
         };
         var orders = new List<Order> { match, noMatch };
@@ -456,7 +475,7 @@ public class OrderServiceTests
             DateFrom = dateFrom,
             DateTo = dateTo,
             Status = "Pending",
-            Address = "julio"
+            Address = "Cuareim 1"
         });
 
         var list = result.ToList();
@@ -472,7 +491,7 @@ public class OrderServiceTests
             {
                 DateFrom = new DateOnly(2026, 1, 1),
                 DateTo = new DateOnly(2026, 1, 31),
-                Status = "EstadoInvalido"
+                Status = "InvalidState"
             }));
     }
 
@@ -488,141 +507,39 @@ public class OrderServiceTests
     }
 
     [TestMethod]
-    public async Task GetMyOrders_WhenCalled_ShouldComputeTotalProducts()
-    {
-        var clientId = Guid.NewGuid();
-        var order = new Order
-        {
-            ClientId = clientId,
-            Items =
-            [
-                new OrderItem { Quantity = 2 },
-                new OrderItem { Quantity = 3 }
-            ]
-        };
-
-        _orderRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()))
-            .Returns([order]);
-
-        _mapperMock
-            .Setup(m => m.Map<MyOrderSummaryResponse>(order))
-            .Returns(new MyOrderSummaryResponse { Id = order.Id });
-
-        var result = await _service.GetMyOrders(new GetMyOrdersRequest(), clientId);
-
-        Assert.AreEqual(5, result.First().TotalProducts);
-    }
-
-    [TestMethod]
-    public async Task GetMyOrders_WhenDateToIsBeforeDateFrom_ShouldThrowValidationException()
+    public async Task GetOrders_WhenDateFromIsNull_ShouldThrowValidationException()
     {
         await Assert.ThrowsExceptionAsync<ValidationException>(() =>
-            _service.GetMyOrders(new GetMyOrdersRequest
+            _service.GetOrders(new GetOrdersRequest
             {
-                DateFrom = new DateOnly(2026, 1, 31),
-                DateTo = new DateOnly(2026, 1, 1)
-            }, Guid.NewGuid()));
+                DateFrom = null,
+                DateTo = new DateOnly(2026, 1, 31)
+            }));
     }
 
     [TestMethod]
-    public async Task GetMyOrders_WhenDateRangeProvided_ShouldFilterByDateRange()
-    {
-        var clientId = Guid.NewGuid();
-        var dateFrom = new DateOnly(2026, 1, 1);
-        var dateTo = new DateOnly(2026, 1, 31);
-
-        var insideRange = new Order { ClientId = clientId, CreatedAt = new DateTime(2026, 1, 15) };
-        var outsideRange = new Order { ClientId = clientId, CreatedAt = new DateTime(2026, 2, 1) };
-        var orders = new List<Order> { insideRange, outsideRange };
-
-        _orderRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()))
-            .Returns(
-                (Expression<Func<Order, bool>> pred, Expression<Func<Order, object>>[] _) =>
-                    orders.Where(pred.Compile()).ToList());
-
-        _mapperMock
-            .Setup(m => m.Map<MyOrderSummaryResponse>(insideRange))
-            .Returns(new MyOrderSummaryResponse { Id = insideRange.Id });
-
-        var result = await _service.GetMyOrders(
-            new GetMyOrdersRequest { DateFrom = dateFrom, DateTo = dateTo }, clientId);
-
-        var list = result.ToList();
-        Assert.AreEqual(1, list.Count);
-        Assert.AreEqual(insideRange.Id, list[0].Id);
-    }
-
-    [TestMethod]
-    public async Task GetMyOrders_WhenStatusIsInvalid_ShouldThrowValidationException()
+    public async Task GetOrders_WhenDateToIsNull_ShouldThrowValidationException()
     {
         await Assert.ThrowsExceptionAsync<ValidationException>(() =>
-            _service.GetMyOrders(new GetMyOrdersRequest { Status = "EstadoInvalido" }, Guid.NewGuid()));
+            _service.GetOrders(new GetOrdersRequest
+            {
+                DateFrom = new DateOnly(2026, 1, 1),
+                DateTo = null
+            }));
     }
 
     [TestMethod]
-    public async Task GetMyOrders_WhenStatusProvided_ShouldFilterByStatus()
-    {
-        var clientId = Guid.NewGuid();
-
-        var pending = new Order { ClientId = clientId, Status = OrderStatus.Pending };
-        var prepared = new Order { ClientId = clientId, Status = OrderStatus.Prepared };
-        var orders = new List<Order> { pending, prepared };
-
-        _orderRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()))
-            .Returns(
-                (Expression<Func<Order, bool>> pred, Expression<Func<Order, object>>[] _) =>
-                    orders.Where(pred.Compile()).ToList());
-
-        _mapperMock
-            .Setup(m => m.Map<MyOrderSummaryResponse>(pending))
-            .Returns(new MyOrderSummaryResponse { Id = pending.Id });
-
-        var result = await _service.GetMyOrders(new GetMyOrdersRequest { Status = "Pending" }, clientId);
-
-        var list = result.ToList();
-        Assert.AreEqual(1, list.Count);
-        Assert.AreEqual(pending.Id, list[0].Id);
-    }
-
-    [TestMethod]
-    public async Task GetMyOrders_WhenCalled_ShouldFilterByClientId()
-    {
-        var clientId = Guid.NewGuid();
-        var otherId = Guid.NewGuid();
-
-        var myOrder = new Order { ClientId = clientId };
-        var otherOrder = new Order { ClientId = otherId };
-        var orders = new List<Order> { myOrder, otherOrder };
-
-        _orderRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()))
-            .Returns(
-                (Expression<Func<Order, bool>> pred, Expression<Func<Order, object>>[] _) =>
-                    orders.Where(pred.Compile()).ToList());
-
-        _mapperMock
-            .Setup(m => m.Map<MyOrderSummaryResponse>(myOrder))
-            .Returns(new MyOrderSummaryResponse { Id = myOrder.Id });
-
-        var result = await _service.GetMyOrders(new GetMyOrdersRequest(), clientId);
-
-        var list = result.ToList();
-        Assert.AreEqual(1, list.Count);
-        Assert.AreEqual(myOrder.Id, list[0].Id);
-    }
-
-    [TestMethod]
-    [ExpectedException(typeof(EntityNotFoundException))]
     public async Task GetOrderById_WhenOrderNotFound_ShouldThrowEntityNotFoundException()
     {
+        var notFoundId = Guid.NewGuid();
         _orderRepositoryMock
             .Setup(r => r.Get(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()))
-            .Throws(new EntityNotFoundException("Order", Guid.NewGuid().ToString()));
+            .Throws(new EntityNotFoundException("Order", notFoundId.ToString()));
 
-        await _service.GetOrderById(Guid.NewGuid());
+        var exception = await Assert.ThrowsExceptionAsync<EntityNotFoundException>(() =>
+            _service.GetOrderById(Guid.NewGuid()));
+
+        Assert.AreEqual($"Order with id {notFoundId} was not found", exception.Message);
     }
 
     [TestMethod]
@@ -642,55 +559,86 @@ public class OrderServiceTests
 
         await _service.GetOrderById(orderId);
 
-        Assert.IsTrue(capturedIncludes.Length > 1, "Get debe llamarse con includes para cargar tanto el cliente como los items");
+        Assert.IsTrue(capturedIncludes.Length > 1, "Get should be called with includes to load both the client and the items");
     }
 
     [TestMethod]
-    [ExpectedException(typeof(EntityNotFoundException))]
     public async Task CreateOrder_WhenDeliveryTypeNotFound_ShouldThrowEntityNotFoundException()
     {
         _deliveryTypeRepositoryMock
             .Setup(r => r.Get(It.IsAny<Expression<Func<DeliveryType, bool>>>()))
             .Throws(new EntityNotFoundException("DeliveryType not found"));
 
-        _productRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
-            .Returns([_activeProduct]);
+        var exception = await Assert.ThrowsExceptionAsync<EntityNotFoundException>(() =>
+            _service.CreateOrder(_validRequest, _clientId));
 
-        _promotionRepositoryMock
-            .Setup(r => r.GetAll(
-                It.IsAny<Expression<Func<Promotion, bool>>>(),
-                It.IsAny<Expression<Func<Promotion, object>>>()))
-            .Returns([]);
-
-        await _service.CreateOrder(_validRequest, _clientId);
+        Assert.AreEqual("DeliveryType not found", exception.Message);
     }
 
     [TestMethod]
-    [ExpectedException(typeof(InvalidRequestException))]
     public async Task CreateOrder_WhenDeliveryTypeIsInactive_ShouldThrowInvalidRequestException()
     {
-        var inactiveDeliveryType = new DeliveryType { Name = "express", ShippingCost = 200m, IsActive = false };
-
         _deliveryTypeRepositoryMock
             .Setup(r => r.Get(It.IsAny<Expression<Func<DeliveryType, bool>>>()))
-            .Returns((Expression<Func<DeliveryType, bool>> pred, Expression<Func<DeliveryType, object>>[] _) =>
-            {
-                var result = new List<DeliveryType> { inactiveDeliveryType }
-                    .FirstOrDefault(pred.Compile());
-                return result ?? throw new EntityNotFoundException("DeliveryType not found");
-            });
+            .Returns(new DeliveryType { Name = "express", ShippingCost = 200m, IsActive = false });
 
-        _productRepositoryMock
-            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Product, bool>>>()))
-            .Returns([_activeProduct]);
+        var exception = await Assert.ThrowsExceptionAsync<InvalidRequestException>(() =>
+            _service.CreateOrder(_validRequest, _clientId));
 
-        _promotionRepositoryMock
-            .Setup(r => r.GetAll(
-                It.IsAny<Expression<Func<Promotion, bool>>>(),
-                It.IsAny<Expression<Func<Promotion, object>>>()))
-            .Returns([]);
+        Assert.AreEqual("Delivery type 'express' is not available", exception.Message);
+    }
 
-        await _service.CreateOrder(_validRequest, _clientId);
+    [TestMethod]
+    public async Task GetOrders_WhenDateToEqualsDateFrom_ShouldReturnOrders()
+    {
+        var date = new DateOnly(2026, 1, 15);
+        var order = new Order { CreatedAt = new DateTime(2026, 1, 15, 12, 0, 0) };
+        var orders = new List<Order> { order };
+
+        _orderRepositoryMock
+            .Setup(r => r.GetAll(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()))
+            .Returns(
+                (Expression<Func<Order, bool>> pred, Expression<Func<Order, object>>[] _) =>
+                    orders.Where(pred.Compile()).ToList());
+
+        _mapperMock
+            .Setup(m => m.Map<OrderSummaryResponse>(order))
+            .Returns(new OrderSummaryResponse { Id = order.Id });
+
+        var result = await _service.GetOrders(new GetOrdersRequest { DateFrom = date, DateTo = date });
+
+        var list = result.ToList();
+        Assert.AreEqual(1, list.Count);
+        Assert.AreEqual(order.Id, list[0].Id);
+        _orderRepositoryMock.Verify(
+            r => r.GetAll(It.IsAny<Expression<Func<Order, bool>>>(), It.IsAny<Expression<Func<Order, object>>[]>()),
+            Times.Once);
+    }
+
+    [TestMethod]
+    public async Task UpdateState_WhenValidTransition_ShouldUpdateOrderAndReturnResponse()
+    {
+        var orderId = Guid.NewGuid();
+        var order = new Order { Id = orderId };
+
+        _orderRepositoryMock
+            .Setup(r => r.Get(It.IsAny<Expression<Func<Order, bool>>>()))
+            .Returns(order);
+
+        var expectedResponse = new OrderStateResponse
+        {
+            Id = orderId,
+            Status = "Prepared",
+            UpdatedAt = DateTime.UtcNow
+        };
+        _mapperMock
+            .Setup(m => m.Map<OrderStateResponse>(It.IsAny<Order>()))
+            .Returns(expectedResponse);
+
+        var result = await _service.UpdateState(orderId, "prepare", Roles.Dispatcher);
+
+        Assert.AreEqual(expectedResponse, result);
+        _orderRepositoryMock.Verify(r => r.Update(It.Is<Order>(o => o.Status == OrderStatus.Prepared)), Times.Once);
+        _mapperMock.Verify(m => m.Map<OrderStateResponse>(It.Is<Order>(o => o.Id == orderId)), Times.Once);
     }
 }

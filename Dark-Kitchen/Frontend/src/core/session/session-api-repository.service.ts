@@ -1,0 +1,24 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { ApiRepository } from '../services/api-repository';
+import { LoginRequest, LoginResponse } from './models';
+
+@Injectable({ providedIn: 'root' })
+export class SessionApiRepositoryService extends ApiRepository {
+  constructor(http: HttpClient) {
+    super('/sessions', http);
+  }
+
+  login(credentials: LoginRequest): Observable<LoginResponse> {
+    return this.post<LoginResponse>(credentials);
+  }
+
+  getById(sessionId: string): Observable<LoginResponse> {
+    return this.get<LoginResponse>(`/${sessionId}`);
+  }
+
+  logout(): Observable<void> {
+    return this.delete<void>();
+  }
+}

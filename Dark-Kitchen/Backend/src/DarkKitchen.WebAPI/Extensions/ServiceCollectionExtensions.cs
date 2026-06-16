@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using DarkKitchen.ServerFactory;
+using DarkKitchen.WebAPI.Converters;
 using DarkKitchen.WebAPI.Filters.Exception;
 
 namespace DarkKitchen.WebAPI.Extensions;
@@ -12,10 +13,19 @@ public static class ServiceCollectionExtensions
         services.AddControllers(options =>
         {
             options.Filters.Add<ExceptionFilter>();
-        });
+        })
+        .AddJsonOptions(options =>
+            options.JsonSerializerOptions.Converters.Add(new UtcDateTimeConverter()));
         services.AddEndpointsApiExplorer();
         services.AddSwaggerGen();
         services.AddDarkKitchenServices(configuration.GetConnectionString("DefaultConnection")!);
+
+        services.AddCors(options =>
+        {
+            options.AddDefaultPolicy(policy =>
+                policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod());
+        });
+
         return services;
     }
 }

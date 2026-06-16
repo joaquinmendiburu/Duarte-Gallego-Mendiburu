@@ -1,6 +1,5 @@
 using DarkKitchen.Application.Interfaces.Services;
 using DarkKitchen.Domain.Entities;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Net.Http.Headers;
 
@@ -27,14 +26,7 @@ public sealed class AuthenticationFilterAttribute : Attribute, IAuthorizationFil
 
         if(user is null)
         {
-            context.Result = new ObjectResult(new
-            {
-                type = "UNAUTHENTICATED",
-                message = "No active session was found for the provided token"
-            })
-            {
-                StatusCode = StatusCodes.Status401Unauthorized
-            };
+            context.Result = FilterResults.Unauthorized("No active session was found for the provided token");
             return;
         }
 
@@ -49,32 +41,26 @@ public sealed class AuthenticationFilterAttribute : Attribute, IAuthorizationFil
             return true;
         }
 
-        context.Result = new ObjectResult(new
-        {
-            type = "UNAUTHENTICATED",
-            message = "You are not authenticated"
-        })
-        {
-            StatusCode = StatusCodes.Status401Unauthorized
-        };
+        context.Result = FilterResults.Unauthorized("You are not authenticated");
         return false;
     }
 
     private bool IsHeaderValidToken(string authorizationHeader, AuthorizationFilterContext context, out Guid token)
     {
-        if(Guid.TryParse(authorizationHeader, out token))
+        token = Guid.Empty;
+        const string bearerPrefix = "Bearer ";
+
+        if(authorizationHeader.StartsWith(bearerPrefix, StringComparison.OrdinalIgnoreCase))
         {
-            return true;
+            var rawToken = authorizationHeader[bearerPrefix.Length..].Trim();
+
+            if(Guid.TryParse(rawToken, out token))
+            {
+                return true;
+            }
         }
 
-        context.Result = new ObjectResult(new
-        {
-            type = "UNAUTHENTICATED",
-            message = "The provided token is not valid"
-        })
-        {
-            StatusCode = StatusCodes.Status401Unauthorized
-        };
+        context.Result = FilterResults.Unauthorized("The provided token is not valid");
         return false;
     }
 

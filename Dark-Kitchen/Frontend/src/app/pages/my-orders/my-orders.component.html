@@ -1,0 +1,96 @@
+@if (noUserId) {
+  <div class="px-4 py-3 bg-yellow-50 border border-yellow-200 text-yellow-800 text-sm rounded-md">
+    Your session is outdated. Please log out and log in again to view your orders.
+  </div>
+} @else {
+  <div class="space-y-6">
+    <div class="flex items-center justify-between">
+      <h1 class="text-2xl font-bold text-gray-800">My orders</h1>
+      <a
+        routerLink="/my-cart"
+        class="px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-md hover:bg-gray-700 transition-colors"
+      >
+        Go to my cart
+      </a>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm p-4 flex flex-wrap gap-3 items-end">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+        <select
+          [formControl]="$any(filterForm.get('status'))"
+          class="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
+        >
+          <option value="">All</option>
+          @for (s of statusOptions; track s) {
+            <option [value]="s">{{ getStatusLabel(s) }}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Date from</label>
+        <input
+          type="date"
+          [formControl]="$any(filterForm.get('dateFrom'))"
+          (keydown)="onKeyEnter($event)"
+          class="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
+        />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Date to</label>
+        <input
+          type="date"
+          [formControl]="$any(filterForm.get('dateTo'))"
+          (keydown)="onKeyEnter($event)"
+          class="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
+        />
+      </div>
+      <button
+        (click)="search()"
+        class="px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-md hover:bg-gray-700 transition-colors"
+      >
+        Search
+      </button>
+    </div>
+
+    <app-error-message [message]="errorMessage" />
+
+    @if (isLoading) {
+      <app-spinner [centered]="true" size="xl" color="dark" />
+    } @else {
+      <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="bg-gray-100 text-gray-600 text-left">
+              <th class="px-4 py-3 font-medium">Date</th>
+              <th class="px-4 py-3 font-medium">Status</th>
+              <th class="px-4 py-3 font-medium">Delivery type</th>
+              <th class="px-4 py-3 font-medium">Products</th>
+              <th class="px-4 py-3 font-medium">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (orders.length === 0) {
+              <tr>
+                <td colspan="5" class="px-4 py-6 text-center text-gray-400">No orders found.</td>
+              </tr>
+            }
+            @for (order of orders; track order.id) {
+              <tr class="border-t border-gray-100 hover:bg-gray-50">
+                <td class="px-4 py-3 text-gray-600">{{ order.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+                <td class="px-4 py-3">
+                  <span class="px-2 py-1 rounded-full text-xs font-medium" [class]="getStatusClasses(order.status)">
+                    {{ getStatusLabel(order.status) }}
+                  </span>
+                </td>
+                <td class="px-4 py-3 text-gray-600">{{ order.deliveryType }}</td>
+                <td class="px-4 py-3 text-gray-600">{{ order.totalProducts }}</td>
+                <td class="px-4 py-3 text-gray-800 font-medium">{{ order.total | currency:'USD':'symbol':'1.2-2' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+}

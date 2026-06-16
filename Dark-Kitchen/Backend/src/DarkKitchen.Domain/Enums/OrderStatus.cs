@@ -33,5 +33,10 @@ public enum OrderStatus
     /// <summary>
     /// Delivery attempt failed.
     /// </summary>
-    NotDelivered
+    NotDelivered,
+
+    /// <summary>
+    /// Order delayed.
+    /// </summary>
+    Delayed
 }

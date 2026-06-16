@@ -1,0 +1,29 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { ApiRepository } from '../services/api-repository';
+import { CreatePromotionRequest, GetPromotionsRequest, PromotionResponse, UpdatePromotionRequest } from './models';
+
+@Injectable({ providedIn: 'root' })
+export class PromotionsApiRepositoryService extends ApiRepository {
+  constructor(http: HttpClient) {
+    super('/promotions', http);
+  }
+
+  create(request: CreatePromotionRequest): Observable<PromotionResponse> {
+    return this.post<PromotionResponse>(request);
+  }
+
+  update(id: string, request: UpdatePromotionRequest): Observable<PromotionResponse> {
+    return this.put<PromotionResponse>(request, `/${id}`);
+  }
+
+  getAll(request?: GetPromotionsRequest): Observable<PromotionResponse[]> {
+    let params = new HttpParams();
+    if (request?.date) params = params.set('date', request.date);
+    if (request?.productLine) params = params.set('productLine', request.productLine);
+    if (request?.productCode) params = params.set('productCode', request.productCode);
+    if (request?.includeAll !== undefined) params = params.set('includeAll', String(request.includeAll));
+    return this.get<PromotionResponse[]>('', params);
+  }
+}

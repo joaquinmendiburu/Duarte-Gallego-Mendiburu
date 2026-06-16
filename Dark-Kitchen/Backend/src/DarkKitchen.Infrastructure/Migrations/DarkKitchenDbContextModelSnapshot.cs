@@ -22,6 +22,42 @@ namespace DarkKitchen.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("DarkKitchen.Domain.Entities.AuditLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("EntityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("EntityName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserEmail")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AuditLogs");
+                });
+
             modelBuilder.Entity("DarkKitchen.Domain.Entities.DeliveryType", b =>
                 {
                     b.Property<Guid>("Id")
@@ -213,6 +249,27 @@ namespace DarkKitchen.Infrastructure.Migrations
                     b.ToTable("Promotions");
                 });
 
+            modelBuilder.Entity("DarkKitchen.Domain.Entities.PromotionProduct", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("PromotionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("PromotionId");
+
+                    b.ToTable("PromotionProducts");
+                });
+
             modelBuilder.Entity("DarkKitchen.Domain.Entities.Session", b =>
                 {
                     b.Property<Guid>("Id")
@@ -274,21 +331,6 @@ namespace DarkKitchen.Infrastructure.Migrations
                     b.ToTable("Users");
                 });
 
-            modelBuilder.Entity("PromotionProducts", b =>
-                {
-                    b.Property<Guid>("ProductsId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("PromotionId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("ProductsId", "PromotionId");
-
-                    b.HasIndex("PromotionId");
-
-                    b.ToTable("PromotionProducts");
-                });
-
             modelBuilder.Entity("DarkKitchen.Domain.Entities.Order", b =>
                 {
                     b.HasOne("DarkKitchen.Domain.Entities.User", "Client")
@@ -345,19 +387,23 @@ namespace DarkKitchen.Infrastructure.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("PromotionProducts", b =>
+            modelBuilder.Entity("DarkKitchen.Domain.Entities.PromotionProduct", b =>
                 {
-                    b.HasOne("DarkKitchen.Domain.Entities.Product", null)
+                    b.HasOne("DarkKitchen.Domain.Entities.Product", "Product")
                         .WithMany()
-                        .HasForeignKey("ProductsId")
+                        .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("DarkKitchen.Domain.Entities.Promotion", null)
-                        .WithMany()
+                    b.HasOne("DarkKitchen.Domain.Entities.Promotion", "Promotion")
+                        .WithMany("PromotionProducts")
                         .HasForeignKey("PromotionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("Promotion");
                 });
 
             modelBuilder.Entity("DarkKitchen.Domain.Entities.Order", b =>
@@ -368,6 +414,11 @@ namespace DarkKitchen.Infrastructure.Migrations
             modelBuilder.Entity("DarkKitchen.Domain.Entities.Product", b =>
                 {
                     b.Navigation("Images");
+                });
+
+            modelBuilder.Entity("DarkKitchen.Domain.Entities.Promotion", b =>
+                {
+                    b.Navigation("PromotionProducts");
                 });
 #pragma warning restore 612, 618
         }

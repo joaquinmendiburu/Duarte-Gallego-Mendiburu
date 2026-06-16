@@ -1,0 +1,13 @@
+import { CommonModule } from '@angular/common';
+import { Component, Input } from '@angular/core';
+
+@Component({
+  selector: 'app-error-message',
+  standalone: true,
+  imports: [CommonModule],
+  templateUrl: './error-message.component.html',
+  host: { class: 'block' },
+})
+export class ErrorMessageComponent {
+  @Input() message: string | null = null;
+}

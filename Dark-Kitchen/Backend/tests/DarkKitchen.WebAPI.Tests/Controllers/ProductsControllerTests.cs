@@ -1,7 +1,10 @@
 using DarkKitchen.Application.DTOs.Product.Request;
 using DarkKitchen.Application.DTOs.Product.Response;
 using DarkKitchen.Application.Interfaces.Services;
+using DarkKitchen.Domain.Entities;
+using DarkKitchen.Domain.Enums;
 using DarkKitchen.WebAPI.Controllers;
+using DarkKitchen.WebAPI.Filters.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
@@ -15,16 +18,26 @@ public class ProductsControllerTests
     private ProductsController _controller = null!;
     private CreateProductRequest _validRequest = null!;
     private IReadOnlyList<IFormFile> _validImages = null!;
+    private User _currentUser = null!;
 
     [TestInitialize]
     public void Setup()
     {
         _productServiceMock = new Mock<IProductService>();
+        _currentUser = new User
+        {
+            Id = Guid.NewGuid(),
+            Email = "admin@darkkitchen.com",
+            Role = Roles.Admin
+        };
         _controller = new ProductsController(_productServiceMock.Object)
         {
             ControllerContext = new ControllerContext
             {
-                HttpContext = new DefaultHttpContext()
+                HttpContext = new DefaultHttpContext
+                {
+                    Items = { [Item.UserLogged] = _currentUser }
+                }
             }
         };
 
@@ -39,9 +52,9 @@ public class ProductsControllerTests
         {
             Code = "BURG001",
             Name = "Combo Burger XL",
-            Description = "Hamburguesa doble con papas fritas y bebida a elección",
+            Description = "Double burger with fries and a drink of your choice",
             ProductLine = "Combo burgers",
-            Category = "Parrilla",
+            Category = "Grill",
             Price = 490.00m,
             IsActive = true
         };
@@ -55,16 +68,16 @@ public class ProductsControllerTests
             Id = Guid.NewGuid(),
             Code = "BURG001",
             Name = "Combo Burger XL",
-            Description = "Hamburguesa doble con papas fritas y bebida a elección",
+            Description = "Double burger with fries and a drink of your choice",
             ProductLine = "Combo burgers",
-            Category = "Parrilla",
+            Category = "Grill",
             Price = 490.00m,
             IsActive = true,
-            ImageUrls = ["/api/v1/products/some-id/images/1"]
+            ImageUrls = ["/api/v1/product-images/some-image-id"]
         };
 
         _productServiceMock
-            .Setup(s => s.CreateProduct(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<Stream>>()))
+            .Setup(s => s.CreateProduct(It.IsAny<CreateProductRequest>(), It.IsAny<IReadOnlyList<Stream>>(), It.IsAny<User>()))
             .ReturnsAsync(expectedResponse);
 
         var result = await _controller.CreateProduct(_validRequest, _validImages);
@@ -73,24 +86,6 @@ public class ProductsControllerTests
         var created = (CreatedAtActionResult)result;
         Assert.AreEqual(201, created.StatusCode);
         Assert.AreEqual(expectedResponse, created.Value);
-    }
-
-    [TestMethod]
-    public async Task GetProductImage_WhenProductImageExists_ShouldReturnOk()
-    {
-        var productId = Guid.NewGuid();
-        var imageBytes = new byte[] { 1, 2, 3 };
-
-        _productServiceMock
-            .Setup(s => s.GetProductImage(productId, 1))
-            .ReturnsAsync(imageBytes);
-
-        var result = await _controller.GetProductImage(productId, 1);
-
-        Assert.IsInstanceOfType(result, typeof(FileContentResult));
-        var fileResult = (FileContentResult)result;
-        Assert.AreEqual("image/jpeg", fileResult.ContentType);
-        Assert.AreEqual(imageBytes, fileResult.FileContents);
     }
 
     [TestMethod]
@@ -120,27 +115,27 @@ public class ProductsControllerTests
             Id = productId,
             Code = "BURG001",
             Name = "Combo Burger XL",
-            Description = "Hamburguesa doble con papas fritas y bebida a elección",
+            Description = "Double burger with fries and a drink of your choice",
             ProductLine = "Combo burgers",
-            Category = "Parrilla",
+            Category = "Grill",
             Price = 490.00m,
             IsActive = true,
-            ImageUrls = ["/api/v1/products/some-id/images/1"]
+            ImageUrls = ["/api/v1/product-images/some-image-id"]
         };
 
         var updateRequest = new UpdateProductRequest
         {
             Code = "BURG001",
             Name = "Combo Burger XL",
-            Description = "Hamburguesa doble con papas fritas y bebida a elección",
+            Description = "Double burger with fries and a drink of your choice",
             ProductLine = "Combo burgers",
-            Category = "Parrilla",
+            Category = "Grill",
             Price = 490.00m,
             IsActive = true
         };
 
         _productServiceMock
-            .Setup(s => s.UpdateProduct(productId, It.IsAny<UpdateProductRequest>(), It.IsAny<IReadOnlyList<Stream>?>()))
+            .Setup(s => s.UpdateProduct(productId, It.IsAny<UpdateProductRequest>(), It.IsAny<IReadOnlyList<Stream>?>(), It.IsAny<User>()))
             .ReturnsAsync(expectedResponse);
 
         var result = await _controller.UpdateProduct(productId, updateRequest, _validImages);
@@ -149,5 +144,63 @@ public class ProductsControllerTests
         var ok = (OkObjectResult)result;
         Assert.AreEqual(200, ok.StatusCode);
         Assert.AreEqual(expectedResponse, ok.Value);
+    }
+
+    [TestMethod]
+    public async Task ImportProducts_WhenValidRequest_ShouldReturnOk()
+    {
+        _productServiceMock
+            .Setup(s => s.ImportProductsAsync(It.IsAny<ImportProductsRequest>(), It.IsAny<User>()))
+            .ReturnsAsync([]);
+
+        var result = await _controller.ImportProducts(
+            importerName: "DarkKitchen.SampleImporter.dll",
+            dataFile: new Mock<IFormFile>().Object,
+            images: null);
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+    }
+
+    [TestMethod]
+    public async Task ImportProducts_WhenCalled_ShouldReturnImportedProductsList()
+    {
+        var expectedProduct = new List<ProductResponse>();
+        _productServiceMock
+            .Setup(s => s.ImportProductsAsync(It.IsAny<ImportProductsRequest>(), It.IsAny<User>()))
+            .ReturnsAsync(expectedProduct);
+
+        var result = await _controller.ImportProducts(
+            importerName: "DarkKitchen.SampleImporter.dll",
+            dataFile: new Mock<IFormFile>().Object,
+            images: null) as OkObjectResult;
+
+        Assert.AreEqual(expectedProduct, result!.Value);
+    }
+
+    [TestMethod]
+    public async Task ImportProducts_WhenImagesProvided_ShouldMapImagesToRequest()
+    {
+        var dataFileMock = new Mock<IFormFile>();
+        dataFileMock.Setup(f => f.OpenReadStream()).Returns(new MemoryStream());
+
+        var imageMock = new Mock<IFormFile>();
+        imageMock.Setup(f => f.FileName).Returns("burger.jpg");
+        imageMock.Setup(f => f.OpenReadStream()).Returns(new MemoryStream());
+
+        _productServiceMock
+            .Setup(s => s.ImportProductsAsync(
+                It.Is<ImportProductsRequest>(r => r.Images.Count == 1 && r.Images.ContainsKey("burger.jpg")),
+                It.IsAny<User>()))
+            .ReturnsAsync([]);
+
+        var result = await _controller.ImportProducts(
+            importerName: "DarkKitchen.SampleImporter.dll",
+            dataFile: dataFileMock.Object,
+            images: [imageMock.Object]);
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        _productServiceMock.Verify(s => s.ImportProductsAsync(
+            It.Is<ImportProductsRequest>(r => r.Images.Count == 1 && r.Images.ContainsKey("burger.jpg")),
+            It.IsAny<User>()), Times.Once);
     }
 }

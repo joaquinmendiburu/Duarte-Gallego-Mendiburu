@@ -69,10 +69,10 @@ public class UsersControllerTests
     public async Task Get_WhenNoPredicate_ShouldReturnOk()
     {
         _ = _userServiceMock
-            .Setup(static s => s.GetAllUsers(null, null, null))
+            .Setup(s => s.GetAllUsers(It.IsAny<GetUsersRequest>()))
             .ReturnsAsync([]);
 
-        var result = await _controller.GetAllUsers();
+        var result = await _controller.GetAllUsers(new GetUsersRequest());
 
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         Assert.AreEqual(200, ((OkObjectResult)result).StatusCode);
@@ -82,12 +82,14 @@ public class UsersControllerTests
     public async Task GetAllUsers_WhenRoleFilterProvided_ShouldPassToService()
     {
         _userServiceMock
-            .Setup(s => s.GetAllUsers(new[] { "Admin" }, null, null))
+            .Setup(s => s.GetAllUsers(It.IsAny<GetUsersRequest>()))
             .ReturnsAsync([]);
 
-        var result = await _controller.GetAllUsers(["Admin"], null, null);
+        var result = await _controller.GetAllUsers(new GetUsersRequest { Roles = ["Admin"] });
 
-        _userServiceMock.Verify(s => s.GetAllUsers(new[] { "Admin" }, null, null), Times.Once);
+        _userServiceMock.Verify(
+            s => s.GetAllUsers(It.Is<GetUsersRequest>(r => r.Roles!.Contains("Admin"))),
+            Times.Once);
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
     }
 
@@ -95,12 +97,14 @@ public class UsersControllerTests
     public async Task GetAllUsers_WhenNameFiltersProvided_ShouldPassToService()
     {
         _userServiceMock
-            .Setup(s => s.GetAllUsers(null, "Carlos", "Gomez"))
+            .Setup(s => s.GetAllUsers(It.IsAny<GetUsersRequest>()))
             .ReturnsAsync([]);
 
-        var result = await _controller.GetAllUsers(null, "Carlos", "Gomez");
+        var result = await _controller.GetAllUsers(new GetUsersRequest { FirstName = "Carlos", LastName = "Gomez" });
 
-        _userServiceMock.Verify(s => s.GetAllUsers(null, "Carlos", "Gomez"), Times.Once);
+        _userServiceMock.Verify(
+            s => s.GetAllUsers(It.Is<GetUsersRequest>(r => r.FirstName == "Carlos" && r.LastName == "Gomez")),
+            Times.Once);
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
     }
 

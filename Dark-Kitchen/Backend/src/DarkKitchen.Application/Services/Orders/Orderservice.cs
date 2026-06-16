@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using AutoMapper;
 using DarkKitchen.Application.DTOs.Order.Request;
 using DarkKitchen.Application.DTOs.Order.Response;
@@ -20,45 +21,38 @@ public sealed class OrderService(
 {
     private const decimal IvaRate = 0.22m;
 
-    private readonly IRepository<Order> _orderRepository = orderRepository;
-    private readonly IRepository<Product> _productRepository = productRepository;
-    private readonly IRepository<Promotion> _promotionRepository = promotionRepository;
-    private readonly IRepository<DeliveryType> _deliveryTypeRepository = deliveryTypeRepository;
-    private readonly IMapper _mapper = mapper;
-    private readonly IOrderValidator _validator = validator;
     public async Task<OrderResponse> CreateOrder(CreateOrderRequest request, Guid clientId)
     {
-        _validator.ValidateForCreation(request);
+        validator.ValidateForCreation(request);
 
+        var deliveryType = GetActiveDeliveryType(request.DeliveryType!);
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
-        var items = new List<OrderItem>();
+        var items = BuildOrderItems(request.Items!, today);
+        var totals = CalculateTotals(items, deliveryType.ShippingCost);
+        var order = BuildOrder(request, clientId, items, totals);
 
-        var deliveryType = _deliveryTypeRepository.Get(dt => dt.Name == request.DeliveryType);
+        var added = orderRepository.Add(order);
+        return await Task.FromResult(mapper.Map<OrderResponse>(added));
+    }
 
+    private DeliveryType GetActiveDeliveryType(string deliveryTypeName)
+    {
+        var deliveryType = deliveryTypeRepository.Get(dt => dt.Name == deliveryTypeName);
         if(!deliveryType.IsActive)
         {
-            throw new InvalidRequestException($"Delivery type '{request.DeliveryType}' is not available");
+            throw new InvalidRequestException($"Delivery type '{deliveryTypeName}' is not available");
         }
 
-        foreach(var itemReq in request.Items!)
+        return deliveryType;
+    }
+
+    private List<OrderItem> BuildOrderItems(IList<OrderItemRequest> itemRequests, DateOnly today)
+    {
+        var items = new List<OrderItem>();
+        foreach(var itemReq in itemRequests)
         {
-            var product = _productRepository
-                .GetAll(p => p.Code == itemReq.ProductCode)
-                .FirstOrDefault()
-                ?? throw new InvalidRequestException(
-                    $"Product with code {itemReq.ProductCode} not found");
-
-            if(!product.IsActive)
-            {
-                throw new InactiveProductException(itemReq.ProductCode!);
-            }
-
-            var bestPromotion = _promotionRepository
-                .GetAll(
-                    p => p.ValidFrom <= today && p.ValidTo >= today,
-                    p => p.Products)
-                .Where(p => p.Products.Any(pr => pr.Code == itemReq.ProductCode))
-                .MaxBy(p => p.DiscountPercentage);
+            var product = GetActiveProduct(itemReq.ProductCode!);
+            var bestPromotion = FindBestPromotion(itemReq.ProductCode!, today);
 
             var discountPct = bestPromotion?.DiscountPercentage ?? 0m;
             var lineSubtotal = product.Price * itemReq.Quantity;
@@ -76,15 +70,48 @@ public sealed class OrderService(
             });
         }
 
+        return items;
+    }
+
+    private Product GetActiveProduct(string productCode)
+    {
+        var product = productRepository
+            .GetAll(p => p.Code == productCode)
+            .FirstOrDefault()
+            ?? throw new InvalidRequestException($"Product with code {productCode} not found");
+
+        if(!product.IsActive)
+        {
+            throw new InactiveProductException(productCode);
+        }
+
+        return product;
+    }
+
+    private Promotion? FindBestPromotion(string productCode, DateOnly today)
+    {
+        return promotionRepository
+            .GetAll(
+                p => p.ValidFrom <= today && p.ValidTo >= today && p.Products.Any(pr => pr.Code == productCode),
+                p => p.Products)
+            .MaxBy(p => p.DiscountPercentage);
+    }
+
+    private sealed record OrderTotals(decimal Subtotal, decimal Discount, decimal SubtotalAfterDiscount, decimal Iva, decimal ShippingCost, decimal Total);
+
+    private static OrderTotals CalculateTotals(List<OrderItem> items, decimal shippingCost)
+    {
         var subtotal = items.Sum(i => i.UnitPrice * i.Quantity);
         var discount = items.Sum(i => i.UnitPrice * i.Quantity * (i.AppliedDiscountPercentage ?? 0m) / 100m);
         var subtotalAfterDiscount = subtotal - discount;
         var iva = subtotalAfterDiscount * IvaRate;
-
-        var shippingCost = deliveryType.ShippingCost;
         var total = subtotalAfterDiscount + iva + shippingCost;
+        return new OrderTotals(subtotal, discount, subtotalAfterDiscount, iva, shippingCost, total);
+    }
 
-        var order = new Order
+    private static Order BuildOrder(CreateOrderRequest request, Guid clientId, List<OrderItem> items, OrderTotals totals)
+    {
+        return new()
         {
             ClientId = clientId,
             DeliveryType = request.DeliveryType!,
@@ -95,108 +122,105 @@ public sealed class OrderService(
                 Apartment = request.Address.Apartment
             },
             Items = items,
-            Subtotal = subtotal,
-            Discount = discount,
-            SubtotalAfterDiscount = subtotalAfterDiscount,
-            Iva = iva,
-            ShippingCost = shippingCost,
-            Total = total
+            Subtotal = totals.Subtotal,
+            Discount = totals.Discount,
+            SubtotalAfterDiscount = totals.SubtotalAfterDiscount,
+            Iva = totals.Iva,
+            ShippingCost = totals.ShippingCost,
+            Total = totals.Total
         };
-
-        var added = _orderRepository.Add(order);
-        return await Task.FromResult(_mapper.Map<OrderResponse>(added));
     }
 
-    public async Task<OrderStateResponse> UpdateState(Guid orderId, string newState, Roles userRole)
+    public async Task<OrderStateResponse> UpdateState(Guid orderId, string action, Roles userRole)
     {
-        if(!Enum.TryParse<OrderStatus>(newState, out var targetStatus))
+        var parsedAction = ParseAction(action);
+        ValidateActionPermission(parsedAction, userRole);
+
+        var order = orderRepository.Get(o => o.Id == orderId);
+        order.TransitionTo(parsedAction);
+        orderRepository.Update(order);
+
+        return await Task.FromResult(mapper.Map<OrderStateResponse>(order));
+    }
+
+    private static OrderAction ParseAction(string action)
+    {
+        var normalized = action.Replace("-", string.Empty);
+        if(!Enum.TryParse<OrderAction>(normalized, ignoreCase: true, out var parsedAction))
         {
-            throw new ValidationException("state", $"Invalid state: {newState}");
+            throw new ValidationException("action", $"Invalid action: {action}");
         }
 
-        if(targetStatus == OrderStatus.Cancelled && userRole != Roles.Admin)
+        return parsedAction;
+    }
+
+    private static void ValidateActionPermission(OrderAction action, Roles userRole)
+    {
+        if(action == OrderAction.Cancel && userRole != Roles.Admin)
         {
             throw new ForbiddenOperationException("Only Admin can cancel orders");
         }
-
-        var order = _orderRepository.Get(o => o.Id == orderId);
-        order.TransitionTo(targetStatus);
-        _orderRepository.Update(order);
-
-        return await Task.FromResult(_mapper.Map<OrderStateResponse>(order));
     }
 
     public Task<OrderDetailResponse> GetOrderById(Guid id)
     {
-        var order = _orderRepository.Get(o => o.Id == id, o => o.Client, o => o.Items);
-        return Task.FromResult(_mapper.Map<OrderDetailResponse>(order));
-    }
-
-    public Task<IEnumerable<MyOrderSummaryResponse>> GetMyOrders(GetMyOrdersRequest request, Guid clientId)
-    {
-        if(request.DateFrom.HasValue && request.DateTo.HasValue && request.DateTo < request.DateFrom)
-        {
-            throw new ValidationException("dateTo", "dateTo must be greater than or equal to dateFrom");
-        }
-
-        OrderStatus? statusFilter = null;
-        if(request.Status is not null)
-        {
-            if(!Enum.TryParse<OrderStatus>(request.Status, out var parsed))
-            {
-                throw new ValidationException("status", $"Invalid status: {request.Status}");
-            }
-
-            statusFilter = parsed;
-        }
-
-        var dateFrom = request.DateFrom?.ToDateTime(TimeOnly.MinValue);
-        var dateTo = request.DateTo?.ToDateTime(TimeOnly.MaxValue);
-
-        var orders = _orderRepository.GetAll(
-            o => o.ClientId == clientId
-                && (statusFilter == null || o.Status == statusFilter)
-                && (dateFrom == null || o.CreatedAt >= dateFrom)
-                && (dateTo == null || o.CreatedAt <= dateTo),
-            o => o.Client,
-            o => o.Items);
-
-        return Task.FromResult(orders.Select(o =>
-        {
-            var response = _mapper.Map<MyOrderSummaryResponse>(o);
-            response.TotalProducts = o.Items.Sum(i => i.Quantity);
-            return response;
-        }));
+        var order = orderRepository.Get(o => o.Id == id, o => o.Client, o => o.Items);
+        return Task.FromResult(mapper.Map<OrderDetailResponse>(order));
     }
 
     public Task<IEnumerable<OrderSummaryResponse>> GetOrders(GetOrdersRequest request)
     {
+        ValidateDateRange(request);
+        var statusFilter = ParseStatusFilter(request.Status);
+        var dateFrom = request.DateFrom!.Value.ToDateTime(TimeOnly.MinValue);
+        var dateTo = request.DateTo!.Value.ToDateTime(TimeOnly.MaxValue);
+
+        var orders = orderRepository.GetAll(
+            BuildOrdersFilter(dateFrom, dateTo, statusFilter, request.Address),
+            o => o.Client,
+            o => o.Items);
+
+        return Task.FromResult(orders.Select(mapper.Map<OrderSummaryResponse>));
+    }
+
+    private static void ValidateDateRange(GetOrdersRequest request)
+    {
+        if(request.DateFrom is null)
+        {
+            throw new ValidationException("dateFrom", "dateFrom is required");
+        }
+
+        if(request.DateTo is null)
+        {
+            throw new ValidationException("dateTo", "dateTo is required");
+        }
+
         if(request.DateTo < request.DateFrom)
         {
             throw new ValidationException("dateTo", "dateTo must be greater than or equal to dateFrom");
         }
+    }
 
-        var dateFrom = request.DateFrom!.Value.ToDateTime(TimeOnly.MinValue);
-        var dateTo = request.DateTo!.Value.ToDateTime(TimeOnly.MaxValue);
-
-        OrderStatus? statusFilter = null;
-        if(request.Status is not null)
+    private static OrderStatus? ParseStatusFilter(string? status)
+    {
+        if(status is null)
         {
-            if(!Enum.TryParse<OrderStatus>(request.Status, out var parsed))
-            {
-                throw new ValidationException("status", $"Invalid status: {request.Status}");
-            }
-
-            statusFilter = parsed;
+            return null;
         }
 
-        var orders = _orderRepository.GetAll(
-            o => o.CreatedAt >= dateFrom && o.CreatedAt <= dateTo
-                && (statusFilter == null || o.Status == statusFilter)
-                && (request.Address == null || (o.Address.Street + " " + o.Address.DoorNumber).ToLower().Contains(request.Address.ToLower())),
-            o => o.Client,
-            o => o.Items);
+        if(!Enum.TryParse<OrderStatus>(status, out var parsed))
+        {
+            throw new ValidationException("status", $"Invalid status: {status}");
+        }
 
-        return Task.FromResult(orders.Select(_mapper.Map<OrderSummaryResponse>));
+        return parsed;
+    }
+
+    private static Expression<Func<Order, bool>> BuildOrdersFilter(
+        DateTime dateFrom, DateTime dateTo, OrderStatus? statusFilter, string? address)
+    {
+        return o => o.CreatedAt >= dateFrom && o.CreatedAt <= dateTo
+            && (statusFilter == null || o.Status == statusFilter)
+            && (address == null || (o.Address.Street + " " + o.Address.DoorNumber).ToLower().Contains(address.ToLower()));
     }
 }

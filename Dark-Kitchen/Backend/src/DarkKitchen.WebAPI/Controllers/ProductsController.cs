@@ -21,7 +21,7 @@ public class ProductsController(IProductService productService) : DarkKitchenCon
     public async Task<IActionResult> CreateProduct([FromForm] CreateProductRequest request, IReadOnlyList<IFormFile> images)
     {
         var streams = images.Select(i => i.OpenReadStream()).ToList();
-        var response = await _productService.CreateProduct(request, streams);
+        var response = await _productService.CreateProduct(request, streams, GetUserLogged());
 
         return CreatedAtAction(nameof(CreateProduct), new { id = response.Id }, response);
     }
@@ -40,15 +40,28 @@ public class ProductsController(IProductService productService) : DarkKitchenCon
     public async Task<IActionResult> UpdateProduct(Guid id, [FromForm] UpdateProductRequest request, IReadOnlyList<IFormFile>? images)
     {
         var streams = images?.Select(i => i.OpenReadStream()).ToList();
-        var response = await _productService.UpdateProduct(id, request, streams);
+        var response = await _productService.UpdateProduct(id, request, streams, GetUserLogged());
         return Ok(response);
     }
 
-    [HttpGet("{id}/images/{index}")]
-    [AuthorizationFilter(Permission.GetProductImage)]
-    public async Task<IActionResult> GetProductImage(Guid id, int index)
+    [HttpPost("imports")]
+    [ValidateProductImages]
+    [AuthorizationFilter(Permission.ImportProducts)]
+    [Consumes("multipart/form-data")]
+    public async Task<IActionResult> ImportProducts(
+        [FromForm] string importerName,
+        IFormFile dataFile,
+        IReadOnlyList<IFormFile>? images)
     {
-        var bytes = await _productService.GetProductImage(id, index);
-        return File(bytes, "image/jpeg");
+        var result = await _productService.ImportProductsAsync(
+            new ImportProductsRequest
+            {
+                ImporterName = importerName,
+                DataFile = dataFile.OpenReadStream(),
+                Images = images?.ToDictionary(i => i.FileName, i => i.OpenReadStream())
+                         ?? []
+            },
+            GetUserLogged());
+        return Ok(result);
     }
 }

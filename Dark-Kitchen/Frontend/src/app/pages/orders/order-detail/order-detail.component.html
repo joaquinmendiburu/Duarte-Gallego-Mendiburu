@@ -1,0 +1,167 @@
+<div class="space-y-6">
+
+  <div>
+    <button
+      (click)="goBack()"
+      class="text-sm text-gray-600 hover:text-gray-900 transition-colors"
+    >
+      ← Back
+    </button>
+  </div>
+
+  <app-error-message [message]="errorMessage" />
+
+  @if (isLoading) {
+    <app-spinner [centered]="true" size="xl" color="dark" />
+  }
+
+  @if (order) {
+
+    <!-- Client -->
+    <div class="bg-white rounded-xl shadow-sm p-6">
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">Client</h2>
+      <div class="grid grid-cols-2 gap-4 text-sm">
+        <div>
+          <p class="text-gray-500 mb-1">Name</p>
+          <p class="text-gray-800 font-medium">{{ order.client.firstName }} {{ order.client.lastName }}</p>
+        </div>
+        <div>
+          <p class="text-gray-500 mb-1">Email</p>
+          <p class="text-gray-800">{{ order.client.email }}</p>
+        </div>
+        <div>
+          <p class="text-gray-500 mb-1">Phone</p>
+          <p class="text-gray-800">{{ dialCode(order.client.countryCode) }} {{ order.client.phone }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delivery -->
+    <div class="bg-white rounded-xl shadow-sm p-6">
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">Delivery</h2>
+      <div class="grid grid-cols-2 gap-4 text-sm">
+        <div>
+          <p class="text-gray-500 mb-1">Delivery type</p>
+          <p class="text-gray-800 font-medium">{{ order.deliveryType }}</p>
+        </div>
+        <div>
+          <p class="text-gray-500 mb-1">Date</p>
+          <p class="text-gray-800">{{ order.createdAt | date:'dd/MM/yyyy HH:mm' }}</p>
+        </div>
+        <div>
+          <p class="text-gray-500 mb-1">Address</p>
+          <p class="text-gray-800">
+            {{ order.address.street }} {{ order.address.doorNumber }}
+            @if (order.address.apartment) {
+              &middot; Apt {{ order.address.apartment }}
+            }
+          </p>
+        </div>
+        <div>
+          <p class="text-gray-500 mb-1">Status</p>
+          <span
+            class="px-2 py-1 rounded-full text-xs font-medium"
+            [class]="getStatusClasses(order.status)"
+          >
+            {{ getStatusLabel(order.status) }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Items -->
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+      <div class="px-6 py-4 border-b border-gray-100">
+        <h2 class="text-lg font-semibold text-gray-800">Items</h2>
+      </div>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="bg-gray-100 text-gray-600 text-left">
+            <th class="px-4 py-3 font-medium">Code</th>
+            <th class="px-4 py-3 font-medium">Name</th>
+            <th class="px-4 py-3 font-medium">Qty</th>
+            <th class="px-4 py-3 font-medium">Unit price</th>
+            <th class="px-4 py-3 font-medium">Applied promotion</th>
+            <th class="px-4 py-3 font-medium">Line total</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of order.items; track item.productCode) {
+            <tr class="border-t border-gray-100 hover:bg-gray-50">
+              <td class="px-4 py-3 font-mono text-xs text-gray-500">{{ item.productCode }}</td>
+              <td class="px-4 py-3 text-gray-800">{{ item.name }}</td>
+              <td class="px-4 py-3 text-gray-600">{{ item.quantity }}</td>
+              <td class="px-4 py-3 text-gray-600">$ {{ item.unitPrice | number:'1.2-2' }}</td>
+              <td class="px-4 py-3 text-gray-600">
+                @if (item.appliedPromotion) {
+                  {{ item.appliedPromotion.name }} ({{ item.appliedPromotion.discountPercentage }}%)
+                } @else {
+                  —
+                }
+              </td>
+              <td class="px-4 py-3 text-gray-800 font-medium">$ {{ item.lineTotal | number:'1.2-2' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Order summary -->
+    <div class="bg-white rounded-xl shadow-sm p-6">
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">Order summary</h2>
+      <div class="max-w-xs space-y-2 text-sm">
+        <div class="flex justify-between text-gray-600">
+          <span>Subtotal</span>
+          <span>$ {{ order.subtotal | number:'1.2-2' }}</span>
+        </div>
+        <div class="flex justify-between text-gray-600">
+          <span>Discount</span>
+          <span class="text-red-600">- $ {{ order.discount | number:'1.2-2' }}</span>
+        </div>
+        <div class="flex justify-between text-gray-600">
+          <span>Subtotal after discount</span>
+          <span>$ {{ order.subtotalAfterDiscount | number:'1.2-2' }}</span>
+        </div>
+        <div class="flex justify-between text-gray-600">
+          <span>VAT</span>
+          <span>$ {{ order.iva | number:'1.2-2' }}</span>
+        </div>
+        <div class="flex justify-between text-gray-600">
+          <span>Shipping cost</span>
+          <span>$ {{ order.shippingCost | number:'1.2-2' }}</span>
+        </div>
+        <div class="flex justify-between font-bold text-gray-800 border-t border-gray-200 pt-2 mt-2">
+          <span>Total</span>
+          <span>$ {{ order.total | number:'1.2-2' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Change status -->
+    <div class="bg-white rounded-xl shadow-sm p-6">
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">Change status</h2>
+      @if (getAvailableActions(order.status).length === 0) {
+        <p class="text-sm text-gray-500 italic">Final state — no actions available</p>
+      } @else {
+        <div class="flex gap-3 flex-wrap">
+          @for (btn of getAvailableActions(order.status); track btn.action) {
+            <button (click)="changeState(btn.action)" [class]="btn.classes">
+              {{ btn.label }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Back -->
+    <div>
+      <button
+        (click)="goBack()"
+        class="px-4 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
+      >
+        ← Back to orders
+      </button>
+    </div>
+
+  }
+</div>

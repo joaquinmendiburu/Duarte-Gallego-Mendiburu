@@ -6,6 +6,7 @@ public static class Permission
     public const string GetUsers = "GetUsers";
     public const string EditUser = "EditUser";
     public const string DeleteUser = "DeleteUser";
+    public const string GetClientOrders = "GetClientOrders";
 
     public const string CreateProduct = "CreateProduct";
     public const string EditProduct = "EditProduct";
@@ -23,7 +24,15 @@ public static class Permission
     public const string CreateOrder = "CreateOrder";
     public const string UpdateOrderState = "UpdateOrderState";
     public const string GetOrders = "GetOrders";
-    public const string GetMyOrders = "GetMyOrders";
 
     public const string GetReports = "GetReports";
+
+    public const string GetDeliveryTypes = "GetDeliveryTypes";
+    public const string CreateDeliveryType = "CreateDeliveryType";
+    public const string EditDeliveryType = "EditDeliveryType";
+
+    public const string GetImporters = "GetImporters";
+    public const string ImportProducts = "ImportProducts";
+
+    public const string GetAuditLogs = "GetAuditLogs";
 }

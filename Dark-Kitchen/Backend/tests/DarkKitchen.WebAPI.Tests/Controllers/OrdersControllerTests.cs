@@ -34,7 +34,7 @@ public class OrdersControllerTests
         _validRequest = new CreateOrderRequest
         {
             DeliveryType = "express",
-            Address = new AddressRequest { Street = "18 de Julio", DoorNumber = "1234" },
+            Address = new AddressRequest { Street = "Cuareim", DoorNumber = "1471" },
             Items = [new OrderItemRequest { ProductCode = "BURG001", Quantity = 2 }]
         };
     }
@@ -42,7 +42,7 @@ public class OrdersControllerTests
     [TestMethod]
     public async Task Post_WhenValidRequest_ShouldReturn201()
     {
-        var expected = new OrderResponse { Id = Guid.NewGuid(), Status = "Pendiente" };
+        var expected = new OrderResponse { Id = Guid.NewGuid(), Status = "Pending" };
         _orderServiceMock
             .Setup(s => s.CreateOrder(It.IsAny<CreateOrderRequest>(), It.IsAny<Guid>()))
             .ReturnsAsync(expected);
@@ -67,21 +67,21 @@ public class OrdersControllerTests
 
         await _controller.CreateOrder(_validRequest);
 
-        _orderServiceMock.Verify(s => s.CreateOrder(It.IsAny<CreateOrderRequest>(), clientId), Times.Once);
+        _orderServiceMock.Verify(s => s.CreateOrder(_validRequest, clientId), Times.Once);
     }
 
     [TestMethod]
-    public async Task Patch_WhenValidTransition_ShouldReturn200()
+    public async Task Put_WhenValidTransition_ShouldReturn200()
     {
         var orderId = Guid.NewGuid();
         _controller.HttpContext.Items[Item.UserLogged] = new User { Id = Guid.NewGuid(), Role = Roles.Admin };
 
-        var expected = new OrderStateResponse { Id = orderId, Status = "Preparado", UpdatedAt = DateTime.UtcNow };
+        var expected = new OrderStateResponse { Id = orderId, Status = "Prepared", UpdatedAt = DateTime.UtcNow };
         _orderServiceMock
-            .Setup(s => s.UpdateState(orderId, "Preparado", Roles.Admin))
+            .Setup(s => s.UpdateState(orderId, "Prepare", Roles.Admin))
             .ReturnsAsync(expected);
 
-        var result = await _controller.UpdateOrderState(orderId, new UpdateOrderStateRequest { State = "Preparado" });
+        var result = await _controller.UpdateOrderState(orderId, new UpdateOrderStateRequest { Action = "Prepare" });
 
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         var ok = (OkObjectResult)result;
@@ -90,18 +90,18 @@ public class OrdersControllerTests
     }
 
     [TestMethod]
-    public async Task Patch_WhenValidTransition_ShouldPassRoleToService()
+    public async Task Put_WhenValidTransition_ShouldPassRoleToService()
     {
         var orderId = Guid.NewGuid();
         _controller.HttpContext.Items[Item.UserLogged] = new User { Id = Guid.NewGuid(), Role = Roles.Dispatcher };
 
         _orderServiceMock
-            .Setup(s => s.UpdateState(orderId, "Preparado", Roles.Dispatcher))
+            .Setup(s => s.UpdateState(orderId, "Prepare", Roles.Dispatcher))
             .ReturnsAsync(new OrderStateResponse());
 
-        await _controller.UpdateOrderState(orderId, new UpdateOrderStateRequest { State = "Preparado" });
+        await _controller.UpdateOrderState(orderId, new UpdateOrderStateRequest { Action = "Prepare" });
 
-        _orderServiceMock.Verify(s => s.UpdateState(orderId, "Preparado", Roles.Dispatcher), Times.Once);
+        _orderServiceMock.Verify(s => s.UpdateState(orderId, "Prepare", Roles.Dispatcher), Times.Once);
     }
 
     [TestMethod]
@@ -131,8 +131,8 @@ public class OrdersControllerTests
         {
             DateFrom = new DateOnly(2026, 1, 1),
             DateTo = new DateOnly(2026, 3, 31),
-            Status = "Pendiente",
-            Address = "18 de Julio"
+            Status = "Pending",
+            Address = "Cuareim"
         };
 
         _orderServiceMock
@@ -145,8 +145,8 @@ public class OrdersControllerTests
             s => s.GetOrders(It.Is<GetOrdersRequest>(r =>
                 r.DateFrom == new DateOnly(2026, 1, 1)
                 && r.DateTo == new DateOnly(2026, 3, 31)
-                && r.Status == "Pendiente"
-                && r.Address == "18 de Julio")),
+                && r.Status == "Pending"
+                && r.Address == "Cuareim")),
             Times.Once);
     }
 
@@ -166,39 +166,5 @@ public class OrdersControllerTests
         var ok = (OkObjectResult)result;
         Assert.AreEqual(200, ok.StatusCode);
         Assert.AreEqual(expected, ok.Value);
-    }
-
-    [TestMethod]
-    public async Task GetMyOrders_WhenCalled_ShouldReturn200WithList()
-    {
-        var clientId = Guid.NewGuid();
-        _controller.HttpContext.Items[Item.UserLogged] = new User { Id = clientId, Role = Roles.Client };
-        var expected = new List<MyOrderSummaryResponse> { new() { Id = Guid.NewGuid() } };
-
-        _orderServiceMock
-            .Setup(s => s.GetMyOrders(It.IsAny<GetMyOrdersRequest>(), clientId))
-            .ReturnsAsync(expected);
-
-        var result = await _controller.GetMyOrders(new GetMyOrdersRequest());
-
-        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
-        var ok = (OkObjectResult)result;
-        Assert.AreEqual(200, ok.StatusCode);
-        Assert.AreEqual(expected, ok.Value);
-    }
-
-    [TestMethod]
-    public async Task GetMyOrders_WhenCalled_ShouldPassClientIdToService()
-    {
-        var clientId = Guid.NewGuid();
-        _controller.HttpContext.Items[Item.UserLogged] = new User { Id = clientId, Role = Roles.Client };
-
-        _orderServiceMock
-            .Setup(s => s.GetMyOrders(It.IsAny<GetMyOrdersRequest>(), clientId))
-            .ReturnsAsync([]);
-
-        await _controller.GetMyOrders(new GetMyOrdersRequest());
-
-        _orderServiceMock.Verify(s => s.GetMyOrders(It.IsAny<GetMyOrdersRequest>(), clientId), Times.Once);
     }
 }

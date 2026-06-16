@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using AutoMapper;
 using DarkKitchen.Application.DTOs.Order.Response;
 using DarkKitchen.Application.DTOs.Promotion.Response;
+using DarkKitchen.Application.DTOs.User.Response;
 using DarkKitchen.Domain.Entities;
 
 namespace DarkKitchen.Application.Automappers;
@@ -50,7 +51,7 @@ public class OrderProfile : Profile
 
         CreateMap<User, OrderClientBasicResponse>();
 
-        CreateMap<Order, MyOrderSummaryResponse>()
+        CreateMap<Order, ClientOrderSummaryResponse>()
             .ForMember(d => d.Status, o => o.MapFrom(s => s.Status.ToString()))
             .ForMember(d => d.Client, o => o.MapFrom(s => s.Client))
             .ForMember(d => d.TotalProducts, o => o.Ignore());
