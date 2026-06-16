@@ -22,7 +22,7 @@ export class ImportProductsComponent implements OnInit, OnDestroy {
   importedProducts: ProductResponse[] = [];
   errorMessage: string | null = null;
 
-  productImages: { [productId: string]: string[] } = {};
+  productImages: Record<string, string[] | undefined> = {};
   loadingThumbnails = new Set<string>();
   selectedProduct: ProductResponse | null = null;
   loadingModalImages = false;
@@ -45,7 +45,7 @@ export class ImportProductsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this._pollingSubscription?.unsubscribe();
-    Object.values(this.productImages).flat().forEach(url => URL.revokeObjectURL(url));
+    Object.values(this.productImages).flat().forEach(url => { if (url) URL.revokeObjectURL(url); });
   }
 
   onDataFileChange(event: Event): void {
@@ -68,7 +68,7 @@ export class ImportProductsComponent implements OnInit, OnDestroy {
     this.errorMessage = null;
     this.importedCount = null;
     this.importedProducts = [];
-    Object.values(this.productImages).flat().forEach(url => URL.revokeObjectURL(url));
+    Object.values(this.productImages).flat().forEach(url => { if (url) URL.revokeObjectURL(url); });
     this.productImages = {};
     this._productsService.importProducts(this.selectedImporterName, this.dataFile, this.images).subscribe({
       next: (products: ProductResponse[]) => {
