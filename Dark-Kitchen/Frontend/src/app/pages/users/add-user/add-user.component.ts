@@ -3,8 +3,10 @@ import { Component } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { UsersService } from '../../../../core/users/users.service';
-import { ErrorMessageComponent, PhoneInputComponent } from '../../../components';
+import { PhoneInputComponent } from '../../../components';
 import { phoneFormatValidator } from '../../../components/phone-input/phone-rules';
+import { ToastService } from '../../../ui-state/toast.service';
+import { getApiErrorMessage } from '../../../utils/api-error.util';
 
 function noWhitespaceValidator(control: AbstractControl): ValidationErrors | null {
   const value: string = control.value ?? '';
@@ -25,18 +27,18 @@ function passwordStrengthValidator(control: AbstractControl): ValidationErrors |
 @Component({
   selector: 'app-add-user',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ErrorMessageComponent, PhoneInputComponent],
+  imports: [CommonModule, ReactiveFormsModule, PhoneInputComponent],
   templateUrl: './add-user.component.html',
 })
 export class AddUserComponent {
   form: FormGroup;
   isLoading = false;
-  errorMessage: string | null = null;
 
   constructor(
     private readonly _usersService: UsersService,
     private readonly _router: Router,
-    private readonly _fb: FormBuilder
+    private readonly _fb: FormBuilder,
+    private readonly _toastService: ToastService
   ) {
     this.form = this._fb.group(
       {
@@ -58,12 +60,14 @@ export class AddUserComponent {
       return;
     }
     this.isLoading = true;
-    this.errorMessage = null;
     const { firstName, lastName, email, countryCode, phone, password, role } = this.form.value;
     this._usersService.createUser({ firstName, lastName, email, countryCode, phone, password, role }).subscribe({
-      next: () => this._router.navigate(['/users']),
+      next: () => {
+        this._toastService.success('User created successfully');
+        this._router.navigate(['/users']);
+      },
       error: (err: Error) => {
-        this.errorMessage = err.message;
+        this._toastService.error(`Could not create user: ${getApiErrorMessage(err)}`);
         this.isLoading = false;
       },
     });

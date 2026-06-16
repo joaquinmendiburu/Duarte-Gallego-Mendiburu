@@ -4,8 +4,10 @@ import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, Validatio
 import { Router } from '@angular/router';
 import { UpdateUserRequest, UserResponse } from '../../../../core/users/models';
 import { UsersService } from '../../../../core/users/users.service';
-import { ErrorMessageComponent, PhoneInputComponent } from '../../../components';
+import { PhoneInputComponent } from '../../../components';
 import { phoneFormatValidator } from '../../../components/phone-input/phone-rules';
+import { ToastService } from '../../../ui-state/toast.service';
+import { getApiErrorMessage } from '../../../utils/api-error.util';
 
 function noWhitespaceValidator(control: AbstractControl): ValidationErrors | null {
   const value: string = control.value ?? '';
@@ -42,19 +44,19 @@ function optionalMaxLength(max: number) {
 @Component({
   selector: 'app-edit-user',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ErrorMessageComponent, PhoneInputComponent],
+  imports: [CommonModule, ReactiveFormsModule, PhoneInputComponent],
   templateUrl: './edit-user.component.html',
 })
 export class EditUserComponent implements OnInit {
   form: FormGroup;
   originalUser!: UserResponse;
   isLoading = false;
-  errorMessage: string | null = null;
 
   constructor(
     private readonly _usersService: UsersService,
     private readonly _router: Router,
-    private readonly _fb: FormBuilder
+    private readonly _fb: FormBuilder,
+    private readonly _toastService: ToastService
   ) {
     this.form = this._fb.group(
       {
@@ -112,11 +114,13 @@ export class EditUserComponent implements OnInit {
     }
 
     this.isLoading = true;
-    this.errorMessage = null;
     this._usersService.updateUser(o.id, request).subscribe({
-      next: () => this._router.navigate(['/users']),
+      next: () => {
+        this._toastService.success('User updated successfully');
+        this._router.navigate(['/users']);
+      },
       error: (err: Error) => {
-        this.errorMessage = err.message;
+        this._toastService.error(`Could not update user: ${getApiErrorMessage(err)}`);
         this.isLoading = false;
       },
     });

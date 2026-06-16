@@ -6,6 +6,8 @@ import { OrdersService } from '../../../../core/orders/orders.service';
 import { ErrorMessageComponent } from '../../../components';
 import { getDialCode } from '../../../components/phone-input/phone-rules';
 import { OrderAction, OrderStatus } from '../../../enums';
+import { ToastService } from '../../../ui-state/toast.service';
+import { getApiErrorMessage } from '../../../utils/api-error.util';
 
 interface ActionButton {
   label: string;
@@ -28,7 +30,8 @@ export class OrderDetailComponent implements OnInit {
   constructor(
     private readonly _ordersService: OrdersService,
     private readonly _route: ActivatedRoute,
-    private readonly _router: Router
+    private readonly _router: Router,
+    private readonly _toastService: ToastService
   ) {}
 
   ngOnInit(): void {
@@ -114,11 +117,13 @@ export class OrderDetailComponent implements OnInit {
   }
 
   changeState(action: OrderAction): void {
-    this.errorMessage = null;
     this._ordersService.updateOrderState(this.orderId, { action }).subscribe({
-      next: () => this.loadOrder(this.orderId),
+      next: () => {
+        this._toastService.success('Order status updated successfully');
+        this.loadOrder(this.orderId);
+      },
       error: (err: Error) => {
-        this.errorMessage = err.message;
+        this._toastService.error(`Could not update order: ${getApiErrorMessage(err)}`);
       },
     });
   }

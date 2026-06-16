@@ -4,5 +4,6 @@ import { MultiSelectComponent } from './multi-select/multi-select.component';
 import { NavbarComponent } from './navbar/navbar.component';
 import { PhoneInputComponent } from './phone-input/phone-input.component';
 import { SidebarComponent } from './sidebar/sidebar.component';
+import { ToastComponent } from './toast/toast.component';
 
-export { BaseComponent, ErrorMessageComponent, MultiSelectComponent, NavbarComponent, PhoneInputComponent, SidebarComponent };
+export { BaseComponent, ErrorMessageComponent, MultiSelectComponent, NavbarComponent, PhoneInputComponent, SidebarComponent, ToastComponent };

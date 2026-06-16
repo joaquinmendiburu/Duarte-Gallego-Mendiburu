@@ -3,24 +3,25 @@ import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ProductsService } from '../../../../core/products/products.service';
-import { ErrorMessageComponent } from '../../../components';
+import { ToastService } from '../../../ui-state/toast.service';
+import { getApiErrorMessage } from '../../../utils/api-error.util';
 
 @Component({
   selector: 'app-add-product',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ErrorMessageComponent],
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './add-product.component.html',
 })
 export class AddProductComponent {
   form: FormGroup;
   images: File[] = [];
   isLoading = false;
-  errorMessage: string | null = null;
 
   constructor(
     private readonly _productsService: ProductsService,
     private readonly _router: Router,
-    private readonly _fb: FormBuilder
+    private readonly _fb: FormBuilder,
+    private readonly _toastService: ToastService
   ) {
     this.form = this._fb.group({
       code: ['', Validators.required],
@@ -44,12 +45,14 @@ export class AddProductComponent {
       return;
     }
     this.isLoading = true;
-    this.errorMessage = null;
     const { code, name, description, productLine, category, price, isActive } = this.form.value;
     this._productsService.createProduct({ code, name, description, productLine, category, price, isActive }, this.images).subscribe({
-      next: () => this._router.navigate(['/products/manage']),
+      next: () => {
+        this._toastService.success('Product created successfully');
+        this._router.navigate(['/products/manage']);
+      },
       error: (err: Error) => {
-        this.errorMessage = err.message;
+        this._toastService.error(`Could not create product: ${getApiErrorMessage(err)}`);
         this.isLoading = false;
       },
     });

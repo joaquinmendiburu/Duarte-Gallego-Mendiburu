@@ -3,7 +3,8 @@ import { Component } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { DeliveryTypesService } from '../../../../core/delivery-types/delivery-types.service';
-import { ErrorMessageComponent } from '../../../components';
+import { ToastService } from '../../../ui-state/toast.service';
+import { getApiErrorMessage } from '../../../utils/api-error.util';
 
 function noWhitespaceValidator(control: AbstractControl): ValidationErrors | null {
   const value: string = control.value ?? '';
@@ -13,18 +14,18 @@ function noWhitespaceValidator(control: AbstractControl): ValidationErrors | nul
 @Component({
   selector: 'app-add-delivery-type',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ErrorMessageComponent],
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './add-delivery-type.component.html',
 })
 export class AddDeliveryTypeComponent {
   form: FormGroup;
   isLoading = false;
-  errorMessage: string | null = null;
 
   constructor(
     private readonly _deliveryTypesService: DeliveryTypesService,
     private readonly _router: Router,
-    private readonly _fb: FormBuilder
+    private readonly _fb: FormBuilder,
+    private readonly _toastService: ToastService
   ) {
     this.form = this._fb.group({
       name: ['', [Validators.required, noWhitespaceValidator]],
@@ -39,12 +40,14 @@ export class AddDeliveryTypeComponent {
       return;
     }
     this.isLoading = true;
-    this.errorMessage = null;
     const { name, shippingCost, isActive } = this.form.value;
     this._deliveryTypesService.createDeliveryType({ name, shippingCost, isActive }).subscribe({
-      next: () => this._router.navigate(['/delivery-types']),
+      next: () => {
+        this._toastService.success('Delivery type created successfully');
+        this._router.navigate(['/delivery-types']);
+      },
       error: (err: Error) => {
-        this.errorMessage = err.message;
+        this._toastService.error(`Could not create delivery type: ${getApiErrorMessage(err)}`);
         this.isLoading = false;
       },
     });

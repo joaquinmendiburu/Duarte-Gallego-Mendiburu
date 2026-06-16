@@ -1,0 +1,38 @@
+<div class="fixed bottom-4 right-4 z-50 flex flex-col gap-3">
+  @for (toast of toastService.toasts$ | async; track toast.id) {
+    <div
+      class="flex items-center gap-3 min-w-[280px] max-w-sm bg-white border border-gray-200 shadow-lg rounded-md px-4 py-3"
+    >
+      @switch (toast.type) {
+        @case ('success') {
+          <svg class="flex-shrink-0 w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+            <path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.42l-7.5 7.5a1 1 0 01-1.42 0l-3.5-3.5a1 1 0 111.42-1.42l2.79 2.79 6.79-6.79a1 1 0 011.42 0z" clip-rule="evenodd" />
+          </svg>
+        }
+        @case ('error') {
+          <svg class="flex-shrink-0 w-5 h-5 text-red-500" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.7 7.3a1 1 0 00-1.4 1.4L8.6 10l-1.3 1.3a1 1 0 101.4 1.4L10 11.4l1.3 1.3a1 1 0 001.4-1.4L11.4 10l1.3-1.3a1 1 0 00-1.4-1.4L10 8.6 8.7 7.3z" clip-rule="evenodd" />
+          </svg>
+        }
+        @default {
+          <svg class="flex-shrink-0 w-5 h-5 text-gray-500" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM11 9a1 1 0 10-2 0v4a1 1 0 102 0V9zm-1-4a1 1 0 100 2 1 1 0 000-2z" clip-rule="evenodd" />
+          </svg>
+        }
+      }
+
+      <p class="flex-1 text-sm text-gray-800">{{ toast.message }}</p>
+
+      <button
+        type="button"
+        (click)="toastService.dismiss(toast.id)"
+        class="flex-shrink-0 text-gray-400 hover:text-gray-600 transition-colors"
+        aria-label="Close"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  }
+</div>

@@ -6,6 +6,8 @@ import { UserResponse } from '../../../core/users/models';
 import { UsersService } from '../../../core/users/users.service';
 import { ErrorMessageComponent } from '../../components';
 import { getDialCode } from '../../components/phone-input/phone-rules';
+import { ToastService } from '../../ui-state/toast.service';
+import { getApiErrorMessage } from '../../utils/api-error.util';
 
 @Component({
   selector: 'app-users',
@@ -26,7 +28,8 @@ export class UsersComponent implements OnInit {
   constructor(
     private readonly _usersService: UsersService,
     private readonly _router: Router,
-    private readonly _fb: FormBuilder
+    private readonly _fb: FormBuilder,
+    private readonly _toastService: ToastService
   ) {
     this.filterForm = this._fb.group({
       firstName: [''],
@@ -105,11 +108,13 @@ export class UsersComponent implements OnInit {
     if (!this.userToDelete) return;
     const user = this.userToDelete;
     this.closeDeleteModal();
-    this.errorMessage = null;
     this._usersService.deleteUser(user.id).subscribe({
-      next: () => this.loadUsers(),
+      next: () => {
+        this._toastService.success('User deleted successfully');
+        this.loadUsers();
+      },
       error: (err: Error) => {
-        this.errorMessage = err.message;
+        this._toastService.error(`Could not delete user: ${getApiErrorMessage(err)}`);
       },
     });
   }

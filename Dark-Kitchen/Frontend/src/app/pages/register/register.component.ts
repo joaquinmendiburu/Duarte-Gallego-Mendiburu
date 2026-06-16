@@ -4,8 +4,10 @@ import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, Validatio
 import { Router, RouterModule } from '@angular/router';
 import { ClientsService } from '../../../core/clients/clients.service';
 import { SessionService } from '../../../core/session/session.service';
-import { ErrorMessageComponent, PhoneInputComponent } from '../../components';
+import { PhoneInputComponent } from '../../components';
 import { phoneFormatValidator } from '../../components/phone-input/phone-rules';
+import { ToastService } from '../../ui-state/toast.service';
+import { getApiErrorMessage } from '../../utils/api-error.util';
 
 function noWhitespaceValidator(control: AbstractControl): ValidationErrors | null {
   return control.value?.trim() === '' ? { whitespace: true } : null;
@@ -24,19 +26,19 @@ function passwordStrengthValidator(control: AbstractControl): ValidationErrors |
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, ErrorMessageComponent, PhoneInputComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, PhoneInputComponent],
   templateUrl: './register.component.html',
 })
 export class RegisterComponent {
   form: FormGroup;
-  errorMessage: string | null = null;
   isLoading = false;
 
   constructor(
     private readonly _fb: FormBuilder,
     private readonly _clientsService: ClientsService,
     private readonly _sessionService: SessionService,
-    private readonly _router: Router
+    private readonly _router: Router,
+    private readonly _toastService: ToastService
   ) {
     this.form = this._fb.group(
       {
@@ -57,17 +59,17 @@ export class RegisterComponent {
       return;
     }
     this.isLoading = true;
-    this.errorMessage = null;
     const { firstName, lastName, email, countryCode, phone, password } = this.form.value;
     this._clientsService.register({ firstName, lastName, email, countryCode, phone, password, role: 'Client' }).subscribe({
       next: () => {
+        this._toastService.success('Account created successfully');
         this._sessionService.login({ email, password }).subscribe({
           next: () => this._router.navigate(['/home']),
           error: () => this._router.navigate(['/login']),
         });
       },
       error: (err: Error) => {
-        this.errorMessage = err.message;
+        this._toastService.error(`Registration failed: ${getApiErrorMessage(err)}`);
         this.isLoading = false;
       },
     });
