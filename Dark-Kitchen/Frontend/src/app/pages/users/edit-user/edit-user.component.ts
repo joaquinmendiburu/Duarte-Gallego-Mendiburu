@@ -1,11 +1,10 @@
-import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
+import { Component, OnInit } from '@angular/core';
+import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { UpdateUserRequest, UserResponse } from '../../../../core/users/models';
 import { UsersService } from '../../../../core/users/users.service';
-import { UserResponse } from '../../../../core/users/models/user-response.model';
-import { UpdateUserRequest } from '../../../../core/users/models/update-user-request.model';
-import { ErrorMessageComponent } from '../../../components/error-message/error-message.component';
+import { ErrorMessageComponent } from '../../../components';
 
 function noWhitespaceValidator(control: AbstractControl): ValidationErrors | null {
   const value: string = control.value ?? '';

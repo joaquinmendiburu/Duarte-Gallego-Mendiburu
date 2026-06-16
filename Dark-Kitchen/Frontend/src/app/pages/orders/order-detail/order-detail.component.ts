@@ -1,10 +1,10 @@
-import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { OrdersService } from '../../../../core/orders/orders.service';
 import { OrderDetailResponse } from '../../../../core/orders/models/order-detail-response.model';
-import { OrderAction, OrderStatus } from '../../../../core/models/enums';
-import { ErrorMessageComponent } from '../../../components/error-message/error-message.component';
+import { OrdersService } from '../../../../core/orders/orders.service';
+import { ErrorMessageComponent } from '../../../components';
+import { OrderAction, OrderStatus } from '../../../enums';
 
 interface ActionButton {
   label: string;

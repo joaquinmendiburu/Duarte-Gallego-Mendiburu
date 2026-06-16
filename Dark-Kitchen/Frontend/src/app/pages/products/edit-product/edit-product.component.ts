@@ -1,11 +1,11 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { ProductResponse } from '../../../../core/products/models';
 import { ProductsService } from '../../../../core/products/products.service';
-import { ProductResponse } from '../../../../core/products/models/product-response.model';
-import { ErrorMessageComponent } from '../../../components/error-message/error-message.component';
+import { ErrorMessageComponent } from '../../../components';
 
 @Component({
   selector: 'app-edit-product',

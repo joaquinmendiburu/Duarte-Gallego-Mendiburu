@@ -1,10 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { CreateUserRequest, GetUsersRequest, UpdateUserRequest, UserResponse } from './models';
 import { UsersApiRepositoryService } from './users-api-repository.service';
-import { CreateUserRequest } from './models/create-user-request.model';
-import { UpdateUserRequest } from './models/update-user-request.model';
-import { GetUsersRequest } from './models/get-users-request.model';
-import { UserResponse } from './models/user-response.model';
 
 @Injectable({ providedIn: 'root' })
 export class UsersService {

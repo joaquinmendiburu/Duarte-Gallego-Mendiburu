@@ -1,10 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { CreatePromotionRequest, GetPromotionsRequest, PromotionResponse, UpdatePromotionRequest } from './models';
 import { PromotionsApiRepositoryService } from './promotions-api-repository.service';
-import { CreatePromotionRequest } from './models/create-promotion-request.model';
-import { UpdatePromotionRequest } from './models/update-promotion-request.model';
-import { GetPromotionsRequest } from './models/get-promotions-request.model';
-import { PromotionResponse } from './models/promotion-response.model';
 
 @Injectable({ providedIn: 'root' })
 export class PromotionsService {

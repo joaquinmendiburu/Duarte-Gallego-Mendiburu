@@ -1,12 +1,11 @@
-import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { GetOrdersRequest, OrderSummaryResponse } from '../../../core/orders/models';
 import { OrdersService } from '../../../core/orders/orders.service';
-import { OrderSummaryResponse } from '../../../core/orders/models/order-summary-response.model';
-import { GetOrdersRequest } from '../../../core/orders/models/get-orders-request.model';
-import { OrderStatus } from '../../../core/models/enums';
 import { ErrorMessageComponent } from '../../components/error-message/error-message.component';
+import { OrderStatus } from '../../enums';
 
 function toDateString(d: Date): string {
   return d.toISOString().split('T')[0];

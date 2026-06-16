@@ -1,14 +1,13 @@
-import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormControl, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
+import { Component, OnInit } from '@angular/core';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { PromotionsService } from '../../../../core/promotions/promotions.service';
-import { PromotionProductsService } from '../../../../core/promotion-products/promotion-products.service';
+import { ProductResponse, ProductSummaryResponse } from '../../../../core/products/models';
 import { ProductsService } from '../../../../core/products/products.service';
-import { PromotionResponse } from '../../../../core/promotions/models/promotion-response.model';
-import { ProductSummaryResponse } from '../../../../core/products/models/product-summary-response.model';
-import { ProductResponse } from '../../../../core/products/models/product-response.model';
-import { ErrorMessageComponent } from '../../../components/error-message/error-message.component';
+import { PromotionProductsService } from '../../../../core/promotion-products/promotion-products.service';
+import { PromotionResponse } from '../../../../core/promotions/models';
+import { PromotionsService } from '../../../../core/promotions/promotions.service';
+import { ErrorMessageComponent } from '../../../components';
 
 function noWhitespaceValidator(control: AbstractControl): ValidationErrors | null {
   const value: string = control.value ?? '';

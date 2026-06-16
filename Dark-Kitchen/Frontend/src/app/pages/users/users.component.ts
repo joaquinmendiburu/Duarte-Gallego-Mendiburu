@@ -1,10 +1,10 @@
-import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
+import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { UserResponse } from '../../../core/users/models';
 import { UsersService } from '../../../core/users/users.service';
-import { UserResponse } from '../../../core/users/models/user-response.model';
-import { ErrorMessageComponent } from '../../components/error-message/error-message.component';
+import { ErrorMessageComponent } from '../../components';
 
 @Component({
   selector: 'app-users',

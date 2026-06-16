@@ -1,11 +1,12 @@
-import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
+import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { ClientsService } from '../../../core/clients/clients.service';
+import { ClientOrderSummaryResponse } from '../../../core/clients/models';
 import { SessionService } from '../../../core/session/session.service';
-import { ClientOrderSummaryResponse } from '../../../core/clients/models/client-order-summary-response.model';
-import { OrderStatus } from '../../../core/models/enums';
-import { ErrorMessageComponent } from '../../components/error-message/error-message.component';
+import { ErrorMessageComponent } from '../../components';
+import { OrderStatus } from "../../enums";
 
 @Component({
   selector: 'app-my-orders',

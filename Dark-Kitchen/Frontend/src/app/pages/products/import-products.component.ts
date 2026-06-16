@@ -1,10 +1,10 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { ProductsService } from '../../../core/products/products.service';
-import { ProductResponse } from '../../../core/products/models/product-response.model';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Subscription, forkJoin, switchMap, timer } from 'rxjs';
 import { ImportersService } from '../../../core/importers/importers.service';
 import { ImporterResponse } from '../../../core/importers/models/importer-response.model';
-import { forkJoin, timer, Subscription, switchMap } from 'rxjs';
-import { ErrorMessageComponent } from '../../components/error-message/error-message.component';
+import { ProductResponse } from '../../../core/products/models';
+import { ProductsService } from '../../../core/products/products.service';
+import { ErrorMessageComponent } from '../../components';
 
 @Component({
   selector: 'app-import-products',

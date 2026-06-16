@@ -2,8 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiRepository } from '../services/api-repository';
-import { LoginRequest } from './models/login-request.model';
-import { LoginResponse } from './models/login-response.model';
+import { LoginRequest, LoginResponse } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class SessionApiRepositoryService extends ApiRepository {
